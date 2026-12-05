@@ -1,0 +1,121 @@
+{
+  "adapterReceipt": {
+    "adapter": "spectrum.laplacian-grid.v1",
+    "adapterVersion": "0.1.1",
+    "environment": {
+      "app": "MathScopeCompute",
+      "appVersion": "0.3.1",
+      "gudhi": "3.13.0",
+      "mpmath": "1.3.0",
+      "numpy": "2.3.5",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.16",
+      "requestEnvironment": {
+        "purpose": "offline-researcher-example"
+      },
+      "ripser": "0.6.15",
+      "scipy": "1.17.0"
+    },
+    "errorBounds": null,
+    "evidenceRecords": [
+      {
+        "adapterVersion": "0.1.1",
+        "assumptions": [
+          "finite grid",
+          "symmetric sparse matrix",
+          "finite approximation is not the infinite operator spectrum"
+        ],
+        "claimRef": "claim:spectrum.laplacian-grid.v1",
+        "environmentHash": "b888b1863e77f37fd46bdac0768b90af5ef67cae10b6ddf684bec032f4552350",
+        "errorBounds": null,
+        "generatedAt": "2026-12-05T22:28:15.721978+00:00",
+        "grade": "NUMERICAL INDICATOR",
+        "id": "ev-spectrum.laplacian-grid.v1-26012085973b",
+        "inputsHash": "26012085973b432734a64a91def3dc0acb67e650d3980f1b0ac0a148d860902c",
+        "method": "SciPy eigsh / ARPACK on finite-difference matrix",
+        "residuals": {
+          "eigenpairResidual2": [
+            6.094464117557603e-13,
+            7.364426623156104e-13,
+            6.552610936681167e-13,
+            6.423396022702048e-13,
+            8.345837670105323e-13,
+            8.745343399407704e-13
+          ]
+        },
+        "scope": "finite-dimensional approximation only",
+        "stale": false,
+        "upstreamRevisions": []
+      }
+    ],
+    "reproducibilityHash": "6a6703cc67292cd4fb0178e0e97adfa125b7280d539fa6194d04c6cd92709806",
+    "residuals": {
+      "eigenpairResidual2": [
+        6.094464117557603e-13,
+        7.364426623156104e-13,
+        6.552610936681167e-13,
+        6.423396022702048e-13,
+        8.345837670105323e-13,
+        8.745343399407704e-13
+      ]
+    },
+    "status": "completed"
+  },
+  "checks": {
+    "adapter_completed": true,
+    "discrete_sine_formula_agrees_within_1e_minus_8": true,
+    "eigenpair_residuals_below_1e_minus_8": true,
+    "evidence_remains_numerical": true,
+    "finite_scope_preserved": true,
+    "first_finite_eigenvalue_below_continuum_reference": true,
+    "requested_eigenvalue_count": true
+  },
+  "claimScope": "Finite floating-point reference comparisons; not a Lean proof or rigorous error enclosure.",
+  "computedEigenvalues": [
+    19.67587286709209,
+    48.811615787767195,
+    48.811615787767295,
+    77.94735870844231,
+    96.12549493464282,
+    96.12549493464331
+  ],
+  "continuumFirstEigenvalueForComparison": 19.739208802178716,
+  "dependencies": {
+    "gudhi": "3.13.0",
+    "mpmath": "1.3.0",
+    "numpy": "2.3.5",
+    "pydantic": "2.13.4",
+    "ripser": "0.6.15",
+    "scipy": "1.17.0"
+  },
+  "discreteReferenceEigenvalues": [
+    19.67587286709202,
+    48.81161578776719,
+    48.81161578776719,
+    77.94735870844235,
+    96.12549493464282,
+    96.12549493464282
+  ],
+  "example": "laplacian_spectrum",
+  "generatedAt": "2026-12-05T22:28:15.725610+00:00",
+  "gitCommit": "50e3a6262faf0b4844356ce06af6fb28d83afcf8",
+  "inputSpec": {
+    "gridN": 15,
+    "k": 6
+  },
+  "interpretation": "Agreement concerns a 225 by 225 finite matrix and six eigenvalues; it does not compute an infinite operator spectrum.",
+  "maxDiscreteEigenvalueError": 4.973799150320701e-13,
+  "maxEigenpairResidual2": 8.745343399407704e-13,
+  "python": "3.12.16",
+  "selectedSourceSha256": {
+    "app/adapters/base.py": "94c0384ee6566e473ec1fbfcfab4f4fbda224bee601b12dd3bca3effa051f722",
+    "app/adapters/spectrum_laplacian.py": "b62ff313528d836d317044192733fff725ecda7118a89313b0af769e64b4e21b",
+    "app/models.py": "16e7592f3cecdcb8726db67a1d04f0d2e6603d135d7d2ee764cadae96b0a6f0c",
+    "app/provenance.py": "5ddc464be7ddf2a6e1614940c7b0f9fbde5003c22555a7df16d48102918ab205",
+    "examples/_common.py": "8d212334adcdd27732aa22c677224ea5684e6ba79b2e2ac545a7d9a80093ae48",
+    "examples/laplacian_spectrum.py": "2f9499b71b3d49018f97fb278190b34088ebdf166fbf9f2056ec413523727ad9",
+    "examples/requirements.txt": "e5c9d49a0bc419e2b97a0925b2365f70ea833a6ac8687f78eb55198ba2d50395"
+  },
+  "sourceHashScope": "Selected example/adapter/model files only, not a whole-repository attestation; hashes describe working-tree bytes.",
+  "status": "PASS"
+}

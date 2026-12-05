@@ -1,0 +1,100 @@
+{
+  "adapterReceipt": {
+    "adapter": "ode.ivp.v1",
+    "adapterVersion": "0.1.0",
+    "environment": {
+      "app": "MathScopeCompute",
+      "appVersion": "0.3.1",
+      "gudhi": "3.13.0",
+      "mpmath": "1.3.0",
+      "numpy": "2.3.5",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.16",
+      "requestEnvironment": {
+        "purpose": "offline-researcher-example"
+      },
+      "ripser": "0.6.15",
+      "scipy": "1.17.0"
+    },
+    "errorBounds": null,
+    "evidenceRecords": [
+      {
+        "adapterVersion": "0.1.0",
+        "assumptions": [
+          "finite time interval",
+          "floating-point numerical integration"
+        ],
+        "claimRef": "claim:ode.ivp.v1",
+        "environmentHash": "b888b1863e77f37fd46bdac0768b90af5ef67cae10b6ddf684bec032f4552350",
+        "errorBounds": null,
+        "generatedAt": "2026-12-05T22:28:15.718723+00:00",
+        "grade": "NUMERICAL INDICATOR",
+        "id": "ev-ode.ivp.v1-230be0f64378",
+        "inputsHash": "230be0f64378168b75af8899ae0449a7a10c589c8942a282b4288762e5e34f56",
+        "method": "SciPy solve_ivp",
+        "residuals": {
+          "maxExactError": 3.984945706747567e-11,
+          "nfev": 332
+        },
+        "scope": "sampled numerical IVP trajectory only",
+        "stale": false,
+        "upstreamRevisions": []
+      }
+    ],
+    "reproducibilityHash": "3563401aec020306c6d26b6dbe89d326d5e655af797c2d08b13eca77a8a7e271",
+    "residuals": {
+      "maxExactError": 3.984945706747567e-11,
+      "nfev": 332
+    },
+    "status": "completed"
+  },
+  "checks": {
+    "adapter_completed": true,
+    "evidence_remains_numerical": true,
+    "interval_endpoints_match": true,
+    "max_sample_error_below_1e_minus_8": true,
+    "positive_decreasing_samples": true,
+    "sample_count_matches_request": true
+  },
+  "claimScope": "Finite floating-point reference comparisons; not a Lean proof or rigorous error enclosure.",
+  "dependencies": {
+    "gudhi": "3.13.0",
+    "mpmath": "1.3.0",
+    "numpy": "2.3.5",
+    "pydantic": "2.13.4",
+    "ripser": "0.6.15",
+    "scipy": "1.17.0"
+  },
+  "endpoint": {
+    "computed": 0.2706705664846817,
+    "reference": 0.2706705664732254,
+    "time": 4.0
+  },
+  "example": "ode_decay",
+  "generatedAt": "2026-12-05T22:28:15.721770+00:00",
+  "gitCommit": "50e3a6262faf0b4844356ce06af6fb28d83afcf8",
+  "inputSpec": {
+    "a": -0.5,
+    "atol": 1e-12,
+    "model": "linear_scalar",
+    "rtol": 1e-10,
+    "samples": 81,
+    "t0": 0.0,
+    "t1": 4.0,
+    "y0": 2.0
+  },
+  "maxSampleError": 3.984945706747567e-11,
+  "python": "3.12.16",
+  "reference": "y(t) = 2 exp(-t/2)",
+  "selectedSourceSha256": {
+    "app/adapters/base.py": "94c0384ee6566e473ec1fbfcfab4f4fbda224bee601b12dd3bca3effa051f722",
+    "app/adapters/ode_ivp.py": "3d60a90f6bf1ed1fc8c886c3d6f11150185dbe15376ebc9fae36a762fc929275",
+    "app/models.py": "16e7592f3cecdcb8726db67a1d04f0d2e6603d135d7d2ee764cadae96b0a6f0c",
+    "app/provenance.py": "5ddc464be7ddf2a6e1614940c7b0f9fbde5003c22555a7df16d48102918ab205",
+    "examples/_common.py": "8d212334adcdd27732aa22c677224ea5684e6ba79b2e2ac545a7d9a80093ae48",
+    "examples/ode_decay.py": "39e4c907168dd4089df7fdd0533ebee8d009eb60502bbad5fa1b3f51c48fc0f4",
+    "examples/requirements.txt": "e5c9d49a0bc419e2b97a0925b2365f70ea833a6ac8687f78eb55198ba2d50395"
+  },
+  "sourceHashScope": "Selected example/adapter/model files only, not a whole-repository attestation; hashes describe working-tree bytes.",
+  "status": "PASS"
+}

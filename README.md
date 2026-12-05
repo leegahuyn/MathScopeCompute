@@ -1,306 +1,193 @@
 # MathScopeCompute
 
-Hybrid numerical, computational-topology and structural elliptic/index service for MathScope v0.3.1.
+Open research software for reproducible numerical experiments, computational
+topology, and source-linked mathematical verification.
 
-## MathScope M3 research workspaces
+MathScopeCompute combines a Python computation service with a standalone
+JavaScript research workspace and scoped Lean components. It helps researchers
+run bounded examples, inspect assumptions, export evidence, and distinguish
+computed results from statements checked by a proof assistant.
 
-The current M3 work is in [`research-ide/mathscope-m3`](research-ide/mathscope-m3).
-Its 64 original acceptance criteria cover P7–P8, Y5–Y7 and N6–N8. The
-[current criterion review](research-ide/mathscope-m3/M3_ALL64_REVIEW_KO.md)
-separates accepted tools, actual source executions and the remaining original
-field construction and error bounds. A passing finite calculation is not a
-claim that all M3 criteria or an unrestricted mathematical problem are solved.
+**Start here:** [researcher examples](examples/README.md) ·
+[installation and reproduction](docs/REPRODUCIBILITY.md) ·
+[Lean source and verification](docs/FORMAL_VERIFICATION.md) ·
+[license and provenance](docs/LICENSING.md)
 
-Use the [published MathScope workspace](https://project29770.websitepublisher.ai/v0.3.1.html)
-for the P7, P8, gauge and fluid interfaces. Source records, exact interval
-tables, separate fresh computations and recorded executions can be exported
-and replayed with their source bindings. Large raw evidence is preserved with
-[lossless packing and exact checksum verification](research-ide/mathscope-m3/navier/evidence/PACKED_EVIDENCE.md).
+## What you can do
 
-The [M3 execution guide](research-ide/mathscope-m3/CI_EXECUTION_WORKSPACES.md)
-lists the release checks and the independently recorded constructor jobs.
+| Area | Available functionality | Entry point |
+| --- | --- | --- |
+| Numerical analysis | ODE integration, a finite-difference Poisson solver, finite Laplacian spectra, matrix resolvents, and bounded optimization/reference models | [Three executable examples](examples/README.md), [`app/adapters`](app/adapters) |
+| Computational topology | GUDHI and Ripser adapters with explicit filtration, coefficient field, intervals, and approximation metadata | [Topology contract](docs/COMPUTE_SERVICE.md#b7-topology-contract) |
+| Elliptic and structural experiments | A periodic-torus fixture, finite Fourier calculations, structural index examples, and numerical replay records | [Golden fixture and replay](docs/COMPUTE_SERVICE.md#stage-8-connected-golden-fixture-and-executable-replay) |
+| Research workspace | Local Worker/CLI execution, typed records, source-bound exports, and English guides to the M0/M1 and M3 workspaces | [`research-ide`](research-ide/README.md) |
+| Formal verification | Lean declarations, pinned environments, explicit hypotheses and axiom reports, and separate archived/fresh-run evidence | [Formal verification guide](docs/FORMAL_VERIFICATION.md) |
 
-The Python service is separate from the full upstream Lean projects. The research edition below includes scoped Lean components, pinned source references, and their audit records.
+The Python service exposes 16 adapters. Some are deliberately bounded reference
+models; the [API reference](docs/COMPUTE_SERVICE.md#api) describes their scope.
+Planned integrations are not implemented features.
 
-## M0/M1 research IDE — English edition
+### Evidence has a scope
 
-The [English research workspace](research-ide/README.md) contains the M0 execution foundation and the M1 arithmetic, point/ℙ¹ comparison, compact matrix-group, and Navier–Stokes modules. It preserves the original source/evidence archive and adds English documentation for all **70 original acceptance criteria** and **59 runnable examples**.
+Numerical output is evidence about the specified computation. A finite matrix,
+sampled complex, or finite spectral bound does not by itself establish a theorem
+about an infinite operator, an unsampled space, or a continuum physical theory.
+The Python service's own evidence grade is `NUMERICAL INDICATOR`.
 
-- [English installation and reproducibility guide](research-ide/docs/INSTALL_AND_REPRODUCIBILITY_EN.md)
-- [Current mathematical status and open obligations](research-ide/docs/CURRENT_STATUS_EN.md)
-- [All original acceptance criteria in English](research-ide/docs/ACCEPTANCE_CRITERIA_EN.md)
-- [Full English ZIP release](https://github.com/leegahuyn/MathScopeCompute/releases/tag/mathscope-research-en-2026.10.10.2)
-- [Verified original build and current nine-condition assessment](research-ide/docs/VERIFICATION_2026_10_10_2_EN.md)
-- [Pinned original Lean and protected Comparator workflow](https://github.com/leegahuyn/MathScopeCompute/actions/workflows/ns-original-verification.yml)
+Lean results apply to the exact declarations, hypotheses, and axioms reported for
+each target. A source checksum, an archived compiler report, and a new successful
+Lean run are distinct checks. The repository includes conditional examples and
+open obligations; see the [formal scope](docs/FORMAL_VERIFICATION.md) and
+[current research status](research-ide/docs/CURRENT_STATUS_EN.md).
 
-With Node.js 24 or later, run a bounded computation locally:
+## Quickstart: run a small numerical experiment
 
-```bash
+The documented Python environment is **Python 3.12**. From a fresh clone:
+
+```sh
+git clone https://github.com/leegahuyn/MathScopeCompute.git
+cd MathScopeCompute
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r examples/requirements.txt
+python -m examples.ode_decay
+python -m examples.poisson_convergence
+python -m examples.laplacian_spectrum
+```
+
+On Windows, activate with `.venv\Scripts\Activate.ps1` in PowerShell instead.
+These scripts use the project's actual adapters, compare them with analytic
+reference values, print JSON results, and exit nonzero when a check fails. They
+run locally without a hosted account, API key, or HTTP service after the Python
+dependencies have been installed.
+
+- **ODE decay:** compare `y' = -y/2`, `y(0) = 2` with `2 exp(-t/2)`.
+- **Poisson convergence:** check a manufactured solution on finer grids and
+  measure the observed order of convergence.
+- **Laplacian spectrum:** compare the finite-difference matrix's eigenvalues with
+  the exact eigenvalue formula for that finite matrix.
+
+See [examples/README.md](examples/README.md) for parameters, output files,
+reference receipts, tolerances, and limits. The example requirements are a
+smaller environment than the complete web service.
+
+## Run the complete Python service
+
+The complete service installation requires **Linux, Python 3.12, GCC, and make**
+for its mandatory source-built PARI/GP package. Dependency installation also
+requires network access. From the repository root, in a Python 3.12 environment:
+
+```sh
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+```
+
+Open [the local API documentation](http://127.0.0.1:8000/docs) or query
+`GET /health` and `GET /v1/capabilities`. Read the
+[installation guide](docs/REPRODUCIBILITY.md) and [PARI runtime build notes](research-ide/mathscope-m3/p7/pari_runtime/README.md)
+before installing the full stack on a new system. The small examples above do
+not require this native PARI build.
+
+The job API uses per-job credentials and in-memory state. Run one web worker per
+service instance; job routing and persistence across multiple workers are not
+implemented. Configuration, API examples, replay semantics, and the existing
+deployment contract are in [COMPUTE_SERVICE.md](docs/COMPUTE_SERVICE.md).
+
+## Run the standalone research CLI
+
+The research CLI uses **Node.js 24 or later** and has a separate entry point from
+the Python service:
+
+```sh
 cd research-ide
 node tools/mathscope-en.mjs list
 node tools/mathscope-en.mjs run prime-1000 --out ./runs/prime-1000
 ```
 
-The standalone research Worker and the Python HTTP service have separate entry points. The research ZIP is rebuilt from all 935 preserved original archive members, the English presentation layer, and explicitly identified follow-up files. Read its current-status document for the scope of each mathematical certificate.
+Use a fresh output directory for each run. The `prime-1000` example returns 168
+primes up to 1,000. The English M0/M1 edition documents **70 original acceptance
+criteria** and **59 runnable examples**; these describe the edition, not a claim
+that every mathematical objective is proved.
 
-## Architecture
+- [English research installation and reproduction](research-ide/docs/INSTALL_AND_REPRODUCIBILITY_EN.md)
+- [Original acceptance criteria](research-ide/docs/ACCEPTANCE_CRITERIA_EN.md)
+- [M3 criterion review and remaining obligations](research-ide/mathscope-m3/M3_ALL64_REVIEW_KO.md)
+- [M3 recorded source executions and CI workspaces](research-ide/mathscope-m3/CI_EXECUTION_WORKSPACES.md)
 
-MathScope keeps small deterministic reference adapters in the browser and sends heavier or independently replayable work to this Python service.
+The current main-branch M3 assessment preserves **56 of 64 accepted criteria**
+and eight remaining original requirements. Later experiments or a passing
+finite example must not be substituted for that recorded assessment.
 
-The service preserves MathScope's mathematical contract:
+## Reproduce and verify
 
-- numerical output is evidence, not a theorem;
-- finite matrices are finite approximations, not infinite operators;
-- finite sampled persistent homology is evidence about the selected filtered complex, not automatically a theorem about an unsampled continuum object;
-- persistence-diagram similarity does not by itself establish homeomorphism or homotopy equivalence;
-- a sampled principal-symbol display is not a K-theory class;
-- finite cotangent-direction sampling alone does not prove ellipticity;
-- index zero is not an invertibility or unique-solvability certificate;
-- a nonzero local boundary obstruction must not be restated as “all boundary conditions are impossible”;
-- every result carries input/environment hashes and provenance;
-- adapter output follows the common `Adapter.run(inputSpec, environment)` envelope.
+The [reproduction guide](docs/REPRODUCIBILITY.md) separates small offline examples,
+the full Python service, the Node research workspace, and optional Lean
+compilation, with prerequisites and expected outputs.
 
-## Stack
+For the full Python service test suite:
 
-- Python 3.10+
-- FastAPI
-- NumPy
-- SciPy / ARPACK
-- GUDHI 3.13+ — primary computational topology backend
-- Ripser.py 0.6.15+ — optional fast Vietoris-Rips path
-
-Planned optional heavy adapters:
-
-- PETSc / petsc4py
-- SLEPc / slepc4py
-- DOLFINx / FEniCSx
-- specialist pseudodifferential/K-theory backend
-
-## API
-
-- `GET /health`
-- `GET /v1/capabilities`
-- `GET /v1/self-test`
-- `POST /v1/run`
-- `POST /v1/replay` (bounded Golden numerical replay)
-- `POST /v1/jobs` (isolated cancellable Golden run/replay or complex-zeta run)
-- `GET /v1/jobs/{jobId}` (owned status/result)
-- `POST /v1/jobs/{jobId}/cancel` (owned process termination and result discard)
-
-Implemented adapters:
-
-- `ode.ivp.v1`
-- `optimization.poisson-amplitude.v1`
-- `poisson.fd.v1`
-- `spectrum.laplacian-grid.v1`
-- `resolvent.matrix.v1`
-- `topology.gudhi.v1`
-- `topology.ripser.v1`
-- `index.elliptic-reference.v1`
-- `advanced.galois-reference.v1`
-- `advanced.zeta-resolvent-reference.v1`
-- `advanced.spectral-flow-reference.v1`
-- `advanced.equivariant-k-reference.v1`
-- `advanced.perturbation-reference.v1`
-- `advanced.ricci-flow-reference.v1`
-- `advanced.zeta-complex-surface.v1`
-- `golden.elliptic-torus.v1`
-
-## B7 topology contract
-
-Primary backend: `topology.gudhi.v1`.
-
-Optional fast path: `topology.ripser.v1`.
-
-The topology adapters retain coefficient field, filtration, approximation metadata, persistence intervals, Betti data and the explicit status `topologyEquivalenceStatus = NOT ESTABLISHED`.
-
-## Stage 6 D-layer reference contract
-
-`index.elliptic-reference.v1` is a deterministic structural/reference adapter, not a full symbolic pseudodifferential package.
-
-Reference models:
-
-- `closed_scalar_laplacian`
-- `nonlinear_elliptic_linearization`
-- `custom_quadratic_symbol`
-- `hyperbolic_counterexample`
-
-Outputs:
-
-- `DifferentialOperatorSpec`
-- `PrincipalSymbolSpec`
-- `EllipticityResult`
-- `KTheorySpec`
-- `IndexSpec`
-- `BoundaryAnalysisSpec`
-- optional `NonlinearIndexBridgeSpec`
-- `FormalizationCoverageSpec`
-
-The built-in closed scalar Laplacian deliberately demonstrates the guard
-
-`index = 0 != invertible`
-
-by recording kernel dimension 1, cokernel dimension 1 and index 0 in the connected closed reference case.
-
-The service may emit explicit external theorem-mapping metadata, but its own EvidenceRecord remains `NUMERICAL INDICATOR`. A client must still apply the MathScope theorem/evidence contract before creating `THEOREM-BACKED` evidence.
-
-## Stage 7 advanced-research contract
-
-Stage 7 adds bounded reference adapters rather than pretending to be a general CAS/topology engine:
-
-- Galois: built-in finite Galois presets carry explicit splitting-field/group/correspondence metadata; custom numerical roots never guess a Galois group.
-- Zeta: Riemann zeta and spectral zeta are separate typed objects. Spacing correlation stays `EMPIRICAL CORRESPONDENCE`; no spectral identity is issued.
-- Spectral flow: only an explicit self-adjoint Fredholm family gets a signed crossing count. The default fixture has +4, -1 and spectral flow 3.
-- Equivariant K-theory/K-homology: finite representation/commutation checks may validate a reference symmetry, but abstract equivariant K-classes and K-homology remain partial/external.
-- Perturbation: finite symmetric-matrix changes illustrate spectral motion; infinite-dimensional Fredholm index stability still requires explicit hypotheses.
-- Ricci flow: constant-curvature reference evolutions are available. Surgery is a separate topology-changing event and never a dimension-lifting justification.
-
-All Stage 7 compute evidence stays `NUMERICAL INDICATOR`. External theorem mapping metadata can be attached, but the compute service itself never emits `THEOREM-BACKED` or `FORMAL PASS`.
-
-## Stage 8 connected Golden fixture and executable replay
-
-The bounded Golden fixture uses the closed flat unit torus and
-`F(u) = -Delta(u) + lambda*u - u^3`. Its default nonzero constant candidate
-`lambda=1, u*=1` has zero residual and linearization `L=-Delta-2`.
-The solver plan explicitly verifies a prescribed candidate; it does not search
-for solutions or define a time evolution. Coordinate periodicity is not an
-exterior boundary condition, and initial conditions are not applicable.
-
-```json
-{
-  "adapter": "golden.elliptic-torus.v1",
-  "inputSpec": {
-    "sessionId": "research-session-1",
-    "revision": 1,
-    "lambda": 1,
-    "candidateValue": 1,
-    "gridN": 16,
-    "refinements": [8, 16, 32],
-    "seed": 0
-  },
-  "environment": {"purpose": "golden-session"}
-}
+```sh
+python -m pytest -q
 ```
 
-Send this to `/v1/run`. The first `outputRepresentations` entry is a
-`GoldenSessionSpec`, containing a client-ready `typedBundle`, actual periodic
-mesh and field values in `numericalSnapshot`, and an `executableReplayRecord`.
-All A/B/C/D nodes bind the same session revision and upstream/evidence graph.
-The finite spectrum uses Fourier diagonalization; GUDHI computes source/display
-homology with candidate lower-star filtration. The 3D display preserves this
-finite triangulation but distorts the source flat metric. Perturbation checks,
-C2 commutation, principal-symbol samples and an explicit finite spectral-flow
-family all refer to this same linearization. Changing the candidate or parameter
-recomputes residuals and IDs. A failed candidate produces `gate.pass=false`.
+For the preserved English research distribution's integrity check:
 
-To rerun an imported numerical bundle, post the **entire unchanged**
-`executableReplayRecord` to `/v1/replay`:
-
-```json
-{
-  "record": {"...": "the complete executableReplayRecord from /v1/run"},
-  "targetSessionId": "new-imported-session",
-  "targetRevision": 1
-}
+```sh
+cd research-ide
+python3 tools/verify_english_release.py
 ```
 
-The response includes `pass`, `status`, `result` (a fresh `AdapterResult`),
-`checks`, `environmentCompatible`, `exactMatch`, `numericallyEquivalent`, and
-source/target session IDs and revisions. `sourceRecord` remains available for
-audit; new typed nodes bind the target session. Numerical hashes exclude session
-identity and revision. Hashes are server-generated and opaque to JavaScript;
-Golden-only JSON normalization handles integral floats and rejects non-finite
-or unsafe large numbers, so browser parse/stringify preserves the replay record.
-Checksums detect corruption, not authorship or authenticity.
+Run this check in a clean research tree, before the full PARI package build.
+That build can leave ignored `build/` and `.egg-info/` files inside the package;
+the historical release verifier includes those extra files in its membership
+check. A separate clean checkout avoids this local build-artifact mismatch.
 
-Replay validates the source graph, then actually executes the computation. It
-compares both exact numerical hashes and numerical tolerance (`1e-10` absolute
-and relative). A changed runtime fingerprint requires review even when the
-numbers match (`ENVIRONMENT_CHANGED_REVIEW_REQUIRED`, `pass=false`). Invalid
-record integrity or graph/session/revision bindings return HTTP 422.
+Integrity checks establish consistency with committed manifests; they do not
+re-prove mathematical claims. See [this documentation release's verification
+record](docs/VERIFICATION_2026-12-06.md) for exactly what was run, and
+[FORMAL_VERIFICATION.md](docs/FORMAL_VERIFICATION.md) for fresh Lean commands,
+historical CI receipts, and portability limits of older audit drivers.
 
-All compute evidence remains `NUMERICAL INDICATOR`. Infinite kernel/cokernel and
-invertibility remain unclaimed; index zero is only scoped analytic-reference
-metadata. Nonlinear stability, continuum topology, an advanced index theorem,
-and formal verification are not established by this adapter. Its integration
-gate does not authorize a release freeze. The separate local-algebra Lean
-fixture in `formal/` proves only its explicitly stated algebraic claims.
+## Repository map
 
-## Cancellable numerical jobs
+| Path | Contents |
+| --- | --- |
+| [`app/`](app) | FastAPI service, adapters, evidence records, and job/replay APIs |
+| [`tests/`](tests) | Python service and adapter tests |
+| [`examples/`](examples) | Small researcher examples and recorded reference results |
+| [`formal/`](formal) | Golden algebra source, fixed claim manifest, and pinned replay script |
+| [`research-ide/`](research-ide) | Research Worker, CLI, M0/M1/M3 source, documentation, and archived evidence |
+| [`tools/ns-original-ci/`](tools/ns-original-ci) | Separate pinned upstream Navier–Stokes build/Comparator workflow |
+| [`docs/`](docs) | Installation, service, licensing, and verification guides |
 
-Submit a bounded job using `POST /v1/jobs`:
+## Published workspaces
 
-```json
-{"kind":"run","adapter":"golden.elliptic-torus.v1","inputSpec":{"sessionId":"s","revision":1,"gridN":16},"environment":{}}
-```
+- [MathScope v0.3.1 — Korean](https://project29770.websitepublisher.ai/v0.3.1.html)
+- [MathScope v0.3.1 — English](https://project29770.websitepublisher.ai/v0.3.1-en.html)
+- [Archived English research release](https://github.com/leegahuyn/MathScopeCompute/releases/tag/mathscope-research-en-2026.10.10.2)
 
-The allowlist also supports `advanced.zeta-complex-surface.v1`. For Golden
-replay, submit `kind:"replay"` with `record`, `targetSessionId` and
-`targetRevision`, as in the synchronous replay contract above. Arbitrary
-adapters, source code or executables are not accepted.
+Hosted pages and archived releases may reflect different revisions. For a
+research citation or reproducible comparison, record the exact Git commit,
+input, environment, and evidence receipt you used. Link to upstream sources
+separately when relying on their results.
 
-HTTP 202 returns a `jobId` and unpredictable per-job `token`. Keep the token only
-in transient client memory. Poll `GET /v1/jobs/{jobId}` or request cancellation
-with `POST /v1/jobs/{jobId}/cancel`, both using `Authorization: Bearer <token>`.
-Never place this secret in URLs, logs, ResearchSession exports or evidence.
+## Contributing
 
-Each job runs in a spawned process. Status is `running` until the worker exits,
-then `completed` (with `result`) or `failed` (with `error`). Cancellation performs
-terminate/join and kill/join fallback. It returns `cancelled` with
-`cancellationConfirmed:true` only after actual process exit. If termination is
-not confirmed, status remains `cancelling`. The supervisor also enforces the
-90-second worker limit, reporting `timed_out`/`TIMEOUT` after stopping the process.
-Cancelled/timed-out jobs never return results. Cancellation is idempotent and
-also discards a completed-but-uncommitted result. Clients must suppress late
-commits when a cancel click races completion, and await the submit ticket before
-cancelling if the click raced submission. Aborting fetch alone is not server
-cancellation.
+Bug reports, reproducibility reports, documentation improvements, and scoped
+adapter or proof contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for the project structure, useful checks, and the evidence needed for a claim.
+Preserve historical evidence and third-party notices when making changes.
 
-Default limits are one concurrent worker, 16 retained jobs, 300-second terminal
-TTL, an 8-MiB streamed request cap, 32 JSON nesting levels, an 8-KiB environment,
-a 16-MiB result cap and 32-MiB aggregate result reservation/storage. Existing
-Golden grid and complex-zeta domain/point/precision bounds apply. Capacity
-returns 429/`Retry-After`; invalid inputs return 422 and oversized HTTP bodies
-return 413. Status/cancel require the owning token; wrong/absent tokens return
-404. Browser origins retain the existing allowlist; credentials stay disabled.
+## License
 
-The manager requires **one web worker and one service instance**. In-memory
-tickets/results expire and do not survive restart. It is not a persistent or
-distributed queue. Existing synchronous APIs remain available; their transport
-abort does not cancel server computation.
+Except for the separately licensed and archival materials described in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), the original MathScopeCompute
+software and accompanying project documentation are licensed under the
+[MIT License](LICENSE). This grant covers rights held by the MathScopeCompute
+contributors and takes effect with this licensing update.
 
-Completed job envelopes report actual worker CPU user/system/total time and peak
-RSS (POSIX `getrusage`, Windows process memory counters). Metrics include process
-startup/import work and are separate from the numerical result/hash. They are
-not browser CPU or FPS measurements. Killed workers that could not report final
-metrics leave them unavailable. Job completion or cancellation creates no
-mathematical/formal evidence.
-
-## Local development
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-Run tests:
-
-```bash
-pytest -q
-```
-
-## Render
-
-Repository:
-
-https://github.com/leegahuyn/MathScopeCompute
-
-Live service:
-
-https://mathscope-compute.onrender.com
-
-## Trust boundary
-
-This service never emits `FORMAL PASS` or `THEOREM-BACKED` evidence by itself. Its default evidence grade is `NUMERICAL INDICATOR`.
+Copied OpenAI, Lean, mathlib, and Comparator source retains its Apache-2.0
+notices. The existing PARI runtime package retains its GPL-2.0-or-later license.
+Dependencies, historical archives, compiled proof artifacts, and media are not
+blanket-relicensed by the root MIT file. See [licensing scope and provenance
+review](docs/LICENSING.md) for the boundaries.
