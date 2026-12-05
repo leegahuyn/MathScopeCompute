@@ -8,16 +8,17 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 import threading
 import time
 from collections import deque
+from pathlib import Path
 from typing import Any, Literal
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, field_validator
 from starlette.requests import ClientDisconnect
+from starlette.responses import FileResponse
 
 
 router = APIRouter(prefix="/v1/ai", tags=["Optional AI assistance"])
@@ -37,6 +38,25 @@ PROVIDER_URLS = {
 }
 MODEL_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
 NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+AI_BROWSER_ORIGINS = frozenset({
+    "https://mathscope-compute.onrender.com",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+})
+WORKSPACE_DIRECTORY = Path(__file__).resolve().parent / "ai_web"
+WORKSPACE_HEADERS = {
+    **NO_STORE,
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+        "img-src 'none'; font-src 'none'; object-src 'none'; worker-src 'none'; "
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    ),
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+}
 SYSTEM_INSTRUCTIONS = (
     "You are an optional mathematical research assistant in MathScope. "
     "Provide suggestions as unverified drafts. State assumptions and uncertainty. "
@@ -111,6 +131,21 @@ class GatewayCapacity:
 capacity = GatewayCapacity()
 
 
+@router.get("/workspace", include_in_schema=False)
+def workspace() -> FileResponse:
+    # A static document: no query value or credential is interpolated into HTML.
+    # Its own script recognizes only allowlisted provider/lang query values.
+    return FileResponse(WORKSPACE_DIRECTORY / "workspace.html", media_type="text/html", headers=WORKSPACE_HEADERS)
+
+
+@router.get("/assets/{asset_name}", include_in_schema=False)
+def workspace_asset(asset_name: str) -> FileResponse:
+    assets = {"workspace.js": "text/javascript", "workspace.css": "text/css"}
+    if asset_name not in assets:
+        raise fail(404, "asset_not_found", "The workspace asset does not exist.")
+    return FileResponse(WORKSPACE_DIRECTORY / asset_name, media_type=assets[asset_name], headers=WORKSPACE_HEADERS)
+
+
 @router.get("/capabilities")
 def capabilities(response: Response) -> dict[str, Any]:
     response.headers.update(NO_STORE)
@@ -122,6 +157,8 @@ def capabilities(response: Response) -> dict[str, Any]:
             {"id": "openai", "name": "OpenAI", "api": "Responses"},
         ],
         "chatEndpoint": "/v1/ai/chat",
+        "workspaceEndpoint": "/v1/ai/workspace",
+        "browserCredentialSurface": "isolated same-origin workspace only",
         "requiresUserApiKey": True,
         "requiresExplicitModel": True,
         "automaticRequests": False,
@@ -147,16 +184,8 @@ async def read_request(request: Request) -> ChatRequest:
     if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
         raise fail(415, "json_required", "Send an application/json request.")
     origin = request.headers.get("origin")
-    allowed = {
-        value.strip()
-        for value in os.getenv(
-            "MATHSCOPE_ALLOWED_ORIGINS",
-            "https://project29770.websitepublisher.ai,http://localhost:3000,http://localhost:5173",
-        ).split(",")
-        if value.strip()
-    }
-    if origin is not None and origin not in allowed:
-        raise fail(403, "origin_not_allowed", "This browser origin is not allowed.")
+    if origin is not None and origin not in AI_BROWSER_ORIGINS:
+        raise fail(403, "origin_not_allowed", "Use the isolated AI workspace for browser requests.")
     try:
         length = int(request.headers.get("content-length", "0"))
     except ValueError:
