@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>MathScope — Optional AI Workspace</title>
+  <link rel="stylesheet" href="/v1/ai/assets/workspace.css">
+  <script src="/v1/ai/assets/workspace.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <a href="https://project29770.websitepublisher.ai/v0.3.1.html" target="_blank" rel="noopener noreferrer" data-en="Open MathScope IDE" data-ko="MathScope IDE 열기">Open MathScope IDE</a>
+      <label class="language"><span data-en="Language" data-ko="언어">Language</span><select id="language"><option value="en">English</option><option value="ko">한국어</option></select></label>
+    </header>
+    <section class="workspace" aria-labelledby="workspace-title">
+      <p class="kicker">MATHSCOPE / OPTIONAL AI</p>
+      <h1 id="workspace-title" data-en="Your separate AI workspace" data-ko="별도의 AI 작업 공간">Your separate AI workspace</h1>
+      <p data-en="Use your own API account for an explicit question. This page is separate from the research IDE and does not receive your sessions, source files, or evidence." data-ko="본인의 API 계정으로 직접 질문할 수 있습니다. 이 페이지는 연구 IDE와 분리되어 있으며 세션·소스 파일·증거를 전달받지 않습니다.">Use your own API account for an explicit question. This page is separate from the research IDE and does not receive your sessions, source files, or evidence.</p>
+      <p class="boundary" data-en="AI answers are unverified drafts. They cannot run code, modify research, or issue proof or evidence status." data-ko="AI 답변은 검증되지 않은 초안입니다. 코드를 실행하거나 연구 내용을 수정하거나 증명·증거 등급을 부여할 수 없습니다.">AI answers are unverified drafts. They cannot run code, modify research, or issue proof or evidence status.</p>
+      <noscript>This optional AI workspace requires JavaScript. The MathScope IDE remains available without AI.</noscript>
+
+      <section id="connection-panel" aria-labelledby="connection-title">
+        <h2 id="connection-title" data-en="Choose your connection" data-ko="연결 정보 선택">Choose your connection</h2>
+        <form id="connection-form" autocomplete="off">
+          <label class="field" for="provider"><span data-en="API provider" data-ko="API 제공자">API provider</span><select id="provider"><option value="anthropic">Anthropic / Claude API</option><option value="openai">OpenAI API</option></select></label>
+          <label class="field" for="model"><span data-en="Model ID" data-ko="모델 ID">Model ID</span><input id="model" type="text" required maxlength="128" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="A model available to your API account" data-placeholder-en="A model available to your API account" data-placeholder-ko="본인 API 계정에서 사용 가능한 모델 ID"></label>
+          <label class="field" for="api-key"><span data-en="Your API key" data-ko="본인의 API 키">Your API key</span><input id="api-key" type="password" required minlength="20" maxlength="512" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="key-notice"></label>
+          <div id="key-notice" class="notice">
+            <p data-en="Your key stays in this page’s memory while configured. On Send, it and your prompt pass through the MathScope HTTPS gateway on this domain, then to the selected provider. MathScope does not save them. Provider policies and API charges apply." data-ko="연결 설정 동안 키는 이 페이지의 메모리에만 유지됩니다. 보내기를 누르면 키와 질문이 이 도메인의 MathScope HTTPS 게이트웨이를 거쳐 선택한 제공자에게 전달됩니다. MathScope는 이를 저장하지 않습니다. 제공자의 정책과 API 요금이 적용됩니다.">Your key stays in this page’s memory while configured. On Send, it and your prompt pass through the MathScope HTTPS gateway on this domain, then to the selected provider. MathScope does not save them. Provider policies and API charges apply.</p>
+            <p data-en="The page script and gateway can access your key while handling a request. This page loads only MathScope’s own assets. Use a dedicated restricted key, and revoke it when you no longer need it." data-ko="요청을 처리하는 동안 이 페이지의 스크립트와 게이트웨이는 키에 접근할 수 있습니다. 이 페이지는 MathScope 자체 파일만 불러옵니다. 권한을 제한한 전용 키를 사용하고 필요하지 않으면 폐기하세요.">The page script and gateway can access your key while handling a request. This page loads only MathScope’s own assets. Use a dedicated restricted key, and revoke it when you no longer need it.</p>
+          </div>
+          <label class="consent"><input id="consent" type="checkbox" required><span data-en="I understand this transmission and billing notice and authorize sending only the prompt I explicitly submit." data-ko="정보 전달 및 요금 안내를 이해했으며, 직접 제출한 질문만 전송하는 데 동의합니다.">I understand this transmission and billing notice and authorize sending only the prompt I explicitly submit.</span></label>
+          <button id="configure" type="submit" data-en="Use these settings" data-ko="이 설정 사용">Use these settings</button>
+          <p class="small" data-en="This step checks your entries locally. No connection test or model request is sent until you press Send." data-ko="이 단계에서는 입력 형식만 로컬에서 확인합니다. 보내기를 누르기 전에는 연결 테스트나 모델 요청을 보내지 않습니다.">This step checks your entries locally. No connection test or model request is sent until you press Send.</p>
+        </form>
+      </section>
+
+      <section id="chat-panel" aria-labelledby="chat-title" hidden>
+        <div class="section-top"><h2 id="chat-title" data-en="Ask an explicit question" data-ko="질문 직접 입력">Ask an explicit question</h2><button id="disconnect" type="button" class="secondary" data-en="Disconnect and clear" data-ko="연결 해제 및 지우기">Disconnect and clear</button></div>
+        <p id="connection-summary" class="summary"></p>
+        <form id="chat-form" autocomplete="off">
+          <label class="field" for="prompt"><span data-en="Your prompt · up to 8,000 characters" data-ko="질문 · 최대 8,000자">Your prompt · up to 8,000 characters</span><textarea id="prompt" required maxlength="8000" rows="7" spellcheck="true" placeholder="Enter only the text you want to send." data-placeholder-en="Enter only the text you want to send." data-placeholder-ko="전송할 내용만 직접 입력하세요."></textarea></label>
+          <label class="field" for="output-budget"><span data-en="Maximum output tokens" data-ko="최대 출력 토큰">Maximum output tokens</span><select id="output-budget"><option value="512">512</option><option value="1024">1024</option></select></label>
+          <div class="actions"><button id="send" type="submit" data-en="Send to selected API" data-ko="선택한 API로 보내기">Send to selected API</button><button id="cancel" type="button" class="secondary" data-en="Stop waiting" data-ko="응답 대기 중단" hidden>Stop waiting</button></div>
+        </form>
+        <p id="status" role="status"></p>
+        <section id="answer-panel" aria-labelledby="answer-title" hidden><h3 id="answer-title" data-en="AI draft · unverified" data-ko="AI 초안 · 미검증">AI draft · unverified</h3><pre id="answer"></pre></section>
+      </section>
+      <p id="error" role="alert"></p>
+    </section>
+  </main>
+</body>
+</html>

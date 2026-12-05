@@ -13,7 +13,8 @@ from app.main import app
 
 
 KEY = "sk-unit-test-only-not-a-real-provider-key"
-ORIGIN = "https://project29770.websitepublisher.ai"
+ORIGIN = "https://mathscope-compute.onrender.com"
+IDE_ORIGIN = "https://project29770.websitepublisher.ai"
 ORIGINAL_ASYNC_CLIENT = httpx.AsyncClient
 client = TestClient(app)
 
@@ -21,7 +22,6 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def isolated_gateway(monkeypatch):
     monkeypatch.setattr(gateway, "capacity", gateway.GatewayCapacity())
-    monkeypatch.setenv("MATHSCOPE_ALLOWED_ORIGINS", ORIGIN)
 
 
 def payload(**changes):
@@ -124,7 +124,8 @@ def test_anthropic_contract_and_draft_boundary(monkeypatch):
     response = client.post("/v1/ai/chat", json=payload(language="ko"), headers={"Origin": ORIGIN})
     assert response.status_code == 200
     assert len(calls) == 1
-    assert response.headers["access-control-allow-origin"] == ORIGIN
+    # The isolated page calls its own origin; compute-service CORS is unchanged.
+    assert "access-control-allow-credentials" not in response.headers
     assert response.headers["cache-control"] == "no-store"
     data = response.json()
     assert data["status"] == "AI_DRAFT"
@@ -281,8 +282,35 @@ def test_concurrency_and_time_window_are_bounded(monkeypatch):
     limit.release()
 
 
-def test_cors_preflight_accepts_json_without_exposing_credentials():
-    response = client.options("/v1/ai/chat", headers={"Origin": ORIGIN, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"})
+def test_compute_cors_preflight_remains_available_to_public_ide():
+    response = client.options("/v1/run", headers={"Origin": IDE_ORIGIN, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"})
     assert response.status_code == 200
-    assert response.headers["access-control-allow-origin"] == ORIGIN
+    assert response.headers["access-control-allow-origin"] == IDE_ORIGIN
     assert "access-control-allow-credentials" not in response.headers
+
+
+@pytest.mark.parametrize("origin", [
+    IDE_ORIGIN, "https://unrelated.invalid", "https://mathscope-compute.onrender.com.attacker.invalid",
+    "http://mathscope-compute.onrender.com", "null", "",
+])
+def test_ai_origin_policy_is_independent_of_compute_allowlist(monkeypatch, origin):
+    forbid_provider(monkeypatch)
+    monkeypatch.setenv("MATHSCOPE_ALLOWED_ORIGINS", origin)
+    response = client.post("/v1/ai/chat", json=payload(), headers={"Origin": origin})
+    assert response.status_code == 403
+    assert response.json()["detail"]["code"] == "origin_not_allowed"
+    assert KEY not in response.text
+
+
+@pytest.mark.parametrize("origin", [ORIGIN, "http://localhost:8000", "http://127.0.0.1:8000"])
+def test_ai_workspace_origins_reach_validation_without_provider_call(monkeypatch, origin):
+    forbid_provider(monkeypatch)
+    response = client.post("/v1/ai/chat", json={}, headers={"Origin": origin})
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "invalid_request"
+
+
+def test_forged_host_does_not_expand_ai_origin_allowlist(monkeypatch):
+    forbid_provider(monkeypatch)
+    response = client.post("/v1/ai/chat", json=payload(), headers={"Host": "attacker.invalid", "Origin": "https://attacker.invalid"})
+    assert response.status_code == 403
