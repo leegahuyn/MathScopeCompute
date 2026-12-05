@@ -1,0 +1,222 @@
+{
+  "checks": {
+    "all_adapters_completed": true,
+    "discrete_references_agree_within_1e_minus_10": true,
+    "discrete_residuals_below_1e_minus_8": true,
+    "evidence_remains_numerical": true,
+    "grid_errors_decrease": true,
+    "observed_orders_between_1_9_and_2_1": true
+  },
+  "claimScope": "Finite floating-point reference comparisons; not a Lean proof or rigorous error enclosure.",
+  "dependencies": {
+    "gudhi": "3.13.0",
+    "mpmath": "1.3.0",
+    "numpy": "2.3.5",
+    "pydantic": "2.13.4",
+    "ripser": "0.6.15",
+    "scipy": "1.17.0"
+  },
+  "example": "poisson_convergence",
+  "generatedAt": "2026-12-05T22:28:15.445966+00:00",
+  "gitCommit": "50e3a6262faf0b4844356ce06af6fb28d83afcf8",
+  "gridResults": [
+    {
+      "adapterReceipt": {
+        "adapter": "poisson.fd.v1",
+        "adapterVersion": "0.1.0",
+        "environment": {
+          "app": "MathScopeCompute",
+          "appVersion": "0.3.1",
+          "gudhi": "3.13.0",
+          "mpmath": "1.3.0",
+          "numpy": "2.3.5",
+          "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "python": "3.12.16",
+          "requestEnvironment": {
+            "purpose": "offline-researcher-example"
+          },
+          "ripser": "0.6.15",
+          "scipy": "1.17.0"
+        },
+        "errorBounds": null,
+        "evidenceRecords": [
+          {
+            "adapterVersion": "0.1.0",
+            "assumptions": [
+              "unit-square domain",
+              "homogeneous Dirichlet boundary conditions",
+              "uniform Cartesian grid",
+              "floating-point arithmetic"
+            ],
+            "claimRef": "claim:poisson.fd.v1",
+            "environmentHash": "b888b1863e77f37fd46bdac0768b90af5ef67cae10b6ddf684bec032f4552350",
+            "errorBounds": null,
+            "generatedAt": "2026-12-05T22:28:15.434806+00:00",
+            "grade": "NUMERICAL INDICATOR",
+            "id": "ev-poisson.fd.v1-75f0e6ee9f08",
+            "inputsHash": "75f0e6ee9f08ec98049ebed199c1bdb287c52ca047e5ab21b982dc97213e83a1",
+            "method": "five-point finite difference + SciPy sparse direct solve",
+            "residuals": {
+              "linf": 4.618527782440651e-14,
+              "maxGridError": 0.012950746721879014
+            },
+            "scope": "finite discrete Poisson system only",
+            "stale": false,
+            "upstreamRevisions": []
+          }
+        ],
+        "reproducibilityHash": "59544337c1118f066aca30e67d996f65793a2c4b92ffb5726e018df240115c5e",
+        "residuals": {
+          "linf": 4.618527782440651e-14,
+          "maxGridError": 0.012950746721879014
+        },
+        "status": "completed"
+      },
+      "gridSpacing": 0.125,
+      "inputSpec": {
+        "gridN": 7
+      },
+      "maxDiscreteReferenceError": 4.440892098500626e-16,
+      "maxGridError": 0.012950746721879014,
+      "residualInf": 4.618527782440651e-14
+    },
+    {
+      "adapterReceipt": {
+        "adapter": "poisson.fd.v1",
+        "adapterVersion": "0.1.0",
+        "environment": {
+          "app": "MathScopeCompute",
+          "appVersion": "0.3.1",
+          "gudhi": "3.13.0",
+          "mpmath": "1.3.0",
+          "numpy": "2.3.5",
+          "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "python": "3.12.16",
+          "requestEnvironment": {
+            "purpose": "offline-researcher-example"
+          },
+          "ripser": "0.6.15",
+          "scipy": "1.17.0"
+        },
+        "errorBounds": null,
+        "evidenceRecords": [
+          {
+            "adapterVersion": "0.1.0",
+            "assumptions": [
+              "unit-square domain",
+              "homogeneous Dirichlet boundary conditions",
+              "uniform Cartesian grid",
+              "floating-point arithmetic"
+            ],
+            "claimRef": "claim:poisson.fd.v1",
+            "environmentHash": "b888b1863e77f37fd46bdac0768b90af5ef67cae10b6ddf684bec032f4552350",
+            "errorBounds": null,
+            "generatedAt": "2026-12-05T22:28:15.437924+00:00",
+            "grade": "NUMERICAL INDICATOR",
+            "id": "ev-poisson.fd.v1-7b9efd54d15a",
+            "inputsHash": "7b9efd54d15a74aa69d676d6102500dffb4a3e0fea5cc485b60e308148590cef",
+            "method": "five-point finite difference + SciPy sparse direct solve",
+            "residuals": {
+              "linf": 3.4283687000424834e-13,
+              "maxGridError": 0.003218964440078853
+            },
+            "scope": "finite discrete Poisson system only",
+            "stale": false,
+            "upstreamRevisions": []
+          }
+        ],
+        "reproducibilityHash": "7383e652a1808802a9d12bdda0f8fad303ce051e146a3364c13f9ac10ef4ba84",
+        "residuals": {
+          "linf": 3.4283687000424834e-13,
+          "maxGridError": 0.003218964440078853
+        },
+        "status": "completed"
+      },
+      "gridSpacing": 0.0625,
+      "inputSpec": {
+        "gridN": 15
+      },
+      "maxDiscreteReferenceError": 1.1102230246251565e-15,
+      "maxGridError": 0.003218964440078853,
+      "residualInf": 3.4283687000424834e-13
+    },
+    {
+      "adapterReceipt": {
+        "adapter": "poisson.fd.v1",
+        "adapterVersion": "0.1.0",
+        "environment": {
+          "app": "MathScopeCompute",
+          "appVersion": "0.3.1",
+          "gudhi": "3.13.0",
+          "mpmath": "1.3.0",
+          "numpy": "2.3.5",
+          "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "python": "3.12.16",
+          "requestEnvironment": {
+            "purpose": "offline-researcher-example"
+          },
+          "ripser": "0.6.15",
+          "scipy": "1.17.0"
+        },
+        "errorBounds": null,
+        "evidenceRecords": [
+          {
+            "adapterVersion": "0.1.0",
+            "assumptions": [
+              "unit-square domain",
+              "homogeneous Dirichlet boundary conditions",
+              "uniform Cartesian grid",
+              "floating-point arithmetic"
+            ],
+            "claimRef": "claim:poisson.fd.v1",
+            "environmentHash": "b888b1863e77f37fd46bdac0768b90af5ef67cae10b6ddf684bec032f4552350",
+            "errorBounds": null,
+            "generatedAt": "2026-12-05T22:28:15.442577+00:00",
+            "grade": "NUMERICAL INDICATOR",
+            "id": "ev-poisson.fd.v1-21c5b8a04e20",
+            "inputsHash": "21c5b8a04e20bfd293add4d2f3808b1b06fedba71f789b335b011345a86b4317",
+            "method": "five-point finite difference + SciPy sparse direct solve",
+            "residuals": {
+              "linf": 1.9397816686250735e-12,
+              "maxGridError": 0.0008035776793668958
+            },
+            "scope": "finite discrete Poisson system only",
+            "stale": false,
+            "upstreamRevisions": []
+          }
+        ],
+        "reproducibilityHash": "0e836a32e96b689f63bc02054be950f723ec9937de815440ef188b19affa4ce6",
+        "residuals": {
+          "linf": 1.9397816686250735e-12,
+          "maxGridError": 0.0008035776793668958
+        },
+        "status": "completed"
+      },
+      "gridSpacing": 0.03125,
+      "inputSpec": {
+        "gridN": 31
+      },
+      "maxDiscreteReferenceError": 5.773159728050814e-15,
+      "maxGridError": 0.0008035776793668958,
+      "residualInf": 1.9397816686250735e-12
+    }
+  ],
+  "interpretation": "Observed second-order behavior on three finite grids; no all-grid convergence proof is performed.",
+  "observedOrders": [
+    2.0083667395264797,
+    2.0020872428241057
+  ],
+  "problem": "Unit square, zero Dirichlet boundary, u(x,y)=sin(pi x)sin(pi y)",
+  "python": "3.12.16",
+  "selectedSourceSha256": {
+    "app/adapters/base.py": "94c0384ee6566e473ec1fbfcfab4f4fbda224bee601b12dd3bca3effa051f722",
+    "app/adapters/poisson_fd.py": "2915adf3a47cba9879faa4aa73062ef8d87507024442513899aea92c3c466730",
+    "app/models.py": "16e7592f3cecdcb8726db67a1d04f0d2e6603d135d7d2ee764cadae96b0a6f0c",
+    "app/provenance.py": "5ddc464be7ddf2a6e1614940c7b0f9fbde5003c22555a7df16d48102918ab205",
+    "examples/_common.py": "8d212334adcdd27732aa22c677224ea5684e6ba79b2e2ac545a7d9a80093ae48",
+    "examples/poisson_convergence.py": "964e7b8e61d4931e85cea97b28a77e92be613b82616c94b56c9406aee36307e6",
+    "examples/requirements.txt": "e5c9d49a0bc419e2b97a0925b2365f70ea833a6ac8687f78eb55198ba2d50395"
+  },
+  "sourceHashScope": "Selected example/adapter/model files only, not a whole-repository attestation; hashes describe working-tree bytes.",
+  "status": "PASS"
+}
