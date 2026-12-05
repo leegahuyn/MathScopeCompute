@@ -14,6 +14,7 @@ from app.golden import ReplayRequest, replay
 from app.jobs import JobRequest, JobCapacityExceeded, JobNotFound, JobBodyLimitMiddleware, get_job_manager, close_job_manager
 from app.provenance import APP_VERSION, environment_fingerprint, utc_now
 from app.p7_api import router as p7_router
+from app.ai_gateway import router as ai_router
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
@@ -31,6 +32,7 @@ app = FastAPI(
     ),
 )
 app.include_router(p7_router)
+app.include_router(ai_router)
 
 default_origins = (
     "https://project29770.websitepublisher.ai,"
