@@ -87,6 +87,15 @@ class Builder:
             "route_mapping": PAGE_ROUTES,
         }
         self.asset_routes: dict[str, str] = {}
+        self.google_site_verification = ""
+        verification_path = REPO / "web/pages/search-console.json"
+        if verification_path.is_file():
+            verification = json.loads(verification_path.read_text(encoding="utf-8"))
+            if verification.get("property_url") == self.public:
+                token = verification.get("google_site_verification")
+                if not isinstance(token, str) or not token or token != token.strip():
+                    raise ValueError("Search Console verification needs the exact public token")
+                self.google_site_verification = token
 
     def write(self, path: str, data: bytes) -> str:
         if ".." in pathlib.PurePosixPath(path).parts or pathlib.PurePosixPath(path).is_absolute():
@@ -317,6 +326,9 @@ class Builder:
                     '<meta property="og:title" content="' + html.escape(title, quote=True) + '">\n'
                     '<meta property="og:description" content="' + html.escape(description, quote=True) + '">\n'
                     '<meta property="og:url" content="' + canonical + '">\n<meta property="og:type" content="website">\n')
+        if current and self.google_site_verification:
+            metadata += ('<meta name="google-site-verification" content="' +
+                         html.escape(self.google_site_verification, quote=True) + '">\n')
         if current:
             metadata += ('<link rel="alternate" hreflang="en" href="' + self.public + '">\n'
                          '<link rel="alternate" hreflang="ko" href="' + self.public + 'ko/">\n'
