@@ -1,0 +1,69 @@
+param(
+  [string]$Destination = (Join-Path (Get-Location) "MathScope-Desktop"),
+  [switch]$InstallDependencies,
+  [switch]$Start
+)
+
+$ErrorActionPreference = "Stop"
+
+$files = @(
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/package.json"; Path = "package.json" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/tsconfig.json"; Path = "tsconfig.json" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/vite.config.ts"; Path = "vite.config.ts" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/index.html"; Path = "index.html" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/scripts/build-electron.js"; Path = "scripts/build-electron.js" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/scripts/source-audit.js"; Path = "scripts/source-audit.js" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/src/shared/contracts.ts"; Path = "src/shared/contracts.ts" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/src/electron/main.ts"; Path = "src/electron/main.ts" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/src/electron/preload.ts"; Path = "src/electron/preload.ts" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/src/electron/lean.ts"; Path = "src/electron/lean.ts" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/src/renderer/global.d.ts"; Path = "src/renderer/global.d.ts" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/src/renderer/main.tsx"; Path = "src/renderer/main.tsx" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/src/renderer/App.tsx"; Path = "src/renderer/App.tsx" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/src/renderer/styles.css"; Path = "src/renderer/styles.css" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/lean-demo/lakefile.toml"; Path = "lean-demo/lakefile.toml" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/lean-demo/lean-toolchain"; Path = "lean-demo/lean-toolchain" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/lean-demo/MathScope.lean"; Path = "lean-demo/MathScope.lean" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/lean-demo/MathScope/Claims/C014.lean"; Path = "lean-demo/MathScope/Claims/C014.lean" },
+  @{ Url = "https://cdn.websitepublisher.ai/custom/wid29770/desktop/README.md"; Path = "README.md" }
+)
+
+New-Item -ItemType Directory -Force -Path $Destination | Out-Null
+
+foreach ($file in $files) {
+  $target = Join-Path $Destination $file.Path
+  $parent = Split-Path -Parent $target
+  if ($parent) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
+  Write-Host ("Downloading " + $file.Path) -ForegroundColor Cyan
+  Invoke-WebRequest -UseBasicParsing -Uri $file.Url -OutFile $target
+}
+
+Write-Host ""
+Write-Host "MathScope Desktop source kit downloaded to:" -ForegroundColor Green
+Write-Host $Destination
+
+if ($InstallDependencies) {
+  Push-Location $Destination
+  try {
+    Write-Host "Running npm install..." -ForegroundColor Yellow
+    npm install
+    Write-Host "Running TypeScript/Vite/Electron static build check..." -ForegroundColor Yellow
+    npm run check
+  } finally {
+    Pop-Location
+  }
+}
+
+if ($Start) {
+  Push-Location $Destination
+  try {
+    Write-Host "Starting MathScope Desktop..." -ForegroundColor Green
+    npm run dev
+  } finally {
+    Pop-Location
+  }
+}
+
+Write-Host ""
+Write-Host "Lean is NOT installed automatically." -ForegroundColor Yellow
+Write-Host "Open the app, choose lean-demo, run Environment Doctor, then explicitly Prepare workspace (update + cache)."

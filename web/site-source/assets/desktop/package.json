@@ -1,0 +1,36 @@
+{
+  "name": "mathscope-desktop",
+  "version": "0.2.1.1",
+  "private": true,
+  "type": "module",
+  "main": "dist-electron/main.cjs",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on tcp:5173 && npm run build:electron && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
+    "build": "vite build && npm run build:electron",
+    "build:electron": "node scripts/build-electron.js",
+    "typecheck": "tsc --noEmit",
+    "audit": "node scripts/source-audit.js",
+    "check": "npm run typecheck && npm run build && npm run audit",
+    "start": "npm run build && electron ."
+  },
+  "dependencies": {
+    "@monaco-editor/react": "4.7.0",
+    "monaco-editor": "0.57.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "24.9.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.1.1",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0",
+    "electron": "44.5.0",
+    "esbuild": "^0.25.11",
+    "typescript": "5.9.3",
+    "vite": "8.3.2",
+    "wait-on": "^8.0.4"
+  }
+}

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BASE="https://cdn.websitepublisher.ai/custom/wid29770/cloud"
+mkdir -p lean-project/MathScope/Claims
+
+curl -fsSL "$BASE/package.json" -o package.json
+curl -fsSL "$BASE/server-mjs.txt" -o server.mjs
+curl -fsSL "$BASE/lakefile-toml.txt" -o lean-project/lakefile.toml
+curl -fsSL "$BASE/lean-toolchain.txt" -o lean-project/lean-toolchain
+curl -fsSL "$BASE/MathScope-lean.txt" -o lean-project/MathScope.lean
+curl -fsSL "$BASE/C014-lean.txt" -o lean-project/MathScope/Claims/C014.lean
+
+npm install --omit=dev
+
+if [ ! -x "$HOME/.elan/bin/elan" ]; then
+  curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+fi
+export PATH="$HOME/.elan/bin:$PATH"
+
+cd lean-project
+lake update
+lake exe cache get
+lake build
+cd ..
+
+node --check server.mjs
+echo "MathScope Cloud Lean build complete."
