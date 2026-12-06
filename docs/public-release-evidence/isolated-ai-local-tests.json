@@ -1,0 +1,78 @@
+{
+  "task": "isolated optional BYOK AI workspace",
+  "verified_at_utc": "2026-12-05T23:51:12.620817+00:00",
+  "execution_scope": "local tests, HTTPX provider mocks, non-browser DOM harness; no live provider API or deployment",
+  "full_python_suite": {
+    "command": ".venv/bin/python -m pytest -q",
+    "passed": 222,
+    "seconds": 28.02,
+    "warnings": [
+      "pre-existing Starlette/httpx deprecation"
+    ]
+  },
+  "focused_python_suite": {
+    "command": ".venv/bin/python -m pytest -q tests/test_ai_gateway.py tests/test_ai_workspace.py",
+    "passed": 61,
+    "seconds": 2.7
+  },
+  "javascript_suite": {
+    "command": "node tests/ai_workspace.cjs",
+    "passed": true,
+    "scope": "mocked DOM and request boundaries, not a real browser or live provider"
+  },
+  "syntax": {
+    "command": "node --check app/ai_web/workspace.js",
+    "passed": true
+  },
+  "routes": [
+    "GET /v1/ai/workspace",
+    "GET /v1/ai/assets/workspace.js",
+    "GET /v1/ai/assets/workspace.css"
+  ],
+  "ai_browser_origins": [
+    "https://mathscope-compute.onrender.com",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000"
+  ],
+  "compute_cors_changed": false,
+  "security": [
+    "strict self-only CSP with no inline or eval",
+    "no opener/postMessage/storage",
+    "no automatic AI requests or connection tests",
+    "explicit transmission and billing consent",
+    "fixed same-origin chat endpoint",
+    "no named form secret fields",
+    "stale request race protection",
+    "clear key and prompt on disconnect/pagehide"
+  ],
+  "files": {
+    "app/ai_gateway.py": {
+      "bytes": 15057,
+      "sha256": "fed21e0137f7c9dd6ddc33a4fa4096faa06b54c8c199b3e992ad8a027f29df08"
+    },
+    "app/ai_web/workspace.html": {
+      "bytes": 7881,
+      "sha256": "61368be8984323fdfcae3a3dd17aae4f8aa338aa68cb8c4d4fd58555d776f3c3"
+    },
+    "app/ai_web/workspace.js": {
+      "bytes": 8247,
+      "sha256": "86edab9022cc43b057b0aa57a072d07d6ee1782a0fcd587496b5ddfce60f96c7"
+    },
+    "app/ai_web/workspace.css": {
+      "bytes": 2609,
+      "sha256": "6f8f879df0926591bc413bc0bce53e4472c0610b95d6aa13f2f33ba1b490ed8e"
+    },
+    "tests/test_ai_gateway.py": {
+      "bytes": 13432,
+      "sha256": "6eb04de68de6d5b81351e127254f78a3afba1e54b31636d39720208241f1df33"
+    },
+    "tests/test_ai_workspace.py": {
+      "bytes": 5003,
+      "sha256": "c3a89f6650af00b88e3f98ba9316903189f1c850eb37bf0869fa81274ef518a0"
+    },
+    "tests/ai_workspace.cjs": {
+      "bytes": 8709,
+      "sha256": "d1be5e7d4f52143aff9c10335857aee05d68ca393341088e7f4063fc7521603c"
+    }
+  }
+}

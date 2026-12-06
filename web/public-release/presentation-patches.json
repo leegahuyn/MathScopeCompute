@@ -1,0 +1,166 @@
+{
+  "schema": "MathScope.PublicReleasePresentationPatches/1",
+  "target": {
+    "project_id": 29770,
+    "slug": "v0.3.1.html",
+    "base_version_hash": "40e71ac1"
+  },
+  "baseline_sha256": "468901910389c349501a5600fc47f9d6323e11d43e4a841779b2ba17546c6f7f",
+  "core_module": {
+    "source_url": "https://cdn.websitepublisher.ai/custom/wid29770/js/mathscope-app.js",
+    "find": "<script type=\"module\" src=\"https://cdn.websitepublisher.ai/custom/wid29770/js/mathscope-app.js\"></script>",
+    "asset_sha256": "1d138539ed41ca08c8c15436a3fd313666eed96f623033b17c1a308faa384550",
+    "release_file": "app.module.js",
+    "release_sha256": "c832f55a4755610efa61e9d42cee2c4825b844d43761e94d2c820265d37600d6",
+    "replacement_script_id": "ms-public-core-app"
+  },
+  "insertion_anchors": {
+    "preferences": "<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"MathScope v0.3.1 is a CPU mathematical research workspace with reproducible numerical experiments, source-linked evidence, optional cloud AI, and English/Korean settings.\">",
+    "css": "<style id=\"v031-foundation-css\">",
+    "controls": "<div id=\"v031-dev-banner\"",
+    "runtimes": "</body>"
+  },
+  "script_patches": [
+    {
+      "script_id": "v031-job-progressive-runtime",
+      "source_sha256": "67d17d1628e814b1b955a71750b4cd2951ec5e1c55801273d18460c7e4373341",
+      "patches": [
+        {
+          "id": "progressive-benchmark-webgl2-preflight",
+          "find": "const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'}),scene=new T.Scene();previous={renderer,scene};",
+          "replace": "if(document.documentElement.dataset.msRenderer==='cpu')throw new Error('CPU mode is selected. Choose WebGL to use this optional 3D view.');const msReleaseContext=canvas.getContext('webgl2',{alpha:true,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});if(!msReleaseContext||msReleaseContext.isContextLost())throw new Error('WebGL 2 is unavailable in this browser.');const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'}),scene=new T.Scene();previous={renderer,scene};",
+          "expected_occurrences": 1
+        }
+      ],
+      "result_sha256": "62075d27216f8f46ca854ec8d49b3c6bb43ad34c1eed9a3e768e86e2526b6e01"
+    },
+    {
+      "script_id": "v031-stage8-runtime",
+      "source_sha256": "fa46a595895a911ef678d7ad356b1afe2f2a5eca6043989f03a60ebcc76560a9",
+      "patches": [
+        {
+          "id": "stage8-webgl2-preflight",
+          "find": "try{renderer=new T.WebGLRenderer({canvas:c,antialias:true,alpha:false,powerPreference:'low-power'})}",
+          "replace": "try{if(document.documentElement.dataset.msRenderer==='cpu')throw new Error('CPU mode is selected. Choose WebGL to use this optional 3D view.');const msReleaseContext=c.getContext('webgl2',{alpha:true,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});if(!msReleaseContext||msReleaseContext.isContextLost())throw new Error('WebGL 2 is unavailable in this browser.');renderer=new T.WebGLRenderer({canvas:c,antialias:true,alpha:false,powerPreference:'low-power'})}",
+          "expected_occurrences": 1
+        },
+        {
+          "id": "language-aware-workspace-title",
+          "find": "document.title='MathScope v0.3.1 — M1 / M2 Research IDE';",
+          "replace": "document.title=document.documentElement.dataset.msLanguage==='ko'?'MathScope v0.3.1 — CPU 연구 워크스페이스':'MathScope v0.3.1 — CPU Research Workspace';",
+          "expected_occurrences": 1
+        }
+      ],
+      "result_sha256": "e82f301bfa420ff68512f1494c4ff05935fe501af9f87f70b538d94e2afafb90"
+    },
+    {
+      "script_id": "v031-golden-runtime",
+      "source_sha256": "39c44b40d0fe74a3d1e3b543a881789d53d9d2ab68ad2feb3c7fe8748adf1f00",
+      "patches": [
+        {
+          "id": "golden-mesh-webgl2-preflight",
+          "find": "const canvas=$('#v031Golden3D'),mesh=g.numericalSnapshot.mesh,renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});",
+          "replace": "if(document.documentElement.dataset.msRenderer==='cpu')throw new Error('CPU mode is selected. Choose WebGL to use this optional 3D view.');const canvas=$('#v031Golden3D'),mesh=g.numericalSnapshot.mesh;const msReleaseContext=canvas.getContext('webgl2',{alpha:true,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});if(!msReleaseContext||msReleaseContext.isContextLost())throw new Error('WebGL 2 is unavailable in this browser.');const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});",
+          "expected_occurrences": 1
+        }
+      ],
+      "result_sha256": "e9030b7533709bf7a4241caabe89c072ce5d7f1ed4f7c78d8aae14f6c29ce4cd"
+    },
+    {
+      "script_id": "p7-visualization-js",
+      "source_sha256": "bf743a6aca53b65af8fe3f2be360da6b3da0468a97de4cf2a54d0bd4ba0dac11",
+      "patches": [
+        {
+          "id": "p7-prefer-existing-canvas-in-cpu-mode",
+          "find": "if(preferCanvas){openCanvas();return;}",
+          "replace": "if(preferCanvas||document.documentElement.dataset.msRenderer==='cpu'){openCanvas();return;}",
+          "expected_occurrences": 1
+        },
+        {
+          "id": "p7-webgl2-preflight",
+          "find": "const renderer=pendingRenderer=new three.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:false}),pixelRatio=Math.min(globalThis.devicePixelRatio||1,1.5);",
+          "replace": "const msReleaseCanvas=document.createElement('canvas');msReleaseCanvas.style.display='block';const msReleaseContext=msReleaseCanvas.getContext('webgl2',{alpha:true,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'default',failIfMajorPerformanceCaveat:false});if(!msReleaseContext||msReleaseContext.isContextLost())throw new Error('WebGL 2 is unavailable in this browser.');const renderer=pendingRenderer=new three.WebGLRenderer({canvas:msReleaseCanvas,antialias:true,alpha:false,preserveDrawingBuffer:false}),pixelRatio=Math.min(globalThis.devicePixelRatio||1,1.5);",
+          "expected_occurrences": 1
+        }
+      ],
+      "result_sha256": "0192d49c104ec5503686a7d2eab2720f6f178a0a4c4aeb5449e662d062037a3b"
+    },
+    {
+      "script_id": "p8-visualization-js",
+      "source_sha256": "c5049efdc3ded80325507af17ec13f7a1fed681144de4bd8658e1b8b2c1ec33b",
+      "patches": [
+        {
+          "id": "p8-prefer-existing-canvas-in-cpu-mode",
+          "find": "if(preferCanvas){startCanvas();return;}",
+          "replace": "if(preferCanvas||document.documentElement.dataset.msRenderer==='cpu'){startCanvas();return;}",
+          "expected_occurrences": 1
+        },
+        {
+          "id": "p8-webgl2-preflight",
+          "find": "const renderer=new T.WebGLRenderer({antialias:true});",
+          "replace": "const msReleaseCanvas=document.createElement('canvas');msReleaseCanvas.style.display='block';const msReleaseContext=msReleaseCanvas.getContext('webgl2',{alpha:true,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'default',failIfMajorPerformanceCaveat:false});if(!msReleaseContext||msReleaseContext.isContextLost())throw new Error('WebGL 2 is unavailable in this browser.');const renderer=new T.WebGLRenderer({canvas:msReleaseCanvas,antialias:true});",
+          "expected_occurrences": 1
+        }
+      ],
+      "result_sha256": "51f807be0a8cc23b532d01d4e135a727039e8b8cfd6824ca7d88a0a8d43ac847"
+    },
+    {
+      "script_id": "ms-a21-runtime",
+      "source_sha256": "c9cbb8b59603d67c108cad7b0cdf2cdcc702bdaf5c3521f1647f27bd4e0a267c",
+      "patches": [
+        {
+          "id": "stable-evidence-nav-selector",
+          "find": "const existingNav = mainDialog?.querySelector(",
+          "replace": "const existingNav = mainDialog?.querySelector('#ms3ip-evidence-nav') || mainDialog?.querySelector(",
+          "expected_occurrences": 1
+        }
+      ],
+      "result_sha256": "6ad7e5894c31e89e2eeb3485f8297c80774671874ab9429d0a42a34992fb3401"
+    }
+  ],
+  "html_patches": [
+    {
+      "id": "browser-compute-default",
+      "find": "<select id=\"v031S3Mode\"><option value=\"auto\">AUTO · cloud then browser fallback</option><option value=\"browser\">BROWSER · reference</option><option value=\"cloud\">CLOUD · MathScopeCompute</option></select>",
+      "replace": "<select id=\"v031S3Mode\"><option value=\"auto\">AUTO · cloud then browser fallback</option><option value=\"browser\" selected>BROWSER · reference</option><option value=\"cloud\">CLOUD · MathScopeCompute</option></select>",
+      "expected_occurrences": 1
+    },
+    {
+      "id": "preserve-stable-page-link",
+      "find": "<a href=\"/\" style=\"color:#8ed7ff;text-decoration:none;border-bottom:1px solid rgba(142,215,255,.45)\">",
+      "replace": "<a href=\"/index.html\" style=\"color:#8ed7ff;text-decoration:none;border-bottom:1px solid rgba(142,215,255,.45)\">",
+      "expected_occurrences": 1
+    },
+    {
+      "id": "public-research-build-branding",
+      "find": "MathScope v0.3.1 DEVELOPMENT BASELINE",
+      "replace": "MathScope v0.3.1 PUBLIC RESEARCH BUILD",
+      "expected_occurrences": 1
+    },
+    {
+      "id": "english-document-language",
+      "find": "<html lang=\"ko\">",
+      "replace": "<html lang=\"en\">",
+      "expected_occurrences": 1
+    },
+    {
+      "id": "public-release-description",
+      "find": "<meta charset=\"utf-8\">",
+      "replace": "<meta charset=\"utf-8\">\n<meta name=\"description\" content=\"MathScope v0.3.1 is a CPU mathematical research workspace with reproducible numerical experiments, source-linked evidence, optional cloud AI, and English/Korean settings.\">",
+      "expected_occurrences": 1
+    },
+    {
+      "id": "label-lean-source-editor",
+      "find": "<textarea id=\"m1-lean-source\" translate=\"no\" spellcheck=\"false\" rows=\"17\">",
+      "replace": "<textarea id=\"m1-lean-source\" translate=\"no\" spellcheck=\"false\" rows=\"17\" aria-label=\"Lean source code\">",
+      "expected_occurrences": 1
+    },
+    {
+      "id": "label-session-import-input",
+      "find": "<input type=\"file\" id=\"m0-import-file\" accept=\".json,application/json\" hidden>",
+      "replace": "<input type=\"file\" id=\"m0-import-file\" accept=\".json,application/json\" aria-label=\"Import research session JSON\" hidden>",
+      "expected_occurrences": 1
+    }
+  ],
+  "scope": "Presentation-only release overlays, including raw document language and description. Every other original script tag and body, including engines and data payloads, must remain byte-identical. Platform SEO settings and homepage promotion are separate from this offline recipe."
+}

@@ -1,0 +1,38 @@
+{
+  "scope": "Scoped CPU raster diagnosis and root-agent live browser confirmation. Not full release or mathematical acceptance.",
+  "live_page_version": 152,
+  "base_hash_prefix_reported_by_root": "9862da8d",
+  "app_module_sha256": "c832f55a4755610efa61e9d42cee2c4825b844d43761e94d2c820265d37600d6",
+  "change": "Only the CPU Canvas2D context options changed from {alpha:false} to {alpha:true,willReadFrequently:true}; the existing explicit background, sampling, projection, evidence and backend behavior remain unchanged.",
+  "local_verification": {
+    "node_cpu_checks": "16/16 PASS",
+    "node_app_syntax": "PASS",
+    "software_raster_before_patch": {
+      "implementation": "Actual @napi-rs/canvas software Canvas2D with production geometry/camera functions",
+      "size": [
+        1200,
+        750
+      ],
+      "background_rgba": [
+        6,
+        19,
+        29,
+        255
+      ],
+      "bright_geometry_pixels": 21913,
+      "meaning": "Confirmed that projection coordinates and painting commands can produce a genuine image; did not reproduce the Chrome backing issue."
+    }
+  },
+  "live_observations_reported_by_root": [
+    "v151: black CPU bitmap despite positive visible-point and draw counters; other Canvas2D views rendered.",
+    "v152: after ArrowLeft, the c=.6 analytic-slice sphere was visibly drawn with r=.8.",
+    "v152: moving to c=1.2 showed an actual empty display and 0/0 sample count.",
+    "v152: moving from c=1.2 to c=1 showed one actual point and 1/1 sample count."
+  ],
+  "limitation": "The first screenshot immediately after view activation was blank/transparent; the subsequent interaction painted correctly. Initial paint timing has not been independently isolated. No further core change was made without a confirmed cause.",
+  "causality": "The context-option change fixes the observed live Chrome raster path in the tested interaction sequence. The exact browser-internal cause (opaque backing, acceleration, or their interaction) is not established.",
+  "files_changed": [
+    "web/public-release/app.module.js",
+    "web/public-release/tests/cpu-renderer.mjs"
+  ]
+}
