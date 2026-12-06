@@ -1,5 +1,12 @@
 # MathScope v0.3.1 public presentation layer
 
+The full GitHub Pages distribution is built from
+[`../site-source`](../site-source) using
+[`tools/build_github_pages.py`](../../tools/build_github_pages.py). See the
+[deployment guide](../../docs/GITHUB_PAGES_DEPLOYMENT.md) and
+[migration record](../../docs/GITHUB_PAGES_MIGRATION_2026-12-06.md). The
+WebsitePublisher patch procedure below remains a historical reproduction path.
+
 This directory contains the English/Korean presentation, CPU visualization and
 optional AI onboarding used by the public WebsitePublisher workspace. It does
 not replace the archived research distribution in `research-ide/`.
@@ -85,9 +92,11 @@ The verifier checks code/data and approved presentation changes offline. Its
 metadata diagnostics separately report publisher changes, including generated
 SEO fields. It does not execute the page or fetch remote script resources.
 
-The free hosting tier allows direct public access but forces `noindex` and
-does not supply a sitemap or `llms.txt` here. This release does not bypass those
-plan restrictions or delete archived pages/assets to create capacity.
+The original WebsitePublisher Free deployment allows direct public access but
+forces `noindex` and does not supply a sitemap or `llms.txt`. The GitHub Pages
+build instead generates its own indexable metadata, sitemap, and `llms.txt`
+from the preserved source. It does not change WebsitePublisher's plan settings
+or remove the original public site.
 
 ## Check the JavaScript presentation
 

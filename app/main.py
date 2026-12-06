@@ -35,6 +35,7 @@ app.include_router(p7_router)
 app.include_router(ai_router)
 
 default_origins = (
+    "https://leegahuyn.github.io,"
     "https://project29770.websitepublisher.ai,"
     "http://localhost:3000,"
     "http://localhost:5173"

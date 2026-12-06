@@ -264,25 +264,30 @@ def test_invalid_replay_graph_fails_inside_worker_without_formal_result(manager,
     assert done["error"]["failureKind"] == "INVALID_INPUT"
 
 
-def test_http_contract_cors_ownership_and_capacity(monkeypatch, manager):
+@pytest.mark.parametrize("origin", [
+    "https://leegahuyn.github.io", "https://project29770.websitepublisher.ai",
+])
+def test_http_contract_cors_ownership_and_capacity(monkeypatch, manager, origin):
     import app.main as main
     monkeypatch.setattr(main, "get_job_manager", lambda: manager)
     with TestClient(app) as client:
-        origin = "https://project29770.websitepublisher.ai"
         preflight = client.options("/v1/jobs/some/cancel", headers={"Origin": origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type"})
         assert preflight.status_code == 200
+        assert preflight.headers["access-control-allow-origin"] == origin
         assert "authorization" in preflight.headers["access-control-allow-headers"].lower()
         assert "access-control-allow-credentials" not in preflight.headers
         assert client.post("/v1/jobs", json=golden_request().model_dump(), headers={"Origin": "https://unrelated.invalid"}).status_code == 403
+        assert client.post("/v1/jobs", json=golden_request().model_dump(), headers={"Origin": "https://another-account.github.io"}).status_code == 403
         submitted = client.post("/v1/jobs", json=zeta_request(big=True).model_dump(), headers={"Origin": origin})
         assert submitted.status_code == 202 and submitted.headers["cache-control"] == "no-store"
+        assert submitted.headers["access-control-allow-origin"] == origin
         ticket = submitted.json()
         location = "/v1/jobs/" + ticket["jobId"]
         assert client.get(location).status_code == 404
         assert client.post(location + "/cancel", headers={"Authorization": "Bearer wrong"}).status_code == 404
         busy = client.post("/v1/jobs", json=golden_request().model_dump())
         assert busy.status_code == 429 and busy.headers["retry-after"] == "2"
-        auth = {"Authorization": "Bearer " + ticket["token"]}
+        auth = {"Authorization": "Bearer " + ticket["token"], "Origin": origin}
         assert client.get(location, headers=auth).status_code == 200
         cancelled = client.post(location + "/cancel", headers=auth)
         assert cancelled.status_code == 200 and cancelled.json()["cancellationConfirmed"]

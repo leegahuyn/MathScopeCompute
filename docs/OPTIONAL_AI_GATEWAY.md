@@ -19,7 +19,8 @@ The research IDE and the credential-entry page use different origins:
 
 | Surface | Responsibility |
 | --- | --- |
-| `https://project29770.websitepublisher.ai/` | The research IDE and provider/language selection; no AI key or prompt fields and no AI chat request |
+| `https://leegahuyn.github.io/MathScopeCompute/` | The public research IDE and provider/language selection; no AI key or prompt fields and no AI chat request |
+| `https://project29770.websitepublisher.ai/` | The retained legacy IDE during migration, with the same credential-free AI handoff |
 | `https://mathscope-compute.onrender.com/v1/ai/workspace` | A small standalone page for the user's provider, explicit model ID, API key, consent, prompt, and unverified answer |
 
 The IDE opens a fixed Render workspace URL in a new tab with
@@ -169,12 +170,15 @@ Browser POSTs use a separate, explicit `AI_BROWSER_ORIGINS` allowlist:
 - `http://localhost:8000` for local development
 - `http://127.0.0.1:8000` for local development
 
-Any present `Origin` outside that list, including the WebsitePublisher IDE
-origin, is rejected with HTTP 403 before its request body is read. The workspace
-client always calls its own origin. The allowlist is not derived from `Host`,
+Any present `Origin` outside that list, including the GitHub Pages and
+WebsitePublisher IDE origins, is rejected with HTTP 403 before its request
+body is read. The workspace client always calls its own origin. The allowlist
+is not derived from `Host`,
 the request URL, or the compute service's `MATHSCOPE_ALLOWED_ORIGINS` setting.
-General compute CORS behavior remains separate. Requests without an `Origin`
-header remain available to non-browser clients such as a CLI. Origin filtering
+General compute CORS behavior remains separate: the exact GitHub Pages origin
+is allowed for numerical computations but is not added to `AI_BROWSER_ORIGINS`.
+Requests without an `Origin` header remain available to non-browser clients
+such as a CLI. Origin filtering
 is a browser boundary, not authentication for arbitrary HTTP clients; every
 provider request still requires the caller's own valid key.
 
@@ -202,8 +206,9 @@ and stale-response/cancel/disconnect/pagehide behavior.
 Before enabling the public link, verify the deployed workspace HTML and both
 assets return HTTP 200 with the expected security headers. A safe check can send
 an empty JSON object to `/v1/ai/chat`: with the Render `Origin` it should return a
-sanitized HTTP 422 validation error; with the WebsitePublisher `Origin` it should
-return HTTP 403. Neither request needs a key or should reach a provider.
+sanitized HTTP 422 validation error; with either the GitHub Pages or
+WebsitePublisher `Origin` it should return HTTP 403. These requests need no key
+and must not reach a provider.
 
 The tests use mocked provider transport; no real-key provider call was made for
 this implementation's verification. Passing them does not demonstrate live

@@ -15,7 +15,7 @@ separates accepted tools, actual source executions and the remaining original
 field construction and error bounds. A passing finite calculation is not a
 claim that all M3 criteria or an unrestricted mathematical problem are solved.
 
-Use the [published MathScope workspace](https://project29770.websitepublisher.ai/v0.3.1.html)
+Use the [published MathScope workspace](https://leegahuyn.github.io/MathScopeCompute/)
 for the P7, P8, gauge and fluid interfaces. Source records, exact interval
 tables, separate fresh computations and recorded executions can be exported
 and replayed with their source bindings. Large raw evidence is preserved with
@@ -266,7 +266,7 @@ a 16-MiB result cap and 32-MiB aggregate result reservation/storage. Existing
 Golden grid and complex-zeta domain/point/precision bounds apply. Capacity
 returns 429/`Retry-After`; invalid inputs return 422 and oversized HTTP bodies
 return 413. Status/cancel require the owning token; wrong/absent tokens return
-404. Browser origins retain the existing allowlist; credentials stay disabled.
+404. Browser origins use an explicit allowlist; credentials stay disabled.
 
 The manager requires **one web worker and one service instance**. In-memory
 tickets/results expire and do not survive restart. It is not a persistent or
@@ -304,6 +304,34 @@ https://github.com/leegahuyn/MathScopeCompute
 Live service:
 
 https://mathscope-compute.onrender.com
+
+### Browser origins and GitHub Pages
+
+The public IDE is hosted at
+`https://leegahuyn.github.io/MathScopeCompute/`. GitHub Pages serves its static
+HTML, JavaScript, and assets; Python computations still run on this separate
+Render service. CPU visualization and manual work remain available without AI.
+
+Both `app/main.py` and `render.yaml` allow the exact origin
+`https://leegahuyn.github.io`, while retaining
+`https://project29770.websitepublisher.ai` during the migration. Local development
+origins remain `http://localhost:3000` and `http://localhost:5173`. The GitHub
+repository path is not part of the browser's `Origin` header. Other accounts'
+`github.io` sites are not allowed.
+
+`MATHSCOPE_ALLOWED_ORIGINS` overrides the application's defaults. When updating
+an existing Render service, its effective environment setting must include the
+new origin and the service must be redeployed; changing a source default alone
+does not override an existing environment value. Verify a preflight to
+`/v1/run` or `/v1/jobs` from the GitHub Pages origin returns its exact
+`Access-Control-Allow-Origin` header and no credential allowance.
+
+The optional AI workspace keeps its separate same-origin policy; allowing the
+IDE to request numerical computations does not authorize it to call
+`/v1/ai/chat`. The separate Lean service at
+`https://mathscope-cloud-lean.onrender.com` also needs the exact GitHub Pages
+origin in its own HTTP and WebSocket origin configuration. This repository's
+compute configuration cannot update that service's effective setting.
 
 ## Trust boundary
 
