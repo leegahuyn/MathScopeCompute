@@ -271,7 +271,9 @@ class Audit:
             self.require(PUBLIC in locations and PUBLIC + "ko/" in locations, "Sitemap lacks language entries")
             for location in locations:
                 self.local_link(location or "", PUBLIC)
-        for name in (".nojekyll", "llms.txt", "LICENSE", "THIRD_PARTY_NOTICES.md"):
+        for name in (".nojekyll", "llms.txt", "LICENSE", "THIRD_PARTY_NOTICES.md",
+                     "LICENSES/Apache-2.0.txt", "LICENSES/GPL-2.0-or-later.txt",
+                     "research-ide/THIRD_PARTY_NOTICES.md", "licenses.html"):
             self.require((self.site / name).is_file(), f"Missing publication file: {name}")
 
         report = {"schema": "MathScope.PagesCheck/1", "checks": self.checks,

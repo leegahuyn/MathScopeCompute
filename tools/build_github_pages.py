@@ -267,7 +267,7 @@ class Builder:
 <h1 style="font-size:18px;margin:0 0 5px">MathScope v0.3.1</h1>
 <p data-pages-language="en"''' + hidden_en + ''' style="margin:4px 0">An open mathematical research workspace with CPU visualization, reproducible Python examples, and Lean verification records. Use it without AI, or choose a cloud provider in the optional AI setup.</p>
 <p data-pages-language="ko"''' + hidden_ko + ''' style="margin:4px 0">CPU 시각화, 재현 가능한 Python 예제와 Lean 검증 기록을 제공하는 공개 수학 연구 작업 공간입니다. AI 없이 사용하거나, 선택 사항인 AI 설정에서 클라우드 제공자를 고를 수 있습니다.</p>
-<nav aria-label="Project and language links"><a href="''' + self.base + '''?lang=en" style="color:#9ee9e3" lang="en" hreflang="en">English</a> · <a href="''' + self.base + '''ko/" style="color:#9ee9e3" lang="ko" hreflang="ko">한국어</a> · <a href="https://github.com/leegahuyn/MathScopeCompute" style="color:#9ee9e3">GitHub</a> · <a href="''' + self.base + '''desktop-source.html" style="color:#9ee9e3">Desktop source</a> · <a href="''' + self.base + '''archive/websitepublisher/" style="color:#9ee9e3">Source archive</a></nav></section>
+<nav aria-label="Project and language links"><a href="''' + self.base + '''?lang=en" style="color:#9ee9e3" lang="en" hreflang="en">English</a> · <a href="''' + self.base + '''ko/" style="color:#9ee9e3" lang="ko" hreflang="ko">한국어</a> · <a href="https://github.com/leegahuyn/MathScopeCompute" style="color:#9ee9e3">GitHub</a> · <a href="''' + self.base + '''desktop-source.html" style="color:#9ee9e3">Desktop source</a> · <a href="''' + self.base + '''archive/websitepublisher/" style="color:#9ee9e3">Source archive</a> · <a href="''' + self.base + '''licenses.html" style="color:#9ee9e3">Licenses / 라이선스</a></nav></section>
 <script src="''' + self.base + '''assets/pages/navigation.js"></script>'''
 
     def prepare_page(self, slug: str, raw: bytes) -> str:
@@ -403,12 +403,18 @@ class Builder:
             self.manifest["helpers"].append({"output_path": path, "sha256": self.write(path, data)})
         for source, target in (("LICENSE", "LICENSE"), ("THIRD_PARTY_NOTICES.md", "THIRD_PARTY_NOTICES.md"),
                                ("research-ide/THIRD_PARTY_NOTICES.md", "RESEARCH_THIRD_PARTY_NOTICES.md"),
+                               ("research-ide/THIRD_PARTY_NOTICES.md", "research-ide/THIRD_PARTY_NOTICES.md"),
                                ("docs/LICENSING.md", "docs/LICENSING.md")):
             data = (REPO / source).read_bytes()
             self.manifest["helpers"].append({"source_path": source, "output_path": target, "sha256": self.write(target, data)})
+        for source in sorted((REPO / "LICENSES").rglob("*")):
+            if source.is_file():
+                target = source.relative_to(REPO).as_posix()
+                self.manifest["helpers"].append({"source_path": target, "output_path": target,
+                    "sha256": self.write(target, source.read_bytes())})
 
     def discovery_files(self) -> None:
-        paths = ["", "ko/", "v0.3.1-en.html", "stable-v0.2.1.1.html", "desktop-source.html", "m3-picard-audit.html", "archive/websitepublisher/"]
+        paths = ["", "ko/", "v0.3.1-en.html", "stable-v0.2.1.1.html", "desktop-source.html", "m3-picard-audit.html", "archive/websitepublisher/", "licenses.html"]
         urls = "".join("  <url><loc>" + html.escape(self.public + path) + "</loc></url>\n" for path in paths)
         self.write("sitemap.xml", ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n').encode())
         self.write("llms.txt", ("# MathScope v0.3.1\n\nAn open mathematical research workspace. English is the default presentation; Korean is available.\n\n"
@@ -419,6 +425,18 @@ class Builder:
             "- [Desktop source kit](" + self.public + "desktop-source.html)\n- [Original public source archive](" + self.public + "archive/websitepublisher/)\n"
             "- [Migration manifest](" + self.public + "migration-manifest.json)\n- [License and attribution](" + self.public + "docs/LICENSING.md)\n").encode())
         self.write("404.html", self.simple_page("Page not found", '<p><a href="' + self.base + '">Open MathScope v0.3.1</a> · <a href="' + self.base + 'ko/">한국어</a></p>', ""))
+        self.write("licenses.html", self.simple_page("License and attribution",
+            '<p>Original MathScope software uses the scoped MIT license described in the repository. '
+            'Third-party and historical materials retain their existing notices and applicable terms.</p>'
+            '<ul><li><a href="' + self.base + 'LICENSE">MathScope MIT license</a></li>'
+            '<li><a href="' + self.base + 'LICENSES/Apache-2.0.txt">Apache License 2.0</a></li>'
+            '<li><a href="' + self.base + 'LICENSES/GPL-2.0-or-later.txt">GNU GPL version 2 (or later declaration retained)</a></li>'
+            '<li><a href="' + self.base + 'THIRD_PARTY_NOTICES.md">Complete third-party notices</a></li>'
+            '<li><a href="' + self.base + 'research-ide/THIRD_PARTY_NOTICES.md">Historical research-edition notices</a></li></ul>'
+            '<p>Repository-relative paths in the preserved notices refer to the '
+            '<a href="https://github.com/leegahuyn/MathScopeCompute">complete source repository</a>. '
+            '<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/docs/LICENSING.md">Read the licensing scope and provenance review</a>.</p>'
+            '<p><a href="' + self.base + '">Open MathScope v0.3.1</a></p>', "licenses.html"))
         self.write(".nojekyll", b"")
 
     def build(self) -> dict:

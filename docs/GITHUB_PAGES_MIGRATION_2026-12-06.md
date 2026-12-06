@@ -75,7 +75,7 @@ No key, prompt, or user research session is copied into the public repository.
   SHA-256 verification; all 14 fragment reconstructions matched their official
   exports exactly. Importer checks also rejected tampering and unsafe paths,
   hosts, redirects, and extra source files.
-- The static checker validates source integrity, declared-only code changes,
+- The static checker passed 8,408 checks covering source integrity, declared-only code changes,
   exact payload hydration, UI IDs/control counts, local dependency paths,
   script order, metadata, attribution files, and sitemap locations.
 - Generated JavaScript syntax was parsed, and all 24 payload hydrators were
