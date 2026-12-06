@@ -323,10 +323,14 @@ const renderBudget={targetFps:30,maxInteractiveFps:60,maxPixelRatio:1.5,s3Sample
 const sceneStats={created:0,disposed:0,frames:0,contextLosses:0};
 function makeCpuGeometryRenderer(el,reason='selected'){
   const maxPoints=2400,maxFps=10,panel=document.createElement('div'),canvas=document.createElement('canvas'),caption=document.createElement('div');
+  // The legacy stylesheet makes this host relative with an automatic height.
+  // Keep bitmap dimensions out of that layout, so ResizeObserver cannot turn
+  // each draw into a larger host and clear the just-painted canvas again.
+  const previousHostHeight=el.style.height;el.style.height='100%';
   panel.className='webgl-fallback ms-cpu-projection';
   panel.style.cssText='position:relative;display:block;box-sizing:border-box;width:100%;height:100%;min-height:220px;padding:0;overflow:hidden;background:#06131d;touch-action:none';
   panel.setAttribute('data-renderer','cpu');
-  canvas.style.cssText='display:block;width:100%;height:100%;pointer-events:none';
+  canvas.style.cssText='position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none';
   canvas.setAttribute('role','img');
   caption.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;padding:7px 9px;border-radius:6px;background:rgba(6,19,29,.9);color:#cfe7ea;font:11px/1.45 sans-serif;pointer-events:none';
   caption.setAttribute('role','status');
@@ -400,7 +404,7 @@ function makeCpuGeometryRenderer(el,reason='selected'){
   resize(el.clientWidth,el.clientHeight);updateCaption();
   return {isFallback:true,isCpuRenderer:!!ctx,domElement:panel,cpuStats,cpuPickIndices,
     setPixelRatio(value){ratio=Math.max(1,Math.min(Number(value)||1,1.5));resize(width,height);},setClearColor(){},setSize:resize,setAnimationLoop,render:renderCpu,
-    dispose(){disposed=true;setAnimationLoop(null);document.removeEventListener('mathscope:languagechange',languageChanged);lastScene=null;lastCamera=null;},
+    dispose(){disposed=true;setAnimationLoop(null);document.removeEventListener('mathscope:languagechange',languageChanged);lastScene=null;lastCamera=null;if(el.style.height==='100%')el.style.height=previousHostHeight;},
     info:{render:{calls:0},memory:{geometries:0,textures:0}}};
 }
 

@@ -1,11 +1,11 @@
 {
   "scope": "Scoped CPU raster diagnosis and root-agent live browser confirmation. Not full release or mathematical acceptance.",
-  "live_page_version": 152,
-  "base_hash_prefix_reported_by_root": "9862da8d",
-  "app_module_sha256": "c832f55a4755610efa61e9d42cee2c4825b844d43761e94d2c820265d37600d6",
-  "change": "Only the CPU Canvas2D context options changed from {alpha:false} to {alpha:true,willReadFrequently:true}; the existing explicit background, sampling, projection, evidence and backend behavior remain unchanged.",
+  "live_page_version": 155,
+  "base_hash_prefix_reported_by_root": "af3c02a7",
+  "app_module_sha256": "054b519d9c24bcf5e9790a7864d2470af9bea9bf48ac160ef539edcdeeabe85e",
+  "change": "The CPU Canvas2D context retains alpha:true and willReadFrequently:true from v152. Version 155 additionally gives the CPU host a definite height and places the canvas absolutely, so intrinsic bitmap dimensions cannot grow the host; disposal restores the previous inline host height. Geometry, sampling, projection, evidence and backend behavior are unchanged.",
   "local_verification": {
-    "node_cpu_checks": "16/16 PASS",
+    "node_cpu_checks": "17/17 PASS",
     "node_app_syntax": "PASS",
     "software_raster_before_patch": {
       "implementation": "Actual @napi-rs/canvas software Canvas2D with production geometry/camera functions",
@@ -21,18 +21,52 @@
       ],
       "bright_geometry_pixels": 21913,
       "meaning": "Confirmed that projection coordinates and painting commands can produce a genuine image; did not reproduce the Chrome backing issue."
-    }
+    },
+    "layout_feedback_regression": "Non-browser layout model: the old auto-height/in-flow canvas drifts and clears paint as the negative control; the fixed layout retains paint across repeated resize observations and restores the original host height on disposal."
   },
   "live_observations_reported_by_root": [
     "v151: black CPU bitmap despite positive visible-point and draw counters; other Canvas2D views rendered.",
     "v152: after ArrowLeft, the c=.6 analytic-slice sphere was visibly drawn with r=.8.",
     "v152: moving to c=1.2 showed an actual empty display and 0/0 sample count.",
-    "v152: moving from c=1.2 to c=1 showed one actual point and 1/1 sample count."
+    "v152: moving from c=1.2 to c=1 showed one actual point and 1/1 sample count.",
+    "Before v155: fresh-entry CPU canvas stayed blank while passive host height changed repeatedly; interaction could produce a visible frame.",
+    "v155: reloaded the English root, selected No and then 3D S³ Geometry. The c=.6 sphere appeared without any camera or slider interaction.",
+    "v155: host and canvas both remained 542 by 535 pixels from draw count 8 to draw count 149. A screenshot visibly showed the turquoise point sphere.",
+    "v155: sourceVertices=2665, sampledVertices=1333, visiblePoints=1333; CPU sample cap=2400 and frame cap=10."
   ],
-  "limitation": "The first screenshot immediately after view activation was blank/transparent; the subsequent interaction painted correctly. Initial paint timing has not been independently isolated. No further core change was made without a confirmed cause.",
-  "causality": "The context-option change fixes the observed live Chrome raster path in the tested interaction sequence. The exact browser-internal cause (opaque backing, acceleration, or their interaction) is not established.",
+  "limitation": "The fresh-entry result is verified in the tested Chrome session. Mobile-device raster and first-paint timing across other devices are not certified. Local Canvas2D functional tests and the feedback model do not substitute for browser raster testing.",
+  "causality": "Inspection and an independent CSS review identified a later position:relative rule on an auto-height host; the in-flow replaced canvas fed its intrinsic bitmap size into host layout, and ResizeObserver resized/cleared the just-painted bitmap. Version 155 removes that layout feedback. Live initial paint and stable dimensions confirm the fix in the tested session. The earlier v152 context-option change was sufficient only for the tested interaction sequence; no unverified browser-internal opaque-backing cause is asserted.",
   "files_changed": [
     "web/public-release/app.module.js",
     "web/public-release/tests/cpu-renderer.mjs"
-  ]
+  ],
+  "initial_paint_verification": {
+    "date_kst": "2026-12-06",
+    "browser": "Cloud Chrome",
+    "url": "https://project29770.websitepublisher.ai/?lang=en&r1=point",
+    "fresh_entry_actions": [
+      "Reload page",
+      "Select No",
+      "Select 3D S³ Geometry"
+    ],
+    "camera_or_slider_interaction": false,
+    "visible_sphere_confirmed": true,
+    "first_observation": {
+      "draws": 8,
+      "hostWidth": 542,
+      "hostHeight": 535,
+      "canvasWidth": 542,
+      "canvasHeight": 535
+    },
+    "later_observation": {
+      "draws": 149,
+      "hostWidth": 542,
+      "hostHeight": 535,
+      "canvasWidth": 542,
+      "canvasHeight": 535
+    },
+    "stable_dimensions": true,
+    "host_inline_height": "100%",
+    "canvas_position": "absolute"
+  }
 }

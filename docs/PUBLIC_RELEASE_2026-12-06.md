@@ -127,7 +127,7 @@ passed before this deployment check.
 
 Using **Node.js 24.22.3**, `npm run check` and `npm test` passed. The suite includes
 locale restoration and protected data, the credential-free provider handoff,
-**16 CPU renderer checks** using actual pinned Three.js geometry/camera math,
+**17 CPU renderer checks** using actual pinned Three.js geometry/camera math,
 and the isolated page's mocked interactions. Canvas calls in those functional
 tests are mocked; their result is supplemented by live browser checks.
 
@@ -137,9 +137,14 @@ The public Chrome session verified:
   selection and fixed separate-workspace link.
 - Foundation self-test PASS.
 - Visible CPU sphere at `c=0.6`, with radius `0.8`; empty slice at `c=1.2`; one
-  point at `c=1`. Camera and slider interactions were exercised. An initial
-  screenshot before the follow-up interaction was blank, so first-paint timing
-  across devices is not certified. See [the scoped observations](public-release-evidence/cpu-browser-observations.json).
+  point at `c=1`. Camera and slider interactions were exercised. A subsequent
+  fresh-entry check found and fixed an auto-height/canvas layout feedback loop
+  that cleared the bitmap after painting. In published page version 155, the
+  sphere appeared without camera or slider interaction and the host and bitmap
+  remained at 542 by 535 pixels from draw 8 through draw 149. A regression model
+  also reproduces the old drift as a negative control. This is scoped Chrome
+  verification, not a timing guarantee across devices. See
+  [the observations and diagnosis](public-release-evidence/cpu-browser-observations.json).
 - Browser Poisson reference at N=16: completed, residual
   `1.6342482922482304e-13`, maximum grid error `0.002826502882343318`.
 - Result and solver-provenance JSON were byte-identical across a Korean-to-English
