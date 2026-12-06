@@ -21,6 +21,7 @@ computed results from statements checked by a proof assistant.
 | Computational topology | GUDHI and Ripser adapters with explicit filtration, coefficient field, intervals, and approximation metadata | [Topology contract](docs/COMPUTE_SERVICE.md#b7-topology-contract) |
 | Elliptic and structural experiments | A periodic-torus fixture, finite Fourier calculations, structural index examples, and numerical replay records | [Golden fixture and replay](docs/COMPUTE_SERVICE.md#stage-8-connected-golden-fixture-and-executable-replay) |
 | Research workspace | Local Worker/CLI execution, typed records, source-bound exports, and English guides to the M0/M1 and M3 workspaces | [`research-ide`](research-ide/README.md) |
+| Public v0.3.1 UI | English default, Korean language option, CPU visualization, and optional user-selected cloud AI | [Public presentation source](web/public-release/README.md) |
 | Formal verification | Lean declarations, pinned environments, explicit hypotheses and axiom reports, and separate archived/fresh-run evidence | [Formal verification guide](docs/FORMAL_VERIFICATION.md) |
 
 The Python service exposes 16 adapters. Some are deliberately bounded reference
@@ -157,14 +158,24 @@ historical CI receipts, and portability limits of older audit drivers.
 | [`examples/`](examples) | Small researcher examples and recorded reference results |
 | [`formal/`](formal) | Golden algebra source, fixed claim manifest, and pinned replay script |
 | [`research-ide/`](research-ide) | Research Worker, CLI, M0/M1/M3 source, documentation, and archived evidence |
+| [`web/public-release/`](web/public-release) | Public CPU workspace, English/Korean UI, optional AI handoff, and JavaScript checks |
 | [`tools/ns-original-ci/`](tools/ns-original-ci) | Separate pinned upstream Navier–Stokes build/Comparator workflow |
 | [`docs/`](docs) | Installation, service, licensing, and verification guides |
 
 ## Published workspaces
 
-- [MathScope v0.3.1 — Korean](https://project29770.websitepublisher.ai/v0.3.1.html)
-- [MathScope v0.3.1 — English](https://project29770.websitepublisher.ai/v0.3.1-en.html)
+- [MathScope v0.3.1 — English (default)](https://project29770.websitepublisher.ai/?lang=en)
+- [MathScope v0.3.1 — Korean](https://project29770.websitepublisher.ai/?lang=ko)
+- [Public release verification and deployment scope](docs/PUBLIC_RELEASE_2026-12-06.md)
+- [Optional cloud AI: connection and privacy contract](docs/OPTIONAL_AI_GATEWAY.md)
 - [Archived English research release](https://github.com/leegahuyn/MathScopeCompute/releases/tag/mathscope-research-en-2026.10.10.2)
+
+The opening screen asks whether to use AI. Choose **No** to use the CPU workspace
+manually, or **Yes** to select a provider and open the separate AI workspace.
+No model request is sent automatically. Cloud AI uses the caller's own API key
+and provider billing; no owner-funded key is shared. Basic browser work does
+not require a GPU or an AI account. Advanced Python computations and Lean
+verification still use separate services when requested.
 
 Hosted pages and archived releases may reflect different revisions. For a
 research citation or reproducible comparison, record the exact Git commit,

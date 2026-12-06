@@ -1,0 +1,19 @@
+{
+  "name": "@mathscope/public-release",
+  "version": "0.3.1",
+  "private": true,
+  "description": "Reproducible non-browser checks for the MathScope public release presentation layer",
+  "type": "module",
+  "scripts": {
+    "check": "node --check preferences.js && node --check locale.js && node --check controls.js && node --check app.module.js && node --check ../../app/ai_web/workspace.js",
+    "test": "node tests/locale.cjs && node tests/controls.cjs && node tests/cpu-renderer.mjs && node ../../tests/ai_workspace.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "acorn": "8.19.0",
+    "linkedom": "0.18.15",
+    "three": "0.180.0"
+  }
+}
