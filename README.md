@@ -13,6 +13,33 @@ computed results from statements checked by a proof assistant.
 [Lean source and verification](docs/FORMAL_VERIFICATION.md) ·
 [license and provenance](docs/LICENSING.md)
 
+## MathScope v0.3.1 web workspace
+
+The GitHub Pages distribution has an English default and a Korean language
+option, with the same **MathScope v0.3.1** name in both languages:
+
+| Surface | Address |
+| --- | --- |
+| English default | [MathScope v0.3.1](https://leegahuyn.github.io/MathScopeCompute/) |
+| Korean option | [MathScope v0.3.1 — 한국어](https://leegahuyn.github.io/MathScopeCompute/ko/) |
+| Source and deployment status | [Pages migration record](docs/GITHUB_PAGES_MIGRATION_2026-12-06.md) |
+
+The repository now contains the complete public WebsitePublisher snapshot:
+**five pages and 51 assets**, including the older stable workspace, English
+archive, Desktop Source Kit, and M3 Picard audit. The reproducible Pages build
+uses those tracked files without fetching WebsitePublisher. Original research
+payloads and historical proof statuses are preserved and checked by SHA-256.
+
+The core browser workspace defaults to CPU visualization. On entry it asks
+whether to use AI: **No** opens manual use; **Yes** opens provider selection and
+then the separate optional AI workspace. No API key is required for manual
+browser use. Advanced Python computations and Lean verification still use
+their separate execution services; GitHub Pages hosts the static interface.
+
+See the [deployment guide](docs/GITHUB_PAGES_DEPLOYMENT.md) for the initial Pages
+activation, backend origins, local reproduction, and search configuration. The
+migration record distinguishes prepared code from verified live deployment.
+
 ## What you can do
 
 | Area | Available functionality | Entry point |
@@ -157,6 +184,8 @@ historical CI receipts, and portability limits of older audit drivers.
 | [`tests/`](tests) | Python service and adapter tests |
 | [`examples/`](examples) | Small researcher examples and recorded reference results |
 | [`formal/`](formal) | Golden algebra source, fixed claim manifest, and pinned replay script |
+| [`web/site-source/`](web/site-source) | Complete, immutable public website export and SHA-256 inventory |
+| [`tools/build_github_pages.py`](tools/build_github_pages.py) | Reproducible full-site GitHub Pages build |
 | [`research-ide/`](research-ide) | Research Worker, CLI, M0/M1/M3 source, documentation, and archived evidence |
 | [`web/public-release/`](web/public-release) | Public CPU workspace, English/Korean UI, optional AI handoff, and JavaScript checks |
 | [`tools/ns-original-ci/`](tools/ns-original-ci) | Separate pinned upstream Navier–Stokes build/Comparator workflow |

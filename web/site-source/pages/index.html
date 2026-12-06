@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <title>MathScope v0.2.1.1 — Mathematical IDE</title>
+    <link rel="canonical" href="https://project29770.websitepublisher.ai/index" />
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="content-language" content="ko">
+    
+    <script>!function(){"use strict";if("function"!=typeof Node||!Node.prototype)return;if(Node.prototype.__wpTranslateGuard)return;Node.prototype.__wpTranslateGuard=!0;var e=Node.prototype.removeChild;Node.prototype.removeChild=function(t){return t&&t.parentNode!==this?t:e.apply(this,arguments)};var r=Node.prototype.insertBefore;Node.prototype.insertBefore=function(t,n){return n&&n.parentNode!==this?r.call(this,t,null):r.apply(this,arguments)}}();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.websitepublisher.ai/custom/wid29770/css/mathscope.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+  <!-- Optimizer - MathScope v0.2.1.1 full prototype -->
+  <!-- Optimizer - local-first, no personal data form -->
+  <!-- Optimizer - responsive mathematical IDE layout -->
+<meta name="disable-service-worker" content="true">
+
+<meta property="og:title" content="MathScope v0.2.1.1 — Mathematical IDE" /><meta property="og:description" content="MathScope v0.2.1.1 integrated Mathematical IDE web prototype with typed mathematical objects, 3D observations, fidelity diagnostics, evidence tracking, and a Cloud Lean verification path." />
+
+<script type="text/javascript">hostname = '//project29770.websitepublisher.ai';</script>
+
+<meta name="disable-service-worker" content="true">
+
+
+
+</head>
+<body>
+<a class="skip-link" href="#mathscope-main">본문으로 이동</a>
+<noscript><div class="warning-box" style="margin:12px">MathScope의 대화형 모듈은 JavaScript가 필요합니다. 현재 문서 내용과 Private Desktop Mode 링크는 계속 확인할 수 있습니다.</div></noscript>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.2" stroke="#7ce9e1" stroke-width="1.2"/>
+          <ellipse cx="12" cy="12" rx="8.2" ry="3.2" stroke="#8ed7ff" stroke-width="1"/>
+          <path d="M12 3.8c2.5 2.3 3.7 5.1 3.7 8.2s-1.2 5.9-3.7 8.2C9.5 17.9 8.3 15.1 8.3 12S9.5 6.1 12 3.8Z" stroke="#35d3c5" stroke-width="1"/>
+        </svg>
+      </div>
+      <div style="min-width:0">
+        <div class="brand-name">MATHSCOPE</div>
+        <div class="brand-sub">MATHEMATICAL IDE · v0.2.1.1 · CLOUD LEAN DEFAULT · PRIVATE LOCAL PRESERVED</div>
+      </div>
+    </div>
+
+    <div class="top-status" aria-label="session status">
+      <span class="chip info"><span class="dot"></span>CLOUD-FIRST</span>
+      <span class="chip" id="topRevisions">OBJ r1 · REP r1 · CLAIM r1</span>
+      <span class="chip">HASH <span id="sessionHash">computing…</span></span>
+      <span class="chip" id="webmcpChip"><span class="dot"></span><span id="webmcpStatus">WEBMCP CHECK</span></span>
+      <span class="chip" id="cloudLeanChip"><span class="dot"></span><span id="cloudLeanStatus">CLOUD LEAN CHECK</span></span><span class="chip info"><span class="dot"></span>PRIVATE LOCAL MODE PRESERVED</span>
+    </div>
+
+    <div class="top-actions"><a class="btn" href="/desktop-source.html" style="text-decoration:none;display:inline-flex;align-items:center">Private Desktop Mode</a>
+      <button class="btn" id="saveLocal">로컬 저장</button>
+      <button class="btn" id="restoreLocal">복원</button>
+      <button class="btn" id="importSession">Import</button>
+      <button class="btn primary" id="exportSession">Export JSON</button>
+      <input class="file-input" type="file" id="importFile" accept="application/json">
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="MathScope modules">
+      <div class="nav-group">
+        <div class="nav-label">Contract</div>
+        <button class="nav-btn" data-view-target="overview"><span class="nav-icon">01</span><span>Overview / Core</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Explore</div>
+        <button class="nav-btn active" data-view-target="geometry"><span class="nav-icon">3D</span><span>S³ Geometry</span></button>
+        <button class="nav-btn" data-view-target="functional"><span class="nav-icon">ℓp</span><span>Functional Analysis</span></button>
+        <button class="nav-btn" data-view-target="fidelity"><span class="nav-icon">Δ</span><span>Identifiability / Fidelity</span></button>
+        <button class="nav-btn" data-view-target="dynamics"><span class="nav-icon">∂t</span><span>Dynamics / Transfer</span></button>
+        <button class="nav-btn" data-view-target="arithmetic"><span class="nav-icon">Fp</span><span>Algebra / Arithmetic</span></button>
+        <button class="nav-btn" data-view-target="advanced"><span class="nav-icon">∞</span><span>Perfectoid / Condensed</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Verify</div>
+        <button class="nav-btn" data-view-target="claims"><span class="nav-icon">⊢</span><span>Claims / Lean / Ledger</span></button>
+        <button class="nav-btn" data-view-target="validation"><span class="nav-icon">✓</span><span>Validation Gates</span></button>
+        <button class="nav-btn" data-view-target="architecture"><span class="nav-icon">{ }</span><span>Architecture / Docs</span></button>
+      </div>
+      <div class="sidebar-foot">
+        원본 · 관측 · 표현 · 주장 · 증거 · 가정 · 현재성을 분리합니다.<br>
+        3D에서 보인다는 사실만으로 원공간 정리를 발급하지 않습니다.
+      </div>
+    </aside>
+
+    <main class="main" id="mathscope-main" tabindex="-1">
+
+      <section class="view" data-view="overview">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Final Contract / Source of truth</div>
+            <h1 class="page-title">원본에서 증거까지, 의미를 잃지 않는 수학 작업실</h1>
+            <div class="page-sub">v0.2.1.1의 최상위 흐름을 그대로 구현한 통합 화면입니다. Core는 작게 유지하고 분야별 수학은 typed Theory Adapter로 연결합니다.</div>
+          </div>
+          <div class="page-tools">
+            <span class="chip info">VIEW</span><span class="chip">CERTIFICATE</span><span class="chip">RESEARCH</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">Canonical mathematical philosophy</span><span class="chip">IDENTIFIABILITY FIRST</span></div>
+          <div class="card-body">
+            <div class="flow">
+              <div class="flow-step"><b>Classify</b><span>ObjectSpec + structures[] + Γ</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Choose goal</b><span>topology / metric / homotopy / cohomology / spectrum / dynamics…</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Observe</b><span>projection / slice / atlas / invariant graph</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Identifiability</b><span>ambiguity fibre before fidelity</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Measure</b><span>Δ · F · P · R · δ*</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Certify</b><span>equivalence / diagram / transfer / Lean</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Research</b><span>conjectures · proofs · round-trip</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid three" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">View mode</span></div>
+            <div class="card-body stack"><div class="value-lg">어떻게 보이는가?</div><div class="muted small">projection, slice, atlas, invariant graph, animation을 제공하되 화면을 원본으로 동일시하지 않습니다.</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Certificate mode</span></div>
+            <div class="card-body stack"><div class="value-lg">무엇이 보존되는가?</div><div class="muted small">homeomorphism, homotopy, metric, spectrum, cohomology, descent, commutative diagram을 별도 certificate로 관리합니다.</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Research mode</span></div>
+            <div class="card-body stack"><div class="value-lg">무엇을 다시 옮길 수 있는가?</div><div class="muted small">PDE, Z-set, robustness, dynamic transfer, probabilistic representation, δ* 최적화는 연구 기능으로 분리합니다.</div></div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Mathematical Contract</span><span class="chip warn">NO SILENT PROMOTION</span></div>
+            <div class="card-body stack">
+              <div class="warning-box">3D에서 보였다는 사실은 원래 공간에서 참이라는 뜻이 아닙니다.</div>
+              <div class="kv">
+                <div class="k">DimensionProfile</div><div class="v mono">(d_intrinsic, d_ambient, d_local, d_Krull, d_top, d_display)</div>
+                <div class="k">Evidence separation</div><div class="v">ESTIMATED / EXACT_FINITE / FORMAL / REVIEWED / UNKNOWN을 섞지 않음</div>
+                <div class="k">Revision</div><div class="v">object / representation / claim / evidence freshness를 별도 추적</div>
+                <div class="k">Formal proof</div><div class="v">Lean 명제 검증과 자연어 의미 대응은 별도 semantic review</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">StructurePreservationGoal</span><span class="chip">CENTRAL VARIABLE</span></div>
+            <div class="card-body stack">
+              <select id="preservationGoal" aria-label="preservation goal">
+                <option>topology</option><option>metric</option><option>homotopy</option><option>cohomology</option>
+                <option>spectrum</option><option>symplectic</option><option>Frobenius</option><option selected>dynamics</option>
+              </select>
+              <div id="goalAdvice" class="info-box">선택한 보존 목표에 따라 ObservationSelector, loss model, fidelity vector, certificate 요구가 달라집니다.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-head"><span class="card-title">Core Mathematical Type System 2.1</span><span class="chip">minimal Core + structures[]</span></div>
+          <div class="card-body">
+            <div class="trait-grid">
+              <div class="trait"><b>ObjectSpec</b><span>identity · revision · carrier/base refs · structures[] · assumptions · provenance</span></div>
+              <div class="trait"><b>RepresentationSpec</b><span>goal · observations · normalization · axis/metric semantics · exclusions · loss/sampling</span></div>
+              <div class="trait"><b>ClaimSpec</b><span>statement · formalStatement · scope · semanticReview · dependencies</span></div>
+              <div class="trait"><b>EvidenceRecord</b><span>kind · result · 5-axis state · hashes · dependency lock · axioms · logs</span></div>
+              <div class="trait"><b>AssumptionContext</b><span>THEOREM · USER_AXIOM · LOCAL_HYPOTHESIS · CONJECTURE · NUMERICAL</span></div>
+              <div class="trait"><b>RevisionGraph</b><span>freshness / invalidation / stale propagation · old evidence preserved</span></div>
+              <div class="trait"><b>Topology / Metric</b><span>norm, weak, Zariski, étale, pro-étale, adic · Euclidean/geodesic/ultrametric semantics</span></div>
+              <div class="trait"><b>Linear / Function space</b><span>Banach/Hilbert · basis type · dual · Lp / Sobolev / measure profiles</span></div>
+              <div class="trait"><b>Smooth / Geometric</b><span>smooth, Riemannian, symplectic, complex/Kähler, tangent rank</span></div>
+              <div class="trait"><b>Algebraic / Arithmetic</b><span>scheme/stack · base field · singularity · Frobenius · valuations · perfectoid</span></div>
+              <div class="trait"><b>Homotopy / Categorical</b><span>π*, H*, K* · set/groupoid/category/∞/derived · equality semantics</span></div>
+              <div class="trait"><b>Operator / Morphism</b><span>bounded/compact/self-adjoint/unitary/spectrum · fibres and induced maps</span></div>
+              <div class="trait"><b>Family / Moduli</b><span>π:X→S · fibres · discriminant · degeneration · monodromy</span></div>
+              <div class="trait"><b>Symmetry / Quotient</b><span>G↷X · orbit · stabilizer · quotient · gauge equivalence</span></div>
+              <div class="trait"><b>Identifiability</b><span>[x]E · ambiguity diameter · collision witness · inverse regularity</span></div>
+              <div class="trait"><b>Diagram / Scale</b><span>commutation certificate · filtration · truncation · heat/resolution scale</span></div>
+            </div>
+            <div class="rule"></div>
+            <div class="tree">
+              <div class="tree-col"><div class="tree-node">Hilbert</div><div class="tree-node">Banach</div><div class="tree-node">Normed TVS</div><div class="tree-node">Metric</div><div class="tree-node">Topological</div></div>
+              <div class="tree-col"><div class="tree-node">Kähler</div><div class="tree-node">Hermitian</div><div class="tree-node">Complex manifold</div><div class="tree-node">Smooth manifold</div></div>
+              <div class="tree-col"><div class="tree-node">Perfectoid</div><div class="tree-node">Adic</div><div class="tree-node">Non-Arch. analytic</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view active" data-view="geometry">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Adapter A / Geometry</div>
+            <h1 class="page-title">S³ projection · slice · continuous path</h1>
+            <div class="page-sub">Projection과 slice를 같은 그림으로 뭉치지 않고, exact analytic slice와 slab approximation도 분리합니다. Viewer의 축·거리 의미를 항상 표시합니다.</div>
+          </div>
+          <div class="page-tools"><button class="btn" data-view-target="claims">C-014 Claim 열기</button><span class="chip info">S³ FREEZE ADAPTER</span></div>
+        </div>
+
+        <div class="grid rail">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Object / Observation</span><span class="chip">rev <span id="repRev">r1</span></span></div>
+            <div class="card-body">
+              <div class="control-block">
+                <div class="label">Preset object</div>
+                <div class="object-selector">
+                  <button data-object="S2">S²</button><button data-object="T2">T²</button><button data-object="S3" class="active">S³</button>
+                </div>
+                <div style="margin-top:9px" class="value-lg" id="objectName">S³ ⊂ ℝ⁴</div>
+                <div class="stats" style="margin-top:9px">
+                  <div class="stat"><div class="sk">intrinsic</div><div class="sv" id="dimIntrinsic">3</div></div>
+                  <div class="stat"><div class="sk">ambient</div><div class="sv" id="dimAmbient">4</div></div>
+                  <div class="stat"><div class="sk">display</div><div class="sv" id="dimDisplay">3</div></div>
+                </div>
+              </div>
+
+              <div class="control-block">
+                <div class="label">Observation</div>
+                <div class="segment"><button data-obs="projection">Projection</button><button data-obs="slice" class="active">Slice</button><button data-obs="stereo">Stereographic</button></div>
+              </div>
+
+              <div class="control-block">
+                <div class="label">Exact vs approximate slice</div>
+                <div class="segment"><button id="exactSliceBtn" class="active">Exact analytic</button><button id="slabSliceBtn">Slab sample</button></div>
+                <div class="metric-row" style="margin-top:10px"><span>x₄ = c</span><input id="cRange" type="range" min="-1.2" max="1.2" step="0.01" value="0.6"><span class="metric-val" id="cValue">0.60</span></div>
+                <div class="metric-row" style="margin-top:8px"><span>slab ε</span><input id="epsRange" type="range" min="0.005" max="0.25" step="0.005" value="0.05"><span class="metric-val" id="epsValue">0.050</span></div>
+                <div id="sliceRadius" class="formula" style="margin-top:9px">S² radius 0.8000</div>
+              </div>
+
+              <div class="control-block">
+                <div class="label">Continuous Reduction Path</div>
+                <div class="metric-row"><span>t ∈ [0,1]</span><input id="pathRange" type="range" min="0" max="1" step="0.01" value="0"><span class="metric-val" id="pathValue">0.00</span></div>
+                <div class="tiny muted" style="margin-top:6px">Pₜ = Π₃R(t), R(t)∈SO(4). 원본 차원이 연속적으로 변한다고 해석하지 않습니다.</div>
+              </div>
+
+              <div class="control-block">
+                <div class="label">Events</div>
+                <div id="geoEvents" class="event-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card viewer-card">
+            <div class="card-head">
+              <span class="card-title">3D Representation Surface</span>
+              <div class="card-head-actions"><span id="sliceKindLabel" class="chip info">EXACT ANALYTIC SLICE</span></div>
+            </div>
+            <div class="viewer-stage">
+              <div id="threeScene" aria-label="interactive 3D mathematical representation"></div>
+              <div class="viewer-note"><span class="chip">drag rotate</span><span class="chip">wheel zoom</span><span class="chip">click point</span></div>
+            </div>
+            <div class="viewer-bottom">
+              <span class="chip"><b>Axis&nbsp;</b><span id="axisSemantic">(x₁,x₂,x₃)</span></span>
+              <span class="chip"><b>Metric&nbsp;</b><span id="metricSemantic">display Euclidean</span></span>
+              <span class="chip"><b>Meaning&nbsp;</b><span id="geometryMeaning">S² slice</span></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Inspector / Identifiability</span><span class="chip info">FIRST GATE</span></div>
+            <div class="card-body stack">
+              <div class="status-grid">
+                <div class="status-box"><div class="k">Injective status</div><div id="geoIdent" class="v accent">YES</div></div>
+                <div class="status-box"><div class="k">Ambiguity fibre</div><div id="geoAmbiguity" class="v good">none</div></div>
+                <div class="status-box"><div class="k">Topology cert</div><div class="v warning">NOT INFERRED FROM VIEW</div></div>
+                <div class="status-box"><div class="k">Source metric</div><div class="v">NOT REPLACED BY SCREEN DISTANCE</div></div>
+              </div>
+              <div class="label">Selected point / preimage candidates</div>
+              <div id="selectedPoint" class="info-box">점군에서 점을 클릭하면 원좌표/후보를 표시합니다.</div>
+              <div class="warning-box">visible overlap ≠ singularity · point density ≠ curvature · slab sample ≠ exact slice.</div>
+              <div class="formula">S³ = {x∈ℝ⁴ : x₁²+x₂²+x₃²+x₄²=1}<br>P(x)=(x₁,x₂,x₃), image=P(S³)=B³<br>x₄=c ⇒ x₁²+x₂²+x₃²=1−c²</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="functional">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Adapter B / Infinite-dimensional representation</div>
+            <h1 class="page-title">Banach / Hilbert · ℓᵖ → ℓ² executable prototype</h1>
+            <div class="page-sub">단일 3D exact chart의 일반 NO-GO를 인정하고, bounded observations, explicit normalization, coordinate truncation, sample/certified residual, multi-view, atlas를 분리합니다.</div>
+          </div>
+          <div class="page-tools"><span class="chip warn">SINGLE 3D OPEN-SET NO-GO</span></div>
+        </div>
+
+        <div class="card viz-card" style="margin-bottom:12px">
+          <div class="card-head"><span class="card-title">Functional Analysis 3D Lab</span><span class="chip info">A/B/C + MIXED · FINITE COORDINATE REPRESENTATION</span></div>
+          <div class="card-body stack">
+            <div class="segment functional-mode-selector">
+              <button class="functional-mode active" data-functional-mode="sequence">A · Sequence</button>
+              <button class="functional-mode" data-functional-mode="projection">B · Projection</button>
+              <button class="functional-mode" data-functional-mode="operator">C · Operator</button>
+              <button class="functional-mode" data-functional-mode="mixed">Mixed</button>
+            </div>
+            <div class="grid wide-rail">
+              <div class="stack">
+                <div><div class="label">vector preset</div><select id="faPreset"><option value="custom">custom</option><option value="random">random</option><option value="sparse">sparse</option><option value="oscillatory">oscillatory</option><option value="decaying">decaying</option></select></div>
+                <div class="grid two"><div><div class="label">seed</div><input id="faSeed" type="number" value="2101"></div><div><div class="label">coordinate count</div><input id="faCount" type="number" min="3" max="32" value="8"></div></div>
+                <div class="grid two"><div class="stack"><div class="metric-row"><span>sparse ratio</span><input id="faSparseRatio" type="range" min="0.05" max="0.9" step="0.05" value="0.25"><span class="metric-val" id="faSparseRatioVal">0.25</span></div><div class="metric-row"><span>amplitude</span><input id="faAmplitude" type="range" min="0.1" max="3" step="0.1" value="1.2"><span class="metric-val" id="faAmplitudeVal">1.2</span></div></div><div class="stack"><div class="metric-row"><span>osc frequency</span><input id="faOscFreq" type="range" min="0.25" max="6" step="0.25" value="2"><span class="metric-val" id="faOscFreqVal">2.00</span></div><div class="metric-row"><span>phase</span><input id="faOscPhase" type="range" min="0" max="6.283" step="0.05" value="0"><span class="metric-val" id="faOscPhaseVal">0.00</span></div><div class="metric-row"><span>envelope</span><input id="faOscEnvelope" type="range" min="0" max="1" step="0.05" value="0.35"><span class="metric-val" id="faOscEnvelopeVal">0.35</span></div></div></div>
+                <div class="grid two"><div><div class="label">decay kind</div><select id="faDecayKind"><option value="exponential">exponential</option><option value="polynomial">polynomial</option></select></div><div><div class="label">decay rate</div><input id="faDecayRate" type="number" min="0.05" max="3" step="0.05" value="0.4"></div></div>
+                <button class="btn" id="generateFaPreset">Generate preset</button>
+                <div id="faVectorStatus" class="info-box">Vector editor accepts comma-separated values or a JSON numeric array. Finite demo limit: 32 coordinates; NaN/Infinity are rejected.</div>
+                <div class="card basis-audit-card">
+                  <div class="card-head"><span class="card-title">FA-17 · Basis chooser / audit</span><span class="chip info">AUTHORITATIVE SOURCE + DERIVED COPY</span></div>
+                  <div class="card-body stack">
+                    <div class="grid two">
+                      <div><div class="label">basis source</div><select id="faBasisType"><option value="standard">standard basis</option><option value="user">user finite basis</option></select></div>
+                      <div><div class="label">3D preview basis</div><select id="faBasisActive"><option value="source">authoritative source basis</option><option value="derived">derived orthonormal copy</option></select></div>
+                    </div>
+                    <div><div class="label">basis matrix B · rows=coordinates, columns=basis vectors</div>
+                      <textarea id="faBasisInput" class="editor basis-editor" spellcheck="false">[[1,0,0,0,0],[0,1,0,0,0],[0,0,1,0,0],[0,0,0,1,0],[0,0,0,0,1]]</textarea>
+                    </div>
+                    <div class="row wrap">
+                      <button class="btn primary" id="faAuditBasis">Audit source basis</button>
+                      <button class="btn" id="faDeriveQR">Derive Householder QR copy</button>
+                      <button class="btn" id="faDeriveMGS">Derive modified Gram-Schmidt copy</button>
+                      <button class="btn" id="faClearDerived">Clear derived</button>
+                    </div>
+                    <div id="faBasisStatus" class="info-box">Standard basis is authoritative by default. User basis input never gets silently overwritten.</div>
+                    <div class="grid two">
+                      <div class="kv">
+                        <div class="k">shape n×m</div><div class="v mono" id="faBasisShape">—</div>
+                        <div class="k">numerical rank</div><div class="v mono" id="faBasisRank">—</div>
+                        <div class="k">∥BᵀB−I∥F</div><div class="v mono" id="faBasisOrthoF">—</div>
+                        <div class="k">max |(BᵀB−I)ᵢⱼ|</div><div class="v mono" id="faBasisOrthoMax">—</div>
+                        <div class="k">cond₂(B) · numeric</div><div class="v mono" id="faBasisCond">—</div>
+                        <div class="k">σmin / σmax</div><div class="v mono" id="faBasisSigma">—</div>
+                      </div>
+                      <div class="stack">
+                        <div class="metric-row"><span>selected basis vector</span><input id="faBasisSelected" type="range" min="1" max="5" step="1" value="1"><span class="metric-val" id="faBasisSelectedVal">1</span></div>
+                        <div id="faBasisProvenance" class="info-box">No derived basis yet.</div>
+                        <div id="faBasis3D" class="three-lab" style="height:270px" aria-label="Linked 3D basis vector preview"></div>
+                        <div id="faBasis3DStatus" class="muted small">3D preview shows first three coordinates only; omitted-tail norm is reported separately for high-dimensional basis vectors.</div>
+                      </div>
+                    </div>
+                    <details>
+                      <summary>Gram matrix G = BᵀB</summary>
+                      <div class="table-wrap"><div id="faGramMatrix" class="matrix-grid"></div></div>
+                    </details>
+                    <details>
+                      <summary>Derived orthonormal copy (read-only)</summary>
+                      <textarea id="faDerivedBasis" class="editor basis-editor" readonly></textarea>
+                    </details>
+                    <div class="warning-box">QR/MGS are preview/derived transforms. Original user basis, revision, and provenance are preserved; LP-2 standard-coordinate identity is never auto-promoted to an arbitrary rotated/user basis.</div>
+                  </div>
+                </div>
+                <div><div class="label">operator preset</div><select id="faOperator"><option value="diagonal">diagonal</option><option value="compact">compact-like</option><option value="shift">shift</option><option value="smoothing">smoothing</option><option value="selfadjoint">self-adjoint demo</option><option value="user-matrix">user matrix finite demo</option></select></div>
+                <div class="metric-row"><span>operator strength</span><input id="faOperatorStrength" type="range" min="0" max="1.5" value="0.65" step="0.05"><span class="metric-val" id="faOperatorStrengthVal">0.65</span></div>
+                <div id="faOperatorSchema" class="info-box">operator schema: diagonal.decaySlope</div>
+                <details id="faUserOperatorPanel">
+                  <summary>User matrix operator · finite demo only</summary>
+                  <div class="stack" style="margin-top:8px">
+                    <textarea id="faUserOperatorMatrix" class="editor basis-editor" spellcheck="false">[[1,0,0,0,0],[0,0.9,0,0,0],[0,0,0.8,0,0],[0,0,0,0.7,0],[0,0,0,0,0.6]]</textarea>
+                    <div class="row wrap"><button class="btn" id="faAuditOperatorMatrix">Audit matrix</button></div>
+                    <div id="faUserOperatorStatus" class="info-box">Matrix dimension must equal the current vector dimension; otherwise execution is blocked.</div>
+                  </div>
+                </details>
+                <div class="metric-row"><span>selected spectral mode</span><input id="faSelectedMode" type="range" min="1" max="8" value="1" step="1"><span class="metric-val" id="faSelectedModeVal">1</span></div>
+                <div class="row wrap"><button class="btn primary" id="faPlay">Play</button><button class="btn" id="faPause">Pause</button><button class="btn" id="faReset">Reset</button></div>
+                <div class="kv">
+                  <div class="k">mode</div><div class="v" id="functionalModeStatus">SEQUENCE</div>
+                  <div class="k">evidence grade</div><div class="v" id="functionalEvidenceGrade">EXACT_FINITE / ESTIMATED separated</div>
+                  <div class="k">axis semantic</div><div class="v mono">x=index · y=lane/subspace · z=coefficient/energy</div>
+                  <div class="k">iteration frame</div><div class="v mono" id="faFrameMetadata">—</div>
+                  <div class="k">spectral band</div><div class="v" id="faSpectralStatus">—</div>
+                  <div class="k">transform provenance</div><div class="v mono" id="faProvenanceChain">—</div>
+                  <div class="k">replay audit</div><div class="v mono" id="faReplayStatus">NOT TESTED</div>
+                </div>
+              </div>
+              <div>
+                <div id="functional3D" class="three-lab" aria-label="Interactive Three.js Functional Analysis scene"></div>
+                <div id="functional3DStatus" class="info-box" style="margin-top:8px">A/B/C/Mixed mode는 같은 finite mathematical state를 공유하며, 화면 3D 거리를 원본 Banach metric으로 승격하지 않습니다.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body stack">
+          <div class="card-body stack">
+            <canvas id="lpVizCanvas" class="math-viz" aria-label="Finite coordinate visualization of the lp to l2 normalization and coordinate truncation"></canvas>
+            <div id="lpVizStatus" class="info-box">입력 좌표 → Mₚ normalization → Pₖ coordinate truncation을 시각화합니다. 무한차원 공간 전체의 3D embedding으로 해석하지 않습니다.</div>
+            <div class="viz-legend">
+              <span class="viz-key"><i class="viz-swatch source"></i>source ℓᵖ coordinates</span>
+              <span class="viz-key"><i class="viz-swatch mapped"></i>Mₚ(x) in ℓ² coordinates</span>
+              <span class="viz-key"><i class="viz-swatch kept"></i>Pₖ kept modes</span>
+              <span class="viz-key"><i class="viz-swatch residual"></i>discarded residual tail</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Executable Mₚ and standard coordinate truncation</span><span class="chip info">LP-1 / LP-2R</span></div>
+            <div class="card-body stack">
+              <div class="metric-row"><span>p</span><input id="pRange" type="range" min="1" max="4" step="0.1" value="1.5"><span class="metric-val" id="pValue">1.50</span></div>
+              <div><div class="label">x ∈ ℓᵖ finite demo vector</div><input id="faVector" type="text" value="4, 1, 0.5, -0.25, 0.125"></div>
+              <div class="metric-row"><span>coordinate k</span><input id="kRange" type="range" min="1" max="5" step="1" value="3"><span class="metric-val" id="kValue">3</span></div>
+              <div id="faRankAudit" class="info-box">FA-18: projection rank is clamped to the current finite dimension.</div>
+              <div class="kv">
+                <div class="k">Mₚ(x)</div><div id="mpVector" class="v mono"></div>
+                <div class="k">Mₚ⁻¹PₖMₚ(x)</div><div id="reconVector" class="v mono"></div>
+                <div class="k">∥x−x̂ₖ∥ₚᵖ</div><div id="lpLhs" class="v mono"></div>
+                <div class="k">∥Mₚx−PₖMₚx∥₂²</div><div id="lpRhs" class="v mono"></div>
+                <div class="k">finite-input check</div><div id="lpIdentity" class="v"></div>
+                <div class="k">source ℓᵖ residual</div><div id="faSourceResidual" class="v mono">—</div>
+                <div class="k">mapped ℓ² residual</div><div id="faMappedResidual" class="v mono">—</div>
+              </div>
+              <div class="formula">Mₚ(x)ₙ = sgn(xₙ)|xₙ|ᵖᐟ²<br>Mₚ⁻¹(y)ₙ = sgn(yₙ)|yₙ|²ᐟᵖ</div>
+              <div class="info-box">현재 계산은 브라우저의 유한 벡터 EXACT_FINITE demo입니다. 무한 ℓᵖ 전체 정리의 formal certificate가 아닙니다.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Hidden-assumption regression</span><span class="chip warn">LP-2CE</span></div>
+            <div class="card-body stack">
+              <div class="warning-box">LP-2 exact identity는 <b>standard coordinate truncation Pₖ</b>에서만 사용합니다. 임의 rotated orthogonal basis에는 일반화하지 않습니다.</div>
+              <div class="formula">p=1, x=(4,1), e₁=(1,1)/√2<br>M₁(x)=(2,1)</div>
+              <div class="stats">
+                <div class="stat"><div class="sk">source L¹ error</div><div class="sv danger" id="rotErr">3.0000</div></div>
+                <div class="stat"><div class="sk">Hilbert residual²</div><div class="sv" id="rotHilb">0.5000</div></div>
+                <div class="stat"><div class="sk">verdict</div><div class="sv warning" id="rotVerdict">COUNTEREXAMPLE</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid three" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Banach observation</span></div>
+            <div class="card-body stack">
+              <div class="formula">O(x)=(ℓ₁(x),ℓ₂(x),ℓ₃(x)), ℓᵢ∈B*</div>
+              <div class="muted small">bounded linear finite-rank observation. 추가 구조가 없으면 “orthogonal projection”이라고 부르지 않습니다.</div>
+              <div class="bad-box">kernel 방향이 정보를 숨깁니다.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Hilbert observation</span></div>
+            <div class="card-body stack">
+              <div class="formula">Qₖf=Σⱼ≤ₖ⟨f,eⱼ⟩eⱼ<br>∥f−Qₖf∥²=∥f∥²−Σⱼ≤ₖ|⟨f,eⱼ⟩|²</div>
+              <div class="muted small">전체 norm 또는 엄밀한 bound가 없으면 residual은 ESTIMATED/UNKNOWN입니다.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Anderson–Kadec normalization</span></div>
+            <div class="card-body stack">
+              <div class="formula">B ≅ₜₒₚ ℓ²</div>
+              <div class="warning-box">THEORY-BACKED CONCEPT. 일반적으로 linear isometry가 아니며 executable homeomorphism은 별도 필요합니다.</div>
+              <div class="kv"><div class="k">mode</div><div class="v">EXISTENCE_ONLY / EXECUTABLE / APPROXIMATE</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Secant residual certificate boundary</span><span class="chip">HILB-1 TARGET</span></div>
+            <div class="card-body stack">
+              <div class="formula">ρₖ(X)=supₓ≠ᵧ ∥(I−Qₖ)(x−y)∥ / ∥x−y∥</div>
+              <div class="stats">
+                <div class="stat"><div class="sk">sample ρ̂ₖ(S)</div><div class="sv" id="sampleRho"></div><div class="muted small">ESTIMATED finite sample</div></div>
+                <div class="stat"><div class="sk">certified upper Uₖ</div><div class="sv warning" id="certRho">UNKNOWN</div></div>
+                <div class="stat"><div class="sk">topology certificate</div><div class="sv danger" id="topCert">NOT AVAILABLE</div></div>
+              </div>
+              <div class="warning-box">sample residual은 true supremum의 인증 upper bound가 아닙니다. Uₖ&lt;1이 엄밀히 증명될 때만 bi-Lipschitz/topology certificate를 발급합니다.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Multi-view + 3D Atlas / RepresentationSurgery</span></div>
+            <div class="card-body stack">
+              <div class="metric-row"><span>views m</span><input id="multiM" type="range" min="1" max="6" value="2" step="1"><span class="metric-val" id="multiMValue">2</span></div>
+              <div class="metric-row"><span>box dim d</span><input id="boxDim" type="range" min="0.5" max="7" value="2.2" step="0.1"><span class="metric-val" id="boxDimValue">2.2</span></div>
+              <div class="stats">
+                <div class="stat"><div class="sk">joint target dimension</div><div class="sv" id="targetDim">6</div></div>
+                <div class="stat"><div class="sk">3m &gt; 2d</div><div class="sv" id="dimHeuristic">HEURISTIC</div></div>
+              </div>
+              <div class="info-box">DIMENSION CONDITION PASSED와 FULL HYPOTHESES VERIFIED를 분리합니다. theorem hypotheses/literature audit 전에는 CERTIFIED가 아닙니다.</div>
+              <div class="graph"><span class="node">Uα → ℝ³</span><span class="arrow">↔ overlap transition ↔</span><span class="node">Uβ → ℝ³</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-head"><span class="card-title">General single-3D chart NO-GO</span><span class="chip warn">TOPOLOGICAL BARRIER</span></div>
+          <div class="card-body">
+            <div class="formula">Infinite-dimensional Banach open U → continuous injective f:U→ℝ³ cannot exist in general.<br>Restriction to a small 4-ball + invariance-of-domain gives the obstruction.</div>
+            <div class="muted small" style="margin-top:8px">제품 대안: compact subset · multi-view · 3D atlas · invariant/homotopy/categorical certificates.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="fidelity">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Identifiability → Fidelity → Certificate</div>
+            <h1 class="page-title">Δ · F · P · R · δ*를 하나의 숫자로 뭉치지 않는다</h1>
+            <div class="page-sub">관측이 non-injective면 fidelity가 높아도 원본 복원은 비유일합니다. δ*는 admissible representation class와 non-collapse/identifiability gate 없이 계산하지 않습니다.</div>
+          </div>
+        </div>
+
+        <div class="card viz-card" style="margin-bottom:12px">
+          <div class="card-head"><span class="card-title">Identifiability → Fidelity → Certificate · Linked 3D Triple View</span><span class="chip">IDENTIFIABILITY FIRST</span></div>
+          <div class="card-body stack">
+            <div class="grid wide-rail">
+              <div class="stack">
+                <div><div class="label">encoder</div><select id="ifcEncoder"><option value="projection">projection demo</option><option value="invariant">invariant-map demo</option><option value="constant">constant encoder counterexample</option><option value="learned">learned-like hybrid demo</option></select></div>
+                <div id="ifcLearnedPanel" class="card" style="display:none">
+                  <div class="card-head"><span class="card-title">IFC-02 · Learned-like Hybrid Encoder</span><span class="chip info">FROZEN SEEDED + TRAINABLE SANDBOX</span></div>
+                  <div class="card-body stack">
+                    <div class="segment"><button class="ifc-learned-mode active" data-ifc-learned="frozen">Frozen seeded</button><button class="ifc-learned-mode" data-ifc-learned="trainable">Trainable sandbox</button></div>
+                    <div class="grid two">
+                      <div><div class="label">architecture</div><select id="ifcArchitecture"><option value="mlp-3-h-z-h-3">MLP 3→h→z→h→3</option><option value="linear-3-z-3">Linear 3→z→3</option></select></div>
+                      <div><div class="label">latent dimension z</div><select id="ifcLatentDim"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+                    </div>
+                    <div class="grid two">
+                      <div><div class="label">hidden width h</div><input id="ifcHiddenWidth" type="number" min="2" max="16" step="1" value="6"></div>
+                      <div><div class="label">activation</div><select id="ifcActivation"><option value="tanh">tanh</option><option value="relu">ReLU</option></select></div>
+                    </div>
+                    <div class="grid three">
+                      <div><div class="label">seed</div><input id="ifcModelSeed" type="number" value="2101"></div>
+                      <div><div class="label">optimizer</div><select id="ifcOptimizer"><option value="adam">Adam</option><option value="sgd">SGD</option></select></div>
+                      <div><div class="label">learning rate</div><input id="ifcLearningRate" type="number" min="0.0001" max="0.2" step="0.0005" value="0.02"></div>
+                    </div>
+                    <div class="grid two">
+                      <div><div class="label">epochs</div><input id="ifcEpochs" type="number" min="1" max="2000" step="10" value="250"></div>
+                      <div><div class="label">batch</div><input id="ifcBatchSize" type="number" min="1" max="64" step="1" value="6"></div>
+                    </div>
+                    <div class="row wrap"><button class="btn" id="ifcResetModel">Reset seeded model</button><button class="btn primary" id="ifcTrainModel">Train sandbox</button></div>
+                    <div class="kv">
+                      <div class="k">training status</div><div class="v" id="ifcTrainingStatus">UNTRAINED</div>
+                      <div class="k">loss</div><div class="v mono" id="ifcLoss">—</div>
+                      <div class="k">weight hash</div><div class="v mono" id="ifcWeightHash">—</div>
+                      <div class="k">model revision</div><div class="v mono" id="ifcModelRevision">0</div>
+                      <div class="k">dataset IDs</div><div class="v mono" id="ifcDatasetIds">src-01…src-06</div>
+                    </div>
+                    <div class="warning-box">Learned-like fidelity/reconstruction score is exploratory. It never certifies injectivity or identifiability. Training metadata and deterministic seed are exported.</div>
+                  </div>
+                </div>
+                <div class="metric-row"><span>collision severity</span><input id="ifcCollision" type="range" min="0" max="1" value="0.35" step="0.01"><span class="metric-val" id="ifcCollisionVal">0.35</span></div>
+                <div class="grid two"><div><div class="label">noise scope</div><select id="ifcNoiseScope"><option value="observation">observation</option><option value="source">source</option><option value="renderer">renderer only</option></select></div><div><div class="label">collision tolerance</div><input id="ifcCollisionTolerance" type="number" min="0.0001" max="0.5" step="0.001" value="0.08"></div></div>
+                <div class="metric-row"><span>noise / perturbation</span><input id="ifcNoise" type="range" min="0" max="0.5" value="0.05" step="0.005"><span class="metric-val" id="ifcNoiseVal">0.050</span></div>
+                <div class="kv">
+                  <div class="k">encoder metadata</div><div class="v mono" id="ifcEncoderMeta">projection</div>
+                  <div class="k">collision evidence</div><div class="v mono" id="ifcCollisionEvidence">NONE</div>
+                  <div class="k">sample ambiguity diameter</div><div class="v mono" id="ifcAmbiguitySample">0</div>
+                  <div class="k">certified ambiguity bound</div><div class="v mono" id="ifcAmbiguityCertified">UNKNOWN</div>
+                  <div class="k">selected source sample</div><div class="v mono" id="ifcSelectedSample">src-01</div>
+                  <div class="k">formal/repr revisions</div><div class="v mono" id="ifcRevisionLink">—</div>
+                </div>
+                <div id="ifcFibreBundle" class="info-box">Fibre bundle: no collision cluster selected.</div>
+                <div class="kv"><div class="k">Identifiability</div><div class="v" id="ifcIdentStatus">UNKNOWN</div><div class="k">Fidelity band</div><div class="v" id="ifcFidelityBand">—</div><div class="k">Certificate</div><div class="v" id="ifcCertificateStatus">WITHHELD</div><div class="k">blocked reasons</div><div class="v mono" id="ifcBlockedReasons">—</div></div>
+                <div class="warning-box">finite sample collision witness와 theorem-level non-injectivity를 분리합니다. 높은 fidelity만으로 certificate를 ISSUED로 승격하지 않습니다.</div>
+              </div>
+              <div>
+                <div id="ifc3D" class="three-lab tall" aria-label="Three.js linked identifiability fidelity certificate scene"></div>
+                <div class="viz-legend" style="margin-top:8px"><span class="viz-key"><i class="viz-swatch ambiguity"></i>A: ambiguity fibre</span><span class="viz-key"><i class="viz-swatch fidelity"></i>B: fidelity state space</span><span class="viz-key"><i class="viz-swatch certificate"></i>C: certificate gate</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body stack">
+          <div class="card-body stack">
+            <canvas id="idFidelityCanvas" class="math-viz" aria-label="Visualization of ambiguity fibres, fidelity diagnostics, and the certificate gate"></canvas>
+            <div id="idFidelityVizStatus" class="warning-box">관측 충돌/비식별성이 남아 있으면 fidelity가 높아도 certificate는 발급되지 않습니다.</div>
+            <div class="viz-legend">
+              <span class="viz-key"><i class="viz-swatch ambiguity"></i>ambiguity fibre / collision</span>
+              <span class="viz-key"><i class="viz-swatch fidelity"></i>numerical discrepancy & fidelity</span>
+              <span class="viz-key"><i class="viz-swatch certificate"></i>certificate gate</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Fidelity vector / discrepancy</span></div>
+            <div class="card-body stack">
+              <div class="grid two"><label class="row"><input id="useDeltaTop" type="checkbox" checked> δ_top available</label><div><div class="label">weight w_top</div><input id="weightTop" type="number" min="0" max="10" step="0.1" value="1"></div></div>
+              <div class="metric-row"><span>δ_top</span><input id="deltaTop" type="range" min="0" max="1" step="0.01" value="0.12"><span class="metric-val" id="deltaTopVal">0.120</span></div>
+              <div class="grid two"><label class="row"><input id="useDeltaMetric" type="checkbox" checked> δ_metric available</label><div><div class="label">weight w_metric</div><input id="weightMetric" type="number" min="0" max="10" step="0.1" value="1"></div></div>
+              <div class="metric-row"><span>δ_metric</span><input id="deltaMetric" type="range" min="0" max="1" step="0.01" value="0.28"><span class="metric-val" id="deltaMetricVal">0.280</span></div>
+              <div class="grid two"><label class="row"><input id="useDeltaHom" type="checkbox" checked> δ_hom available</label><div><div class="label">weight w_hom</div><input id="weightHom" type="number" min="0" max="10" step="0.1" value="1"></div></div>
+              <div class="metric-row"><span>δ_hom</span><input id="deltaHom" type="range" min="0" max="1" step="0.01" value="0.08"><span class="metric-val" id="deltaHomVal">0.080</span></div>
+              <div class="grid two"><label class="row"><input id="useDeltaSpectral" type="checkbox" checked> δ_spectral available</label><div><div class="label">weight w_spectral</div><input id="weightSpectral" type="number" min="0" max="10" step="0.1" value="1"></div></div>
+              <div class="metric-row"><span>δ_spectral</span><input id="deltaSpectral" type="range" min="0" max="1" step="0.01" value="0.04"><span class="metric-val" id="deltaSpectralVal">0.040</span></div>
+              <div class="grid two"><label class="row"><input id="useDeltaDyn" type="checkbox" checked> δ_dyn available</label><div><div class="label">weight w_dyn</div><input id="weightDyn" type="number" min="0" max="10" step="0.1" value="1"></div></div>
+              <div class="metric-row"><span>δ_dyn</span><input id="deltaDyn" type="range" min="0" max="1" step="0.01" value="0.17"><span class="metric-val" id="deltaDynVal">0.170</span></div>
+              <div id="ifcDeltaFormula" class="formula">Δ = Σ wᵢδᵢ / Σ wᵢ over available components</div>
+              <div id="ifcMissingComponents" class="info-box">No missing fidelity components.</div>
+              <div class="stats">
+                <div class="stat"><div class="sk">Δ raw discrepancy</div><div class="sv" id="deltaTotal"></div></div>
+                <div class="stat"><div class="sk">Fσ similarity</div><div class="sv" id="fidelityScore"></div></div>
+              </div>
+              <div class="metric-row"><span>σ</span><input id="sigmaRange" type="range" min="0.05" max="1" step="0.01" value="0.25"><span class="metric-val">smooth</span></div>
+              <div class="metric-row"><span>ε goal</span><input id="epsilonGoal" type="range" min="0.01" max="0.6" step="0.01" value="0.1"><span class="metric-val" id="epsilonStatus">—</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Probability / Robustness stay separate</span></div>
+            <div class="card-body stack">
+              <div class="metric-row"><span>confidence P</span><input id="confidenceRange" type="range" min="0" max="1" step="0.01" value="0.72"><span class="metric-val" id="confidenceVal">0.72</span></div>
+              <div class="metric-row"><span>R_cert</span><input id="robustRange" type="range" min="0" max="0.5" step="0.005" value="0.08"><span class="metric-val" id="robustVal">0.080</span></div>
+              <div class="formula">F = (F_top, F_hom, F_metric, F_spectral, F_cohom, F_categorical, F_dyn)</div>
+              <div class="warning-box">P는 uncertainty model 아래 confidence이고, R은 perturbation에 대한 certificate 유지 반경입니다. Δ나 F로 치환하지 않습니다.</div>
+              <div class="kv"><div class="k">confidence state</div><div class="v" id="ifcConfidenceState">SEPARATE_FROM_FIDELITY</div><div class="k">noise slider</div><div class="v" id="ifcNoiseState">not a robustness certificate</div><div class="k">robustness certificate</div><div class="v" id="ifcRobustnessState">UNVERIFIED</div></div>
+              <div id="spectralBenchmark" class="info-box">SPECTRAL FIDELITY = 1 · ISOMETRY = UNKNOWN/NO CERTIFICATE</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Admissible representation class A</span><span class="chip warn">δ* GATE</span></div>
+            <div class="card-body stack">
+              <label class="row"><input id="admContinuity" type="checkbox" checked> continuity / Lipschitz regularity</label>
+              <label class="row"><input id="admComplexity" type="checkbox" checked> complexity budget</label>
+              <label class="row"><input id="admNoncollapse" type="checkbox" checked> non-collapse</label>
+              <label class="row"><input id="admIdent" type="checkbox" checked> identifiability constraint</label>
+              <div class="formula">δ*(P;A) = inf_{E∈A} Δ_P(E)</div>
+              <div id="deltaStarStatus" class="ok-box">ELIGIBLE</div>
+              <div class="kv"><div class="k">constant encoder E=0</div><div id="constantEncoder" class="v danger">REJECTED</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Identifiability Profile</span></div>
+            <div class="card-body stack">
+              <div class="formula">[x]ₑ={x′∈X : E(x′)=E(x)}<br>a_K(E)=sup_y diam(E⁻¹(y)∩K)</div>
+              <div class="status-grid">
+                <div class="status-box"><div class="k">local differential rank</div><div class="v">CHECK BEFORE FIDELITY</div></div>
+                <div class="status-box"><div class="k">finite fibre</div><div class="v">scope-dependent</div></div>
+                <div class="status-box"><div class="k">ambiguity cluster</div><div class="v">stored as evidence</div></div>
+                <div class="status-box"><div class="k">inverse stability</div><div class="v">separate certificate</div></div>
+              </div>
+              <div class="info-box">평가 순서: Identifiability → Fidelity → Certificate. Exact proof state is independent of ε slider changes.</div>
+              <div class="row wrap"><button class="btn" id="ifcSaveWitness">Store collision witness EvidenceRecord</button><button class="btn" id="ifcExportAudit">Export gate audit JSON</button></div>
+              <div class="kv"><div class="k">gate input snapshot</div><div class="v mono" id="ifcGateSnapshot">—</div><div class="k">issued rule</div><div class="v">ISSUED requires matching EvidenceRecord</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="dynamics">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Geometry / PDE / Dynamics</div>
+            <h1 class="page-title">Heat · Wave · Schrödinger · Transfer</h1>
+            <div class="page-sub">동일 Laplacian을 써도 정보 거동은 다릅니다. Geometry Core를 먼저 고정하고 그 위에서 PDE evolution과 transfer를 해석합니다.</div>
+          </div>
+        </div>
+
+        <div class="card viz-card" style="margin-bottom:12px">
+          <div class="card-head"><span class="card-title">Geometry Core 3D · manifold / tangent / curvature</span><span class="chip info">P1-08</span></div>
+          <div class="card-body">
+            <div class="grid wide-rail">
+              <div class="stack">
+                <div class="segment"><button class="geometry-core-preset active" data-geometry-core="sphere">Sphere</button><button class="geometry-core-preset" data-geometry-core="torus">Torus</button><button class="geometry-core-preset" data-geometry-core="saddle">Saddle</button><button class="geometry-core-preset" data-geometry-core="custom">Custom Graph</button></div>
+                <div id="geometryCustomPanel" class="card" style="display:none">
+                  <div class="card-head"><span class="card-title">GPD-01 · Custom Graph Hybrid Input</span><span class="chip info">EXPRESSION + SAMPLED GRID</span></div>
+                  <div class="card-body stack">
+                    <div class="segment"><button class="custom-surface-mode active" data-custom-surface-mode="expression">Expression z=f(x,y)</button><button class="custom-surface-mode" data-custom-surface-mode="sampled">Sampled JSON/CSV height grid</button></div>
+                    <div id="customExpressionPanel">
+                      <div class="label">safe expression</div>
+                      <input id="customSurfaceExpr" value="0.35*sin(1.6*x)*cos(1.3*y)+0.08*x*y">
+                      <div class="muted small">Allowed: x,y, numbers, + − × ÷ ^, parentheses, sin cos tanh exp sqrt abs.</div>
+                    </div>
+                    <div id="customSamplePanel" style="display:none">
+                      <div class="label">height grid · JSON 2D array or CSV rows</div>
+                      <textarea id="customSurfaceGrid" class="editor basis-editor" spellcheck="false">[[0,0.2,0],[0.2,0.5,0.2],[0,0.2,0]]</textarea>
+                      <input id="customSurfaceFile" type="file" accept=".json,.csv,.txt,text/plain,application/json">
+                      <div class="muted small">File contents are loaded into the authoritative sampled-grid text before Apply.</div>
+                    </div>
+                    <div class="grid two"><div><div class="label">domain half-width</div><input id="customSurfaceDomain" type="number" min="0.5" max="5" step="0.1" value="1.7"></div><div><div class="label">height scale</div><input id="customSurfaceHeightScale" type="number" min="0.05" max="3" step="0.05" value="1"></div></div>
+                    <div class="row wrap"><button class="btn primary" id="applyCustomSurface">Apply custom graph</button></div>
+                    <div id="customSurfaceStatus" class="info-box">Expression is mathematical input; topology is separate metadata and is never inferred from the rendered shape.</div>
+                  </div>
+                </div>
+                <div class="grid two">
+                  <div><div class="label">topology metadata</div><select id="geometryTopology"><option value="sphere">sphere-like / genus 0</option><option value="torus">torus-like / genus 1</option><option value="disk">disk-like with boundary</option><option value="plane">noncompact graph patch</option><option value="unknown">UNKNOWN / user-unspecified</option></select></div>
+                  <div><div class="label">metric semantic</div><select id="geometryMetricSemantic"><option value="both">intrinsic + ambient</option><option value="intrinsic">intrinsic target</option><option value="ambient">ambient display only</option></select></div>
+                </div>
+                <label class="row"><input id="geometryTangent" type="checkbox" checked> tangent arrows</label>
+                <label class="row"><input id="geometryCurvature" type="checkbox" checked> curvature heatmap</label>
+                <div class="grid two"><div><div class="label">curvature type</div><select id="geometryCurvatureType"><option value="gaussian">Gaussian curvature</option><option value="mean">mean curvature</option><option value="proxy">display proxy</option></select></div><div><div class="label">heatmap normalization</div><select id="geometryCurvatureNorm"><option value="auto">auto robust range</option><option value="fixed">fixed [-1,1]</option></select></div></div>
+                <div class="metric-row"><span>tangent density</span><input id="geometryTangentDensity" type="range" min="4" max="20" step="2" value="10"><span class="metric-val" id="geometryTangentDensityVal">10</span></div>
+                <div class="metric-row"><span>visual mesh resolution</span><input id="geometryMeshResolution" type="range" min="16" max="72" step="8" value="40"><span class="metric-val" id="geometryMeshResolutionVal">40</span></div>
+                <div class="metric-row"><span>solver mesh resolution</span><input id="geometrySolverResolution" type="range" min="9" max="41" step="2" value="23"><span class="metric-val" id="geometrySolverResolutionVal">23</span></div>
+                <div class="grid two"><div><div class="label">geodesic endpoint A</div><select id="geodesicA"></select></div><div><div class="label">geodesic endpoint B</div><select id="geodesicB"></select></div></div>
+                <div class="row wrap"><button class="btn" id="computeGeodesic">Compute intrinsic mesh path</button></div>
+                <div class="kv">
+                  <div class="k">surface</div><div class="v" id="geometryCoreSurface">sphere</div>
+                  <div class="k">topology metadata</div><div class="v mono" id="geometryTopologyStatus">sphere-like / genus 0</div>
+                  <div class="k">curvature semantic</div><div class="v" id="geometryCoreCurvatureSemantic">Gaussian curvature</div>
+                  <div class="k">curvature range</div><div class="v mono" id="geometryCurvatureRange">—</div>
+                  <div class="k">mesh semantics</div><div class="v mono" id="geometryMeshSemantic">visual=40 · solver=23</div>
+                  <div class="k">endpoint IDs</div><div class="v mono" id="geodesicEndpointIds">—</div>
+                  <div class="k">intrinsic approximation</div><div class="v mono" id="intrinsicDistanceApprox">—</div>
+                  <div class="k">certified intrinsic distance</div><div class="v mono" id="intrinsicDistanceCertified">UNKNOWN</div>
+                  <div class="k">ambient chord</div><div class="v mono" id="ambientChordDistance">—</div>
+                </div>
+                <div class="info-box">Hybrid solver contract: Sphere/Torus use finite analytic spectral evolution; Saddle/Custom Graph use cotangent Laplace-Beltrami on a separate solver mesh. Topology metadata, display mesh, solver mesh, and metric semantics are independent fields.</div>
+              </div>
+              <div>
+                <div id="geometryCore3D" class="three-lab tall" aria-label="Three.js Geometry Core scene"></div>
+                <div id="geometryCoreStatus" class="info-box" style="margin-top:8px">surface preset을 바꾸면 mesh/tangent/curvature가 함께 갱신됩니다.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card viz-card" style="margin-bottom:12px">
+          <div class="card-head"><span class="card-title">Hybrid PDE Evolution 3D</span><span class="chip info">P1-09 · SPECTRAL + COTANGENT LB</span></div>
+          <div class="card-body">
+            <div class="grid wide-rail">
+              <div class="stack">
+                <div class="segment"><button class="pde-eq active" data-pde-eq="heat">Heat</button><button class="pde-eq" data-pde-eq="wave">Wave</button><button class="pde-eq" data-pde-eq="transport">Transport</button><button class="pde-eq" data-pde-eq="schrodinger">Schrödinger demo</button><button class="pde-eq" data-pde-eq="reaction">Reaction-diffusion</button></div>
+                <div><div class="label">initial condition</div><select id="pdeInitial"><option value="gaussian">Gaussian bump</option><option value="pulse">point pulse</option><option value="standing">standing wave</option><option value="random">seeded random field</option><option value="custom">custom sampled scalar expression</option></select></div>
+                <div id="pdeCustomInitialPanel" class="card" style="display:none"><div class="card-body stack">
+                  <div class="segment"><button class="pde-custom-mode active" data-pde-custom-mode="expression">Expression</button><button class="pde-custom-mode" data-pde-custom-mode="sampled">Sampled scalar grid</button></div>
+                  <div id="pdeCustomExpressionPanel"><div class="label">custom initial expression in display coordinates</div><input id="pdeCustomInitialExpr" value="sin(2*x)+0.5*cos(3*z)"></div>
+                  <div id="pdeCustomSamplePanel" style="display:none"><div class="label">sampled scalar grid · JSON/CSV</div><textarea id="pdeCustomInitialGrid" class="editor basis-editor">[[0,0.5,0],[0.5,1,0.5],[0,0.5,0]]</textarea><input id="pdeCustomInitialFile" type="file" accept=".json,.csv,.txt,text/plain,application/json"></div>
+                  <div id="pdeCustomInitialStatus" class="info-box">Custom initial data are finite sampled/expression inputs and remain numerical.</div>
+                </div></div>
+                <div class="grid two"><div><div class="label">solver time step</div><input id="pdeDt" type="number" min="0.0005" max="0.05" step="0.0005" value="0.006"></div><div><div class="label">seed</div><input id="pdeSeed" type="number" value="2101"></div></div>
+                <div class="metric-row"><span>display time t</span><input id="pdeTime" type="range" min="0" max="3" step="0.01" value="0"><span class="metric-val" id="pdeTimeVal">0.00</span></div>
+                <div class="metric-row"><span>diffusion κ</span><input id="pdeKappa" type="range" min="0.02" max="1" step="0.01" value="0.22"><span class="metric-val" id="pdeKappaVal">0.22</span></div>
+                <div class="metric-row"><span>wave speed c</span><input id="pdeWaveSpeed" type="range" min="0.2" max="2" step="0.05" value="1"><span class="metric-val" id="pdeWaveSpeedVal">1.00</span></div>
+                <div class="metric-row"><span>wave damping γ</span><input id="pdeDamping" type="range" min="0" max="1" step="0.02" value="0.08"><span class="metric-val" id="pdeDampingVal">0.08</span></div>
+                <div class="metric-row"><span>initial velocity scale</span><input id="pdeInitialVelocity" type="range" min="-2" max="2" step="0.05" value="0"><span class="metric-val" id="pdeInitialVelocityVal">0.00</span></div>
+                <div id="transportControls" class="card" style="display:none"><div class="card-body stack"><div class="grid two"><div><div class="label">transport vector v₁</div><input id="transportVX" type="number" step="0.1" value="0.8"></div><div><div class="label">transport vector v₂</div><input id="transportVZ" type="number" step="0.1" value="0.35"></div></div><div><div class="label">boundary semantic</div><select id="transportBoundary"><option value="periodic">periodic / wrapped demo</option><option value="outflow">outflow / open patch</option><option value="reflective">reflective display boundary</option></select></div></div></div>
+                <div id="schrodingerControls" class="card" style="display:none"><div class="card-body stack"><div class="warning-box">REPRESENTATION DEMO ONLY · complex phase/magnitude visualization. No claim that the manifold or field is a physical quantum state.</div><div class="metric-row"><span>Hamiltonian scale</span><input id="schrodingerScale" type="range" min="0.2" max="3" step="0.05" value="1"><span class="metric-val" id="schrodingerScaleVal">1.00</span></div></div></div>
+                <div id="reactionControls" class="card" style="display:none"><div class="card-body stack"><div class="grid two"><div><div class="label">reaction model</div><select id="reactionModel"><option value="fisher">Fisher-KPP u(1-u)</option><option value="allen-cahn">Allen-Cahn u-u³</option></select></div><div><div class="label">reaction strength ρ</div><input id="reactionRate" type="number" min="0" max="5" step="0.05" value="1"></div></div></div></div>
+                <div class="row wrap"><button class="btn primary" id="pdePlay">Play</button><button class="btn" id="pdePause">Pause</button><button class="btn" id="pdeReset">Reset</button></div>
+                <div class="kv">
+                  <div class="k">active solver</div><div class="v" id="pdeSolverMode">AUTO</div>
+                  <div class="k">boundary semantic</div><div class="v" id="pdeBoundarySemantic">—</div>
+                  <div class="k">stability</div><div class="v" id="pdeStability">—</div>
+                  <div class="k">energy / mass diagnostic</div><div class="v mono" id="pdeEnergy">—</div>
+                  <div class="k">quantity semantic</div><div class="v" id="pdeEnergySemantic">—</div>
+                  <div class="k">solver step / display time</div><div class="v mono" id="pdeReplayState">—</div>
+                  <div class="k">phase/magnitude</div><div class="v mono" id="pdePhaseMagnitude">NOT_APPLICABLE</div>
+                </div>
+                <div class="info-box">Sphere/Torus use finite spectral evolution where supported; Saddle/Custom use cotangent Laplace-Beltrami finite meshes. Solver mesh and display mesh remain separate. Transport/Schrödinger/Reaction-Diffusion are representation demos with explicit equation and boundary metadata.</div>
+              </div>
+              <div>
+                <div id="pde3D" class="three-lab tall" aria-label="Hybrid spectral and cotangent Laplace-Beltrami PDE evolution scene"></div>
+                <div id="pde3DStatus" class="info-box" style="margin-top:8px">Geometry Core를 carrier로 사용하여 Heat/Wave field를 3D color/displacement로 표시합니다.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card viz-card" style="margin-bottom:12px">
+          <div class="card-head"><span class="card-title">Dynamics Transfer / Commutation Defect Ribbon</span><span class="chip info">P1-10</span></div>
+          <div class="card-body">
+            <div class="grid wide-rail">
+              <div class="stack">
+                <div class="formula">δ(t)=d_transfer(EΦₜ(x), ΨₜE(x))</div>
+                <div class="metric-row"><span>observed defect</span><input id="transferDefect" type="range" min="0" max="0.35" step="0.005" value="0.03"><span class="metric-val" id="transferDefectVal">0.030</span></div>
+                <div class="metric-row"><span>tolerance ε</span><input id="transferTolerance" type="range" min="0.005" max="0.35" step="0.005" value="0.05"><span class="metric-val" id="transferToleranceVal">0.050</span></div>
+                <label class="row"><input id="transferIdentifiable" type="checkbox"> encoder identifiable on transfer scope</label>
+                <div><div class="label">defect metric semantic</div><select id="transferMetric"><option value="display-l2">finite display-field L2</option><option value="sample-max">finite sample sup norm</option></select></div>
+                <div class="kv">
+                  <div class="k">source evolution Φₜ</div><div class="v mono" id="sourceEvolutionProvenance">—</div>
+                  <div class="k">representation evolution Ψₜ</div><div class="v mono" id="representationEvolutionProvenance">—</div>
+                  <div class="k">defect definition</div><div class="v mono" id="defectMetricSemantic">—</div>
+                  <div class="k">transfer status</div><div class="v" id="transfer3DStatus">NO_TRANSFER_KNOWN</div>
+                  <div class="k">certificate</div><div class="v" id="transferCertificateStatus">WITHHELD</div>
+                  <div class="k">evidence</div><div class="v mono" id="transferEvidenceStatus">NONE</div>
+                </div>
+                <div class="row wrap"><button class="btn" id="exportGpdSnapshot">Export GPD snapshot</button></div>
+                <div class="warning-box">Ribbon thickness encodes the selected finite defect metric only. Φₜ and Ψₜ have separate provenance; Ψₜ is never assumed identical to the source solver. APPROXIMATE/EMPIRICAL_ONLY is not a formal TransferCertificate.</div>
+              </div>
+              <div>
+                <div id="transfer3D" class="three-lab" aria-label="Three.js source versus representation evolution with commutation defect ribbon"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid wide-rail">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Evolution controls</span></div>
+            <div class="card-body stack">
+              <div class="segment"><button class="dyn-mode active" data-dyn="heat">Heat</button><button class="dyn-mode" data-dyn="wave">Wave</button><button class="dyn-mode" data-dyn="schr">Schrödinger</button></div>
+              <div class="metric-row"><span>time t</span><input id="dynTRange" type="range" min="0" max="3" step="0.01" value="0.5"><span class="metric-val" id="dynTValue">0.50</span></div>
+              <div class="kv"><div class="k">mode amplitudes</div><div id="dynAmps" class="v mono"></div><div class="k">structural behavior</div><div id="dynInvariant" class="v"></div></div>
+              <div class="formula">Heat: aⱼ(t)=e^{-λⱼt}aⱼ(0)<br>Wave: oscillatory cos(√λⱼt)<br>Schr: aⱼ(t)=e^{-iλⱼt}aⱼ(0), |aⱼ(t)|=|aⱼ(0)|</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Spectral probe</span><span class="chip">browser numerical demo</span></div>
+            <div class="card-body"><div class="canvas-wrap" style="height:330px"><canvas id="dynCanvas"></canvas></div></div>
+          </div>
+        </div>
+
+        <div class="grid three" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Dynamic commutation defect</span></div>
+            <div class="card-body stack">
+              <div class="formula">δ(t)=supₓ d(EΦₜ(x), ΨₜE(x))</div>
+              <div class="metric-row"><span>observed defect</span><input id="defectRange" type="range" min="0" max="0.3" step="0.005" value="0.03"><span class="metric-val" id="defectValue">0.030</span></div>
+              <div class="metric-row"><span>ε</span><input id="dynEps" type="range" min="0.005" max="0.3" step="0.005" value="0.05"><span class="metric-val" id="dynEpsValue">0.050</span></div>
+              <div id="commuteStatus" class="info-box"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">TransferCertificate gate</span></div>
+            <div class="card-body stack">
+              <label class="row"><input id="dynIdent" type="checkbox"> encoder identifiable on target scope</label>
+              <div id="transferStatus" class="warning-box">NO TRANSFER CERTIFICATE</div>
+              <div class="muted small">EXACT / APPROXIMATE / EMPIRICAL ONLY / NO TRANSFER KNOWN을 구분합니다.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Probabilistic representation</span><span class="chip warn">RESEARCH ADAPTER</span></div>
+            <div class="card-body stack">
+              <div class="formula">ψ∈L²(Θ,μ), ∫|ψ(θ)|²dμ=1<br>F_Q=|⟨Ψ(M),Ψ(M̂)⟩|²</div>
+              <div class="warning-box">hypothesis weight / feature-state fidelity입니다. manifold가 “실제 양자상태”라는 물리 주장이 아닙니다.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid three" style="margin-top:12px">
+          <div class="card"><div class="card-head"><span class="card-title">Ricci flow boundary</span></div><div class="card-body stack"><div class="formula">∂ₜg = −2 Ric(g)</div><div class="bad-box">Perelman/Hamilton 3D surgery를 임의 Banach/infinite-dimensional manifold에 승격하지 않습니다. TransferCertificate가 필요합니다.</div></div></div>
+          <div class="card"><div class="card-head"><span class="card-title">Two entropies</span></div><div class="card-body"><div class="kv"><div class="k">GeometricEntropy</div><div class="v">Perelman F, W, ν…</div><div class="k">RepresentationEntropy</div><div class="v">MathScope-specific information-loss quantity</div><div class="k">automatic theorem?</div><div class="v danger">NO</div></div></div></div>
+          <div class="card"><div class="card-head"><span class="card-title">ZSetProfile</span></div><div class="card-body"><div class="muted small">Hilbert cube / Hilbert manifold / ANR 등 적용 ambient class를 먼저 확인합니다. 임의 Banach subset에 자동 활성화하지 않습니다.</div></div></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="arithmetic">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Adapter C / Algebraic & Arithmetic Geometry</div>
+            <h1 class="page-title">Base field가 바뀌면 representation도 바뀐다</h1>
+            <div class="page-sub">Geometry, Hodge, cohomology comparison, Frobenius, local factor, cycles, morphisms는 서로 다른 의미 렌즈입니다. 3D arithmetic view를 variety의 물리적 모양이라고 부르지 않습니다.</div>
+          </div>
+          <div class="page-tools"><span class="chip info">ELLIPTIC FINITE-PRIME DEMO</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">BaseFieldProfile → RepresentationSelector</span></div>
+          <div class="card-body">
+            <div class="segment"><button data-base-field="R">ℝ</button><button data-base-field="C">ℂ</button><button data-base-field="Q" class="active">ℚ</button><button data-base-field="Fq">𝔽q</button><button data-base-field="Qp">ℚp</button></div>
+            <div class="grid two" style="margin-top:10px">
+              <div><div class="label">coefficient profile</div><select id="adapterCCoefficients"><option value="Q">ℚ</option><option value="R">ℝ</option><option value="C">ℂ</option><option value="Ql">ℚℓ</option><option value="Fp">𝔽p</option></select></div>
+              <div><div class="label">capability status</div><div id="adapterCCapabilityStatus" class="info-box">Q profile loading…</div></div>
+            </div>
+            <div class="grid two" style="margin-top:10px"><div id="baseBranch" class="info-box">Archimedean + prime reductions · AVAILABLE FOR DEMO</div><div id="repSelector" class="info-box">Geometry + Arithmetic + Morphism views recommended</div></div>
+            <div id="adapterCCapabilityMatrix" class="formula" style="margin-top:10px">A/B/C capability matrix pending.</div>
+            <div id="adapterCUnsupportedReason" class="warning-box" style="margin-top:8px">Unsupported views are disabled with an explicit reason.</div>
+          </div>
+        </div>
+
+        <div class="card viz-card" style="margin-top:12px">
+          <div class="card-head"><span class="card-title">Adapter C · Algebraic & Arithmetic Geometry 3D</span><span class="chip info">A/B/C + COMBO</span></div>
+          <div class="card-body">
+            <div class="segment adapter-c-mode-selector"><button class="adapter-c-mode active" data-adapter-c-mode="A">A · Arithmetic</button><button class="adapter-c-mode" data-adapter-c-mode="B">B · Cohomology</button><button class="adapter-c-mode" data-adapter-c-mode="C">C · Hodge/Cycle</button><button class="adapter-c-mode" data-adapter-c-mode="AB">A+B</button><button class="adapter-c-mode" data-adapter-c-mode="AC">A+C</button><button class="adapter-c-mode" data-adapter-c-mode="BC">B+C</button><button class="adapter-c-mode" data-adapter-c-mode="ABC">A+B+C</button></div>
+            <div class="grid wide-rail" style="margin-top:10px">
+              <div class="stack">
+                <label class="row"><input id="adapterCSmoothProjective" type="checkbox" checked> smooth/projective context supplied</label>
+                <label class="row"><input id="adapterCComparisonHyp" type="checkbox"> comparison-theorem hypotheses verified</label>
+                <label class="row"><input id="adapterCCycleEvidence" type="checkbox"> cycle-class evidence supplied</label>
+                <div class="kv">
+                  <div class="k">mode</div><div class="v" id="adapterCModeStatus">A</div>
+                  <div class="k">object ref</div><div class="v mono" id="adapterCObjectRef">EllipticDemo:E(a,b)</div>
+                  <div class="k">typed links</div><div class="v" id="adapterCLinkStatus">Arithmetic layer only</div>
+                  <div class="k">bridge policy</div><div class="v mono" id="adapterCBridgeStatus">typed links only · no semantic identity</div>
+                  <div class="k">evidence namespaces</div><div class="v mono" id="adapterCEvidenceNamespaces">A:{} · B:{} · C:{}</div>
+                  <div class="k">z-axis semantic</div><div class="v mono" id="adapterCZAxis">degree / local invariant by active layer</div>
+                </div>
+                <div class="row wrap"><button class="btn" id="adapterCExport">Export Adapter C snapshot</button></div>
+                <div class="warning-box">A/B/C는 같은 ObjectRef를 공유하지만 한 layer의 evidence를 다른 layer로 자동 승격하지 않습니다. comparison isomorphism, filtration inclusion, arithmetic-to-cohomology bridge는 서로 다른 typed edge이며 hypothesis를 자동 합성하지 않습니다.</div>
+              </div>
+              <div>
+                <div id="adapterC3D" class="three-lab tall" aria-label="Adapter C arithmetic cohomology Hodge cycle linked 3D scene"></div>
+                <div id="adapterC3DStatus" class="info-box" style="margin-top:8px">Mode A는 finite-prime arithmetic inspector, B는 hypothesis-aware comparison graph, C는 filtration/cycle schematic을 표시합니다.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid rail" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Elliptic curve finite-prime adapter</span></div>
+            <div class="card-body stack">
+              <div class="formula">E: y² = x³ + ax + b</div>
+              <div class="grid two"><div><div class="label">a</div><input id="curveA" type="number" value="-1"></div><div><div class="label">b</div><input id="curveB" type="number" value="1"></div></div>
+              <div><div class="label">max sampled prime</div><input id="pMax" type="number" min="7" max="71" value="43"></div>
+              <button class="btn primary" id="computeCurve">finite prime sample 계산</button>
+              <div class="kv">
+                <div class="k">discriminant Δ</div><div id="curveDisc" class="v mono"></div>
+                <div class="k">elliptic status</div><div id="ellipticStatus" class="v">—</div>
+                <div class="k">claim gate</div><div id="ellipticClaimGate" class="v">—</div>
+                <div class="k">sample scope</div><div id="goodBadSummary" class="v"></div>
+              </div>
+              <div class="info-box">Finite-field point count #E(Fp), good/bad reduction flag, and aₚ on each sampled good prime are EXACT_FINITE in this browser demo. The finite-prime distribution/histogram is only ESTIMATED and is never promoted to a global theorem.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Prime reductions / local factors</span><span class="chip">click row → spectrum</span></div>
+            <div class="card-body tight"><div class="table-wrap" style="max-height:560px"><table><thead><tr><th>p</th><th>#E(Fp)</th><th>aₚ</th><th>θₚ</th><th>local factor</th><th>evidence</th></tr></thead><tbody id="primeTableBody"></tbody></table></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Arithmetic Inspector</span></div>
+            <div class="card-body stack">
+              <div class="stats">
+                <div class="stat"><div class="sk">prime</div><div class="sv" id="selectedPrime">—</div></div>
+                <div class="stat"><div class="sk">trace</div><div class="sv" id="selectedAp">—</div></div>
+                <div class="stat"><div class="sk">angle</div><div class="sv" id="selectedTheta">—</div></div>
+              </div>
+              <div class="formula" id="selectedFactor">—</div>
+              <div class="kv"><div class="k">trace scope</div><div class="v mono" id="selectedApScope">—</div><div class="k">angle-domain audit</div><div class="v mono" id="selectedAngleDomain">—</div><div class="k">local evidence</div><div class="v" id="selectedLocalEvidence">—</div></div>
+              <div class="canvas-wrap"><canvas id="frobCanvas"></canvas></div>
+              <div class="muted small">AxisSemantic: complex-plane Frobenius fingerprint + explicit local arithmetic scope. Screen coordinates are not variety geometry.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Sato–Tate-style finite sample</span><span class="chip warn">ESTIMATED</span></div>
+            <div class="card-body"><div class="canvas-wrap"><canvas id="thetaCanvas"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">HodgePackage / cycle boundary</span></div>
+            <div class="card-body stack">
+              <div class="formula">Hⁿ(X,ℂ)=⊕_{p+q=n} H^{p,q}(X), h^{p,q}=dim H^{p,q}(X)</div>
+              <div id="hodgeCellsTable" class="table-wrap"></div>
+              <div class="kv"><div class="k">filtration edge</div><div class="v">SOLID PURPLE · inclusion only</div><div class="k">comparison edge</div><div class="v">GREEN/DASHED · theorem/hypothesis/evidence scoped</div><div class="k">cycle class map</div><div id="cycleMapStatus" class="v">DISTINCT FROM HODGE CLASS EQUALITY</div></div>
+              <div class="warning-box">Typed Hodge cells store (p,q,multiplicity). The cycle class map CHʳ(X)→H²ʳ(X) is a separate map object; “Hodge class = algebraic cycle” is never inferred automatically.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Cohomology Comparison Graph</span></div>
+            <div class="card-body stack">
+              <div class="graph"><span class="node">Betti</span><span class="arrow">↔ hypotheses</span><span class="node">de Rham</span><span class="arrow">↔ typed edge</span><span class="node">étale</span></div>
+              <div class="graph"><span class="node">crystalline</span><span class="arrow">↔ conditional</span><span class="node">prismatic</span><span class="arrow">↔ typed edge</span><span class="node">rigid</span></div>
+              <div class="kv"><div class="k">cohomology z-axis</div><div class="v">explicit degree semantic</div><div class="k">coefficient profile</div><div class="v mono" id="comparisonCoefficientStatus">—</div></div>
+              <div id="comparisonEdgeTable" class="table-wrap"></div>
+              <div class="info-box">Every comparison edge carries theorem ID, hypothesis state, coefficient compatibility and evidenceRef. Changing coefficients reevaluates edge eligibility; an inactive edge is never silently upgraded.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">CyclePackage / morphism-aware rendering</span></div>
+            <div class="card-body stack">
+              <div class="graph"><span class="node">Pic(X)</span><span class="arrow">· intersection</span><span class="node">CHʳ(X)</span><span class="arrow">cl</span><span class="node">H²ʳ(X)</span></div>
+              <select id="morphismType"><option>embedding</option><option>finite map</option><option>branched cover</option><option>smooth fibration</option><option>birational map</option></select>
+              <div id="morphismAdvice" class="info-box">embedding → inclusion structure; cohomology maps stay separate.</div>
+              <div id="morphismPolicy" class="formula">render policy pending.</div>
+              <div id="adapterCComboBridge" class="info-box">Combo bridge metadata pending.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="advanced">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Research Adapter Backlog</div>
+            <h1 class="page-title">Perfectoid tilting · condensed/profinite · descent</h1>
+            <div class="page-sub">고급 이론의 범위는 유지하되, 전체 객체를 유한 그래프/3D 그림과 동일시하지 않습니다. 이 화면은 계약과 benchmark skeleton을 구현합니다.</div>
+          </div>
+          <div class="page-tools"><span class="chip warn">NOT CORE-FREEZE BLOCKING</span></div>
+        </div>
+
+        <div class="card viz-card" style="margin-bottom:12px">
+          <div class="card-head"><span class="card-title">Perfectoid Rational Correspondence Viewer</span><span class="chip warn">SCHEMATIC_ONLY · REPRESENTATION SURFACE</span></div>
+          <div class="card-body">
+            <div class="grid wide-rail perfectoid-viz-grid">
+              <div class="stack">
+                <div class="metric-row"><span>display depth</span><input id="perfectoidDepth" type="range" min="2" max="6" step="1" value="4"><span class="metric-val" id="perfectoidDepthVal">4</span></div>
+                <label class="row"><input id="perfectoidRational" type="checkbox" checked> tilt correspondence bridge 표시</label>
+                <label class="row"><input id="perfectoidOverlap" type="checkbox" checked> overlap / refinement relation 표시</label>
+                <label class="row"><input id="perfectoidMetadataMissing" type="checkbox"> selected correspondence metadata missing (failure test)</label>
+                <div><div class="label">selected rational subset</div><select id="perfectoidSubset"><option value="U1">U1</option><option value="U2">U2</option><option value="U3">U3</option><option value="U4">U4</option><option value="U5">U5</option><option value="U6">U6</option></select></div>
+                <div class="segment"><button class="perfectoid-side active" data-perfectoid-side="both">Both lanes</button><button class="perfectoid-side" data-perfectoid-side="source">Focus X</button><button class="perfectoid-side" data-perfectoid-side="tilt">Focus X♭</button></div>
+                <div class="kv">
+                  <div class="k">source semantic lane</div><div class="v mono">LEFT · X = Spa(A,A⁺)</div>
+                  <div class="k">tilt semantic lane</div><div class="v mono">RIGHT · X♭ = Spa(A♭,(A♭)⁺)</div>
+                  <div class="k">source node</div><div class="v mono" id="perfectoidSourceNode">U1 ⊂ X</div>
+                  <div class="k">tilt counterpart</div><div class="v mono" id="perfectoidTiltNode">U1♭ ⊂ X♭</div>
+                  <div class="k">hypothesis state</div><div class="v" id="perfectoidHypothesis">HYPOTHESES_REQUIRED</div>
+                  <div class="k">evidence state</div><div class="v" id="perfectoidEvidenceState">NO MATCHING EVIDENCE</div>
+                  <div class="k">representation</div><div class="v">SCHEMATIC_ONLY</div>
+                  <div class="k">metric semantic</div><div class="v">SCREEN DISTANCE ≠ ADIC / VALUATION METRIC</div>
+                </div>
+                <div id="perfectoidVizStatus" class="info-box">X와 X♭의 rational-subset correspondence를 typed graph로 표시합니다. Depth는 display hierarchy일 뿐 Krull/metric dimension이 아닙니다.</div>
+                <div id="perfectoidFailureState" class="warning-box">No guessed edges: metadata가 없으면 UNKNOWN으로 표시하고 correspondence bridge를 그리지 않습니다.</div>
+                <div class="row wrap"><button class="btn" id="perfectoidExport">Export Perfectoid snapshot</button><button class="btn" id="perfectoidResetCamera">Reset 3D camera</button></div>
+                <div class="warning-box">이 장면은 perfectoid/adic space의 물리적 3D 형상이 아닙니다. inclusion/refinement edge와 tilt correspondence edge는 서로 다른 typed relation이며, theorem/formal evidence가 없는 edge는 THEOREM_BACKED로 표시하지 않습니다.</div>
+              </div>
+              <div class="stack">
+                <div id="perfectoid3D" class="three-lab tall" aria-label="Three.js schematic perfectoid rational correspondence scene"></div>
+                <canvas id="perfectoidVizCanvas" class="math-viz" style="height:220px" aria-label="2D semantic fallback of perfectoid rational subset correspondence"></canvas>
+                <div class="grid two">
+                  <div class="card"><div class="card-head"><span class="card-title">Selected rational node metadata</span></div><div class="card-body"><div id="perfectoidNodeMetadata" class="formula">—</div></div></div>
+                  <div class="card"><div class="card-head"><span class="card-title">Selected correspondence metadata</span></div><div class="card-body"><div id="perfectoidCorrespondenceMetadata" class="formula">—</div></div></div>
+                </div>
+                <div id="perfectoidOverlapBadge" class="info-box">Overlap node: —</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid three">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Perfectoid tilting benchmark</span></div>
+            <div class="card-body stack">
+              <div class="formula">FUTURE ADAPTER STUB ONLY<br>{Xₚ} prime-indexed family is not part of the active A-only rational viewer.</div>
+              <div class="status-grid">
+                <div class="status-box"><div class="k">family mode</div><div class="v warning">FUTURE ADAPTER · DISABLED</div></div>
+                <div class="status-box"><div class="k">A-only viewer</div><div class="v">rational subset correspondence only</div></div>
+                <div class="status-box"><div class="k">3D distortion</div><div class="v">ESTIMATED ONLY</div></div>
+                <div class="status-box"><div class="k">full reconstruction</div><div class="v danger">UNKNOWN</div></div>
+              </div>
+              <div class="warning-box">“소수들의 집합 자체가 하나의 perfectoid space”라고 하지 않습니다.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Condensed / finite profinite test diagram</span></div>
+            <div class="card-body stack">
+              <div class="formula">F(U) → Eq(∏F(Uᵢ) ⇉ ∏F(Uᵢ×ᵁUⱼ))</div>
+              <div class="grid two"><div><div class="label">restriction on overlap from U₁</div><input id="overlap1" type="text" value="c"></div><div><div class="label">restriction on overlap from U₂</div><input id="overlap2" type="text" value="c"></div></div>
+              <div id="finiteDescent" class="ok-box">PASS on displayed finite diagram · EXACT_FINITE</div>
+              <div id="globalSheaf" class="warning-box">UNKNOWN — finite diagram test does not certify global sheaf property</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Sheaf round-trip transfer</span></div>
+            <div class="card-body stack">
+              <label class="row"><input id="naturalIso" type="checkbox"> natural isomorphism evidence supplied</label>
+              <label class="row"><input id="descentCert" type="checkbox"> reconstructed descent certificate supplied</label>
+              <div id="roundTripStatus" class="warning-box">NO SHEAF ROUND-TRIP CERTIFICATE</div>
+              <div class="formula">η_X : X ≅ D(E(X)) + DescentCertificate ⇒ transfer of equivalence-invariant property</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid three" style="margin-top:12px">
+          <div class="card"><div class="card-head"><span class="card-title">Family / Moduli</span></div><div class="card-body"><div class="formula">π:X→S, Xₛ=π⁻¹(s)</div><div class="muted small" style="margin-top:8px">parameter base · fibres · smooth/singular loci · discriminant · degeneration · monodromy · fibrewise invariants.</div></div></div>
+          <div class="card"><div class="card-head"><span class="card-title">Symmetry / Quotient / Gauge</span></div><div class="card-body"><div class="formula">G↷X, x~y ⇔ ∃g:gx=y</div><div class="muted small" style="margin-top:8px">orbit · stabilizer · quotient · gauge choice를 저장하여 좌표차이를 구조차이로 오인하지 않습니다.</div></div></div>
+          <div class="card"><div class="card-head"><span class="card-title">Scale / Filtration</span></div><div class="card-body"><div class="formula">{Xᵣ}ᵣ∈I</div><div class="muted small" style="margin-top:8px">sampling resolution · persistent topology · truncation rank · heat scale · coarse geometry를 하나의 scale axis로 연결합니다.</div></div></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-head"><span class="card-title">Generic Diagram / Functoriality Certificate</span></div>
+          <div class="card-body">
+            <div class="diagram">
+              <div class="node">X</div><div class="arrow">f →</div><div class="node">Y</div>
+              <div class="down">↓ E_X</div><div></div><div class="down">↓ E_Y</div>
+              <div class="node">X₃</div><div class="arrow">f₃ →</div><div class="node">Y₃</div>
+            </div>
+            <div class="formula" style="margin-top:10px">exact: E_Y∘f = f₃∘E_X<br>approx: ∥E_Y f − f₃ E_X∥ ≤ ε</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="claims">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Certificate Engine / Claim Ledger / Lean Boundary</div>
+            <h1 class="page-title">주장과 증거를 하나의 “성공”으로 뭉치지 않는다</h1>
+            <div class="page-sub">Truth · Evidence · Run · Freshness · Trust를 독립 축으로 유지합니다. 실제 Lean 4 + mathlib build backend가 연결되기 전에는 FORMAL/PROVED를 발급하지 않습니다.</div>
+          </div>
+          <div class="page-tools"><button class="btn bad" id="staleDefinitions">정의 revision 변경 → STALE</button><button class="btn" id="refreshCurrent">현재 claim 재검토</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">Claim Ledger</span><span class="chip">5-axis state</span></div>
+          <div class="card-body tight">
+            <div class="table-wrap"><table><thead><tr><th>ID</th><th>Statement</th><th>Truth</th><th>Evidence</th><th>Run</th><th>Freshness</th><th>Trust</th></tr></thead><tbody id="claimTableBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="grid rail" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Claim Inspector</span><span id="claimId" class="chip info">C-014</span></div>
+            <div class="card-body stack">
+              <div id="claimStatement" class="formula"></div>
+              <div class="kv">
+                <div class="k">scope</div><div id="claimScope" class="v"></div>
+                <div class="k">Truth</div><div id="claimTruth" class="v"></div>
+                <div class="k">Evidence</div><div id="claimEvidence" class="v"></div>
+                <div class="k">Run</div><div id="claimRun" class="v"></div>
+                <div class="k">Freshness</div><div id="claimFresh" class="v"></div>
+                <div class="k">Trust</div><div id="claimTrust" class="v"></div>
+              </div>
+              <label class="row"><input id="semanticReview" type="checkbox"> natural-language ↔ formal semantic review complete</label>
+              <label class="row"><input id="userAxiomToggle" type="checkbox"> add USER_AXIOM trust dependency</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Cloud Lean C-014 Verifier</span><span class="chip info">LIVE · PINNED MVP</span></div>
+            <div class="card-body stack">
+              <textarea id="leanSource" class="editor" spellcheck="false">import Mathlib
+
+namespace MathScope.Claims.C014
+
+theorem c014_slice_radius
+    (x1 x2 x3 x4 c : ℝ)
+    (hSphere : x1^2 + x2^2 + x3^2 + x4^2 = 1)
+    (hSlice : x4 = c) :
+    x1^2 + x2^2 + x3^2 = 1 - c^2 := by
+  subst x4
+  nlinarith [hSphere]
+
+end MathScope.Claims.C014</textarea>
+              <div class="row wrap"><button class="btn" id="startCloudLsp">Start Cloud LSP</button><button class="btn" id="stopCloudLsp">Stop LSP</button><span class="chip" id="cloudLspChip"><span class="dot"></span><span id="cloudLspStatus">LSP IDLE</span></span></div>
+              <div id="cloudLspDiagnostic" class="info-box">편집 중 diagnostics는 <span class="mono">lake serve</span> Cloud LSP가 제공합니다. 이 결과는 작업 피드백이며 FORMAL evidence가 아닙니다.</div>
+              <div class="row wrap"><button class="btn primary" id="requestLean">Final Verify C-014</button><button class="btn" id="cancelLean">Cancel response wait</button></div>
+              <div id="leanDiagnostic" class="info-box">Final verifier는 LSP와 분리되어 pinned Lean 4 + mathlib 환경에서 direct elaboration과 axiom audit를 수행합니다.</div>
+              <div class="info-box">LSP diagnostics ≠ FORMAL evidence. FORMAL 등록 시 sourceHash · environmentHash · dependencyLock · axiom audit · logs를 고정합니다. 현재 Cloud FORMAL 발급은 audited C-014 source로 제한하며, 미공개/임의 연구 코드는 Private Local Mode를 유지합니다.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Assumptions Γ / Trust</span></div>
+            <div class="card-body"><div id="assumptionList" class="event-list"></div></div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Revision graph</span><span class="chip">old evidence preserved</span></div>
+            <div class="card-body stack">
+              <div class="stats"><div class="stat"><div class="sk">object</div><div class="sv" id="objectRev">r1</div></div><div class="stat"><div class="sk">representation</div><div class="sv" id="claimRepRev">r1</div></div><div class="stat"><div class="sk">claim</div><div class="sv" id="claimRev">r1</div></div></div>
+              <div id="revisionGraph" class="revision-graph"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Evidence / Run history</span></div>
+            <div class="card-body"><div id="historyList" class="history"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="validation">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Validation & Acceptance</div>
+            <h1 class="page-title">기능 개수보다 “잘못된 결론을 내리지 않는가”를 먼저 테스트한다</h1>
+            <div class="page-sub">v0.2.1 benchmark suite B1–B8, acceptance gates, status/boundary matrix, freeze checklist를 웹에서 한 번에 확인합니다.</div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head"><span class="card-title">B1–B8 benchmark suite</span></div>
+            <div class="card-body"><div id="benchmarkList" class="checklist"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Final acceptance gates</span></div>
+            <div class="card-body checklist">
+              <div class="check pass"><span class="mark">✓</span><span><b>Mathematical typing</b> · incompatible theory buttons remain conditional/blocked</span><span class="badge ok">IMPLEMENTED</span></div>
+              <div class="check pass"><span class="mark">✓</span><span><b>Representation honesty</b> · axis/metric semantics, losses, exclusions shown</span><span class="badge ok">IMPLEMENTED</span></div>
+              <div class="check pass"><span class="mark">✓</span><span><b>Certificate separation</b> · fidelity ≠ equivalence</span><span class="badge ok">IMPLEMENTED</span></div>
+              <div class="check pass"><span class="mark">✓</span><span><b>Assumption transparency</b> · Γ / USER_AXIOM exposed</span><span class="badge ok">IMPLEMENTED</span></div>
+              <div class="check pass"><span class="mark">✓</span><span><b>Reproducibility</b> · revisions + SHA-256 manifest hash + JSON import/export</span><span class="badge ok">WEB PROTOTYPE</span></div>
+              <div class="check pass"><span class="mark">✓</span><span><b>Round-trip audit</b> · deterministic session signature + Functional/GPD/Adapter state replay checks</span><span class="badge ok">IMPLEMENTED</span></div>
+              <div class="check pass"><span class="mark">✓</span><span><b>Stale safety</b> · revision changes preserve history</span><span class="badge ok">INTERACTIVE</span></div>
+              <div class="check pass"><span class="mark">✓</span><span><b>Three-adapter freeze gate</b> · S³ + Functional + Adapter C share the frozen Core/VisualizationSpec without schema promotion</span><span class="badge ok">IMPLEMENTED</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-head"><span class="card-title">Visualization Expansion Regression Suite</span><div class="card-head-actions"><button class="btn primary" id="runVizRegression">Run P3 regression</button></div></div>
+          <div class="card-body">
+            <div id="vizRegressionList" class="checklist"></div>
+            <div id="vizRegressionLog" class="formula" style="margin-top:10px">Not run yet.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-head">
+            <span class="card-title">Cloud Acceptance Runner · v0.2 freeze policy</span>
+            <div class="card-head-actions"><button class="btn primary" id="runCloudAcceptance">Run verifier acceptance</button></div>
+          </div>
+          <div class="card-body">
+            <div class="checklist" id="cloudAcceptanceList">
+              <div class="check pending" id="acceptHealth"><span class="mark">•</span><span><b>1. Health</b> · lspReady=true, verifierReady=true</span><span class="badge warn">WAITING</span></div>
+              <div class="check pending" id="acceptSelfTest"><span class="mark">•</span><span><b>2. C-014 self-test</b> · SUCCESS / FORMAL / no sorryAx</span><span class="badge warn">WAITING</span></div>
+              <div class="check pending" id="acceptLsp"><span class="mark">•</span><span><b>3. Cloud LSP diagnostics</b> · EXPERIMENTAL · current 512 MiB runtime is infra-gated</span><span class="badge warn">INFRA HOLD</span></div>
+              <div class="check pending" id="acceptStale"><span class="mark">•</span><span><b>4. EvidenceRecord → STALE</b> · formal record preserved after revision bump</span><span class="badge warn">WAITING</span></div>
+            </div>
+            <div id="cloudAcceptanceLog" class="formula" style="margin-top:10px">v0.2 freeze: Cloud C-014 verifier and EvidenceRecord→STALE remain release gates. Real-time Cloud LSP is EXPERIMENTAL / INFRA HOLD on the current 512 MiB Render runtime after observed OOM kills; Private Local Lean remains available. Re-test in v0.3 on a 2 GB runtime.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-head">
+            <span class="card-title">Release Candidate Closeout Audit</span>
+            <div class="card-head-actions"><button class="btn primary" id="runReleaseAudit">Run integrated release audit</button></div>
+          </div>
+          <div class="card-body stack">
+            <div class="row wrap">
+              <span class="chip warn" id="releaseStatusChip"><span class="dot"></span><span id="releaseStatus">v0.2 FROZEN · CLOUD LSP INFRA HOLD</span></span>
+              <label class="row"><input id="releaseReduceMotion" type="checkbox"> reduce motion override</label>
+              <a class="btn" href="/desktop-source.html" style="text-decoration:none">Private Local fallback</a>
+            </div>
+            <div id="releaseAuditList" class="checklist">
+              <div class="check pending"><span class="mark">•</span><span><b>Routes / scene lifecycle</b> · module switch, visible-scene creation, dispose/recreate</span><span class="badge warn">WAITING</span></div>
+              <div class="check pending"><span class="mark">•</span><span><b>A11y</b> · skip link, labels, keyboard canvas, focus-visible, reduced motion</span><span class="badge warn">WAITING</span></div>
+              <div class="check pending"><span class="mark">•</span><span><b>Deterministic replay</b> · export signature survives JSON round-trip</span><span class="badge warn">WAITING</span></div>
+              <div class="check pending"><span class="mark">•</span><span><b>Evidence boundary</b> · ESTIMATED cannot become FORMAL; trust/semantic review gate issuance</span><span class="badge warn">WAITING</span></div>
+              <div class="check pending"><span class="mark">•</span><span><b>No-go regression</b> · Functional / IFC / Perfectoid / Adapter C / GPD</span><span class="badge warn">WAITING</span></div>
+              <div class="check pending"><span class="mark">•</span><span><b>Cloud verifier</b> · health + C-014 self-test + final FORMAL verify + STALE retention</span><span class="badge warn">WAITING</span></div>
+              <div class="check pending"><span class="mark">•</span><span><b>Cloud live LSP</b> · experimental on v0.2; 512 MiB Render runtime observed OOM kills</span><span class="badge warn">INFRA HOLD</span></div>
+              <div class="check pending"><span class="mark">•</span><span><b>Performance sample</b> · 30fps practical target / draw-call metadata / sample budget</span><span class="badge warn">WAITING</span></div>
+            </div>
+            <div id="releaseAuditLog" class="formula">v0.2 freeze policy · browser/E2E/a11y/replay/evidence/no-go/performance and Private Local remain fully audited. C-014 Cloud verifier + EvidenceRecord→STALE remain mandatory PASS gates. Real-time Cloud LSP is accepted as EXPERIMENTAL / INFRA HOLD on the current 512 MiB runtime and deferred to v0.3 2 GB.</div>
+            <div class="warning-box"><b>Release meaning:</b> <span class="mono">RELEASE READY · INFRA HOLD</span> means the v0.2.1.1 web prototype contract, no-go regressions, replay/evidence boundaries, C-014 FORMAL verifier and STALE retention passed, while real-time Cloud LSP remains explicitly EXPERIMENTAL because the current 512 MiB Render runtime was observed OOM-killed. Private Local Lean remains the reliable interactive fallback. v0.3 will re-test live LSP on a 2 GB runtime.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-head"><span class="card-title">Status and Boundary Matrix</span></div>
+          <div class="card-body tight"><div class="table-wrap"><table>
+            <thead><tr><th>feature / claim</th><th>status</th><th>boundary</th></tr></thead>
+            <tbody>
+              <tr><td>Infinite-dimensional open region → single continuous 3D exact embedding</td><td><span class="badge bad">NO-GO</span></td><td>일반 기능으로 약속하지 않음</td></tr>
+              <tr><td>Separable Banach → ℓ² topological normalization</td><td><span class="badge warn">THEORY-BACKED CONCEPT</span></td><td>executable homeomorphism 별도</td></tr>
+              <tr><td>ℓᵖ → ℓ² explicit Mₚ prototype</td><td><span class="badge ok">EXECUTABLE</span></td><td>nonlinear; norm/linearity 보존 아님</td></tr>
+              <tr><td>LP-2 residual identity</td><td><span class="badge ok">EXACT RESTRICTED</span></td><td>standard coordinate truncation only</td></tr>
+              <tr><td>sample ρ̂ₖ&lt;1</td><td><span class="badge info">ESTIMATED ONLY</span></td><td>topology certificate 금지</td></tr>
+              <tr><td>all scheme cohomology auto-compute</td><td><span class="badge bad">OUT OF SCOPE</span></td><td>adapter별 computability</td></tr>
+              <tr><td>Hodge class = algebraic cycle auto-decision</td><td><span class="badge bad">FORBIDDEN</span></td><td>conjectural 영역 UNKNOWN</td></tr>
+              <tr><td>finite condensed graph = global sheaf proof</td><td><span class="badge bad">FORBIDDEN</span></td><td>DescentCertificate 필요</td></tr>
+              <tr><td>Schrödinger-style representation dynamics</td><td><span class="badge warn">RESEARCH FEATURE</span></td><td>physical quantum claim 아님</td></tr>
+              <tr><td>numerical fidelity 1 = isomorphism</td><td><span class="badge bad">FORBIDDEN</span></td><td>EquivalenceCertificate 별도</td></tr>
+              <tr><td>perfectoid tilting benchmark</td><td><span class="badge warn">RESEARCH ADAPTER</span></td><td>selected example + hypotheses</td></tr>
+            </tbody>
+          </table></div></div>
+        </div>
+
+        <div class="grid two" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Final freeze checklist</span></div>
+            <div class="card-body checklist">
+              <div class="check pass"><span class="mark">✓</span><span>Core type names / structures[] / 5-axis ClaimState</span><span class="badge ok">IN UI</span></div>
+              <div class="check pass"><span class="mark">✓</span><span>AxisSemantic / MetricSemantic requirements</span><span class="badge ok">IN UI</span></div>
+              <div class="check pass"><span class="mark">✓</span><span>sample vs certified bounds separation</span><span class="badge ok">IN UI</span></div>
+              <div class="check pass"><span class="mark">✓</span><span>admissible class / identifiability gate</span><span class="badge ok">IN UI</span></div>
+              <div class="check pass"><span class="mark">✓</span><span>C-014 pinned Lean 4 + mathlib cloud build</span><span class="badge ok">CLOUD BUILD PASS</span></div>
+              <div class="check pass"><span class="mark">✓</span><span>three adapters pass same frozen Core without schema changes</span><span class="badge ok">REGRESSION GATED</span></div>
+              <div class="check pending"><span class="mark">•</span><span>Cloud real-time LSP capacity upgrade</span><span class="badge warn">v0.3 · 2 GB RUNTIME</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Performance / engineering targets</span></div>
+            <div class="card-body stack">
+              <div class="kv"><div class="k">current practical browser budget</div><div class="v">S³ 9,500 samples · pixel ratio ≤1.5 · only visible scenes render · target ≥30fps</div><div class="k">finite local feedback</div><div class="v">vector ≤32 · visual mesh 40 · solver mesh default 23 / capped 41; heavy work is explicitly warned</div><div class="k">Cloud Lean</div><div class="v">C-014 health/self-test/final verifier are v0.2 release gates; real-time LSP is EXPERIMENTAL / INFRA HOLD on the current 512 MiB runtime and moves to a 2 GB v0.3 baseline</div></div>
+              <div class="warning-box">30fps는 장비·browser·scene-size 의존 실측값입니다. Release audit는 현재 browser의 frame/draw metadata를 기록하며 sample이 부족하면 PASS 대신 HOLD로 남깁니다.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="architecture">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Software Architecture / Implementation Contract</div>
+            <h1 class="page-title">작은 Core + 독립 Theory Adapters + 증거 중심 Ledger</h1>
+            <div class="page-sub">3D Viewer는 proof output이 아니라 representation surface입니다. 기본 실행은 MathScope Cloud Lean Service가 담당하고, 미공개·오프라인 연구를 위한 Electron + local Lean 경로는 Private Mode로 보존합니다. 두 경로 모두 동일한 Certificate/Ledger 계약을 사용합니다.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">Default Cloud Lean runtime</span><span class="chip info">CLOUD DEFAULT</span></div>
+          <div class="card-body stack">
+            <div class="flow">
+              <div class="flow-step"><b>MathScope Web</b><span>viewer · claims · Monaco/editor surface</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Cloud API</b><span>origin-locked HTTPS request</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Render Lean Worker</b><span>Lean 4 · mathlib · Lake</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Final Verifier</b><span>direct elaboration + axiom audit</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Evidence Ledger</b><span>source/environment/dependency hashes</span></div>
+            </div>
+            <div class="grid three">
+              <div class="ok-box"><b>Zero-install default</b><br>교육자·학생·일반 연구자는 브라우저만 열면 됩니다. 사용자 PC에 mathlib cache 전체를 설치하지 않습니다.</div>
+              <div class="info-box"><b>Live backend</b><br><span class="mono">mathscope-cloud-lean.onrender.com</span><br>C-014 restricted verifier부터 실제 FORMAL evidence 경로를 시작합니다.</div>
+              <div class="warning-box"><b>Trust boundary</b><br>LSP/실행 성공과 수학적 의미 검토는 분리합니다. semantic review와 axiom audit 없이는 무조건 PROVED로 승격하지 않습니다.</div>
+            </div>
+            <div class="kv" style="margin-top:10px">
+              <div class="k">Cloud service</div><div class="v"><span id="cloudMetaStatus">checking…</span></div>
+              <div class="k">Pinned toolchain</div><div class="v mono" id="cloudMetaToolchain">checking…</div>
+              <div class="k">Environment hash</div><div class="v mono" id="cloudMetaEnv">checking…</div>
+              <div class="k">Dependency lock</div><div class="v mono" id="cloudMetaLock">checking…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-head"><span class="card-title">Private Local Mode — Electron + local Lean</span><span class="chip">PRESERVED</span></div>
+          <div class="card-body stack">
+            <div class="flow">
+              <div class="flow-step"><b>Sandboxed Renderer</b><span>React/Three/Monaco UI · no Node.js integration</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Narrow Preload API</b><span>typed contextBridge methods only</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Electron Main</b><span>IPC sender validation · path policy · job registry</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Lean LSP Worker</b><span>project cwd · <span class="mono">lake serve</span></span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Final Build Worker</b><span>locked revision · <span class="mono">lake env lean</span> / <span class="mono">lake build</span></span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Evidence Ledger</b><span>source/environment/dependency hashes · logs · axioms</span></div>
+            </div>
+            <div class="grid three">
+              <div class="ok-box"><b>Local-first reason</b><br>미발표 연구·수업 자료를 기본적으로 로컬에 두고, Lean 프로세스와 프로젝트 파일도 사용자 기기에서 실행합니다.</div>
+              <div class="info-box"><b>LSP path</b><br><span class="mono">lake serve</span>를 프로젝트 cwd에서 실행하고 JSON-RPC/LSP 메시지를 renderer에 직접 노출하지 않고 bridge가 중계합니다.</div>
+              <div class="warning-box"><b>Proof issuance rule</b><br>편집 중 diagnostics는 작업 상태일 뿐입니다. FORMAL evidence는 고정 revision/environment에서 별도 clean verification이 성공한 뒤에만 등록합니다.</div>
+            </div>
+            <div class="kv">
+              <div class="k">Toolchain detection</div><div class="v"><span class="mono">elan --version</span> · <span class="mono">lean --version</span> · <span class="mono">lake --version</span> · <span class="mono">lean-toolchain</span> 확인. 없으면 자동으로 PROVED 처리하지 않고 설치 안내 상태.</div>
+              <div class="k">LSP lifecycle</div><div class="v">workspace open → <span class="mono">lake serve</span> spawn → initialize → didOpen/didChange → diagnostics/goals → controlled shutdown/restart.</div>
+              <div class="k">Final verification</div><div class="v">source hash + lean-toolchain + lake-manifest + adapter revision을 잠근 뒤 별도 worker에서 build. timeout/cancel/error는 과거 성공 evidence를 삭제하지 않음.</div>
+              <div class="k">Security boundary</div><div class="v">contextIsolation + sandbox + nodeIntegration=false. renderer는 raw ipcRenderer, shell, child_process, arbitrary filesystem API를 받지 않음.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-head"><span class="card-title">Top-level architecture</span></div>
+          <div class="card-body">
+            <div class="flow">
+              <div class="flow-step"><b>Workspace / Versioning</b><span>project · revisions · environment lock</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Core Math Type System</b><span>typed identity + structures[]</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Theory Adapters</b><span>capabilities + hypotheses</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Representation Engine</b><span>observations + 3D/graphs</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Certificate Engine</b><span>identifiability / equivalence / transfer</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Lean Bridge</b><span>LSP + locked final build</span></div><div class="flow-arrow">→</div>
+              <div class="flow-step"><b>Ledger + Artifact Store</b><span>hash · logs · stale history</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Canonical data schema 2.1</span></div>
+            <div class="card-body"><div class="code">ObjectSpec {
+  id, revision, kindTags[], carrierRef, baseRef,
+  structures[], assumptions[], backendRepresentation,
+  provenance
+}
+
+RepresentationSpec {
+  id, revision, objectRevision, preservationGoal,
+  normalizationSteps[], observations[], axisSemantics[],
+  metricSemantic, scaleProfile, exclusions[],
+  lossModel, sampling, rendererRevision
+}
+
+ClaimSpec {
+  id, revision, statement, formalStatement, scope,
+  semanticReview, assumptions[], dependsOn[],
+  objectRefs[], representationRefs[]
+}
+
+EvidenceRecord {
+  id, kind, claimRevision, result, scope,
+  certificateType?, tolerance?, assumptions[],
+  truthStatus, evidenceGrade, runStatus, freshness,
+  trustContext, sourceHash, artifactHash,
+  environmentHash, dependencyLock, axioms[], logs
+}</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Theory Adapter capability contract</span></div>
+            <div class="card-body trait-grid">
+              <div class="trait"><b>Inputs</b><span>traits / assumptions / base context</span></div>
+              <div class="trait"><b>Computations</b><span>executable invariants / morphisms</span></div>
+              <div class="trait"><b>Representations</b><span>3D/graph + AxisSemantic</span></div>
+              <div class="trait"><b>Preservation goals</b><span>supported goal taxonomy</span></div>
+              <div class="trait"><b>Certificates</b><span>exact / numerical / formal</span></div>
+              <div class="trait"><b>Unavailable claims</b><span>explicit boundary metadata</span></div>
+              <div class="trait"><b>Provenance</b><span>adapter/dependency/source versions</span></div>
+              <div class="trait"><b>Isolation</b><span>numeric/CAS/Lean worker timeout/cancel/stale suppression</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-head"><span class="card-title">Recommended technology stack</span></div>
+          <div class="card-body tight"><div class="table-wrap"><table>
+            <thead><tr><th>area</th><th>recommended start</th><th>contract</th><th>this web prototype</th></tr></thead>
+            <tbody>
+              <tr><td>UI / 3D</td><td>TypeScript + React + Three.js / WebGL2</td><td>scene/camera separated from mathematical state</td><td>Three.js + modular browser JS</td></tr>
+              <tr><td>Desktop shell</td><td>Electron contextIsolation / sandbox / narrow IPC</td><td>offline / unpublished research boundary</td><td><span class="badge info">PRIVATE MODE PRESERVED</span></td></tr>
+              <tr><td>Numeric</td><td>typed arrays + Worker → later NumPy/SciPy service</td><td>heavy computations isolated</td><td>small browser demos only</td></tr>
+              <tr><td>Lean / editor</td><td>Cloud Lean service by default · Electron local Lean privately</td><td>FORMAL evidence: pinned toolchain + direct elaboration + axiom audit</td><td><span class="badge ok">C-014 CLOUD LIVE</span></td></tr>
+              <tr><td>Storage</td><td>JSON manifest + SQLite + binary artifacts + SHA-256</td><td>Git-friendly definitions</td><td>localStorage + JSON + SHA-256 hash</td></tr>
+              <tr><td>Validation</td><td>unit/integration + Playwright + clean build</td><td>math regressions + state transitions</td><td>interactive benchmark panel</td></tr>
+            </tbody>
+          </table></div></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-head"><span class="card-title">12-week revised roadmap</span><span class="chip">contract depth before breadth</span></div>
+          <div class="card-body">
+            <div class="timeline">
+              <div class="timeline-item"><b>W01–02</b><p>Lean-first C-014 vertical slice. Object→slice→Claim→build→Evidence→STALE.</p></div>
+              <div class="timeline-item"><b>W03–04</b><p>S³ projection/slice/atlas, collision candidates, exact vs slab distinction.</p></div>
+              <div class="timeline-item"><b>W05–06</b><p>ℓᵖ→ℓ² adapter, LP-1, LP-2R, rotated counterexample, residual split.</p></div>
+              <div class="timeline-item"><b>W07–08</b><p>5-axis state, hashes, invalidation, cancellation, stale propagation.</p></div>
+              <div class="timeline-item"><b>W09–10</b><p>elliptic arithmetic adapter → three-adapter schema freeze review.</p></div>
+              <div class="timeline-item"><b>W11–12</b><p>UX, accessibility, benchmark suite, clean build, import/export, pilot.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Reference / Literature Audit Registry</span></div>
+            <div class="card-body accordion">
+              <details open><summary>Stereographic projection / S³</summary><div>Stanford Math 215C reference family. S³ slice identity is derived directly from the defining equation.</div></details>
+              <details><summary>Tropical / algebraic geometry</summary><div>Maclagan tropical algebraic geometry reference family. valuation / embedding / multiplicity metadata required.</div></details>
+              <details><summary>Étale / Frobenius</summary><div>Stacks Project §59.50 and Milne lecture notes family. base field and Frobenius conventions are explicit metadata.</div></details>
+              <details><summary>Condensed mathematics</summary><div>Scholze lecture reference family. finite profinite diagrams are only partial views; descent/global sheaf proof is separate.</div></details>
+              <details><summary>Functional analysis</summary><div>MIT 18.102 reference family plus later adapter-specific audit for Anderson–Kadec / multi-view embedding hypotheses.</div></details>
+              <details><summary>Lean</summary><div>Lean proof validation, LSP/Infoview, Lake, mathlib official sources. Infoview embedding remains a front-end adapter and is not a Core dependency.</div></details>
+              <details><summary>Implementation</summary><div>Three.js, Electron security, React, Monaco official documentation families. Exact versions must be locked at implementation.</div></details>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">Glossary</span></div>
+            <div class="card-body kv">
+              <div class="k">Object</div><div class="v">원본 수학 대상</div>
+              <div class="k">Observation</div><div class="v">원본에서 유한/표시 가능한 데이터로 가는 사상</div>
+              <div class="k">Representation</div><div class="v">observation + rendering semantics</div>
+              <div class="k">Preservation Goal</div><div class="v">보존하고 싶은 수학 구조</div>
+              <div class="k">Discrepancy Δ</div><div class="v">raw structural error</div>
+              <div class="k">Fidelity F</div><div class="v">normalized similarity; equivalence와 다름</div>
+              <div class="k">Confidence P</div><div class="v">uncertainty model 아래 confidence</div>
+              <div class="k">Robustness R</div><div class="v">perturbation 아래 certificate 안정성</div>
+              <div class="k">δ*</div><div class="v">admissible representation class에서 최적 오차</div>
+              <div class="k">Identifiability</div><div class="v">관측으로 원본을 유일하게 구별 가능한지</div>
+              <div class="k">Certificate</div><div class="v">특정 관계를 명시 조건 아래 보장하는 증거 객체</div>
+              <div class="k">RepresentationSurgery</div><div class="v">single view 실패 시 local 3D atlas로 분해하는 제품 용어</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="https://cdn.websitepublisher.ai/custom/wid29770/js/mathscope-app.js"></script>
+
+<!-- WPE-DEBUG path=api slug=index.html -->
+<script src="https://cdn.websitepublisher.ai/wpe/loader.js" data-project="29770" data-page="index.html" defer></script>
+
+
+<!-- WebsitePublisher.ai Powered-by Widget -->
+<div id="wpa-widget" style="position:fixed;bottom:0;right:0;z-index:2147483647;display:flex;justify-content:flex-end;pointer-events:none;padding:0 12px 12px 0;">
+    <div style="pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(15,15,15,0.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:11px;line-height:1;color:rgba(255,255,255,0.7);box-shadow:0 2px 12px rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.08);">
+        <a href="https://www.websitepublisher.ai?ref=widget" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.9);text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            WebsitePublisher.ai
+        </a>
+        <span style="color:rgba(255,255,255,0.25);">&middot;</span>
+        <a href="https://www.websitepublisher.ai/report?url=https%3A%2F%2Fproject29770.websitepublisher.ai" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.5);text-decoration:none;">Report Abuse</a>
+    </div>
+</div>
+<script data-wp-pv>(function(){try{if(window.__wpPv||navigator.webdriver)return;window.__wpPv=1;var s=function(){var d=new URLSearchParams();d.set("p",location.pathname);d.set("r",document.referrer||"");var u="/sapi/project/29770/pv";if(navigator.sendBeacon&&navigator.sendBeacon(u,d))return;if(window.fetch)fetch(u,{method:"POST",body:d,keepalive:true,credentials:"same-origin"}).catch(function(){});};if(document.prerendering){document.addEventListener("prerenderingchange",s,{once:true});}else{s();}}catch(e){}})();</script></body>
+</html>

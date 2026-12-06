@@ -1,0 +1,110 @@
+param(
+  [string]$Destination = (Join-Path (Get-Location) "MathScope-Desktop"),
+  [switch]$InstallLean
+)
+
+$ErrorActionPreference = "Stop"
+
+function Refresh-ElanPath {
+  $elanBin = Join-Path $env:USERPROFILE ".elan\bin"
+  if ((Test-Path $elanBin) -and (($env:Path -split [IO.Path]::PathSeparator) -notcontains $elanBin)) {
+    $env:Path = "$elanBin$([IO.Path]::PathSeparator)$env:Path"
+  }
+}
+
+function Install-ElanExplicitly {
+  Write-Host "Elan was not found. Installing from the official Lean/Elan installer because -InstallLean was explicitly supplied." -ForegroundColor Yellow
+
+  $response = Invoke-WebRequest "https://elan.lean-lang.org/elan-init.ps1" -UseBasicParsing -ErrorAction Stop
+  if ($response.Content -is [byte[]]) {
+    $scriptText = [System.Text.Encoding]::UTF8.GetString($response.Content)
+  } else {
+    $scriptText = [string]$response.Content
+  }
+
+  $installer = [ScriptBlock]::Create($scriptText)
+  & $installer -NoPrompt $true -DefaultToolchain "none"
+
+  Refresh-ElanPath
+}
+
+function Require-Command([string]$Name) {
+  if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) {
+    if ($Name -eq "elan" -and $InstallLean) {
+      Install-ElanExplicitly
+    }
+  }
+  if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) {
+    throw "Required command not found: $Name"
+  }
+  Write-Host ("PASS  " + $Name + " -> " + (Get-Command $Name).Source) -ForegroundColor Green
+}
+
+Write-Host "MathScope Desktop native acceptance" -ForegroundColor Cyan
+Write-Host ("Target: " + $Destination)
+Refresh-ElanPath
+
+foreach ($cmd in @("node", "npm", "git", "elan", "lean", "lake")) {
+  Require-Command $cmd
+}
+
+if (-not (Test-Path $Destination)) {
+  Write-Host "Source kit not found. Downloading bootstrap..." -ForegroundColor Yellow
+  $bootstrap = Join-Path (Get-Location) "mathscope-bootstrap.ps1"
+  Invoke-WebRequest "https://cdn.websitepublisher.ai/custom/wid29770/desktop/bootstrap-powershell.txt" -OutFile $bootstrap
+  & $bootstrap -Destination $Destination -InstallDependencies
+} else {
+  Push-Location $Destination
+  try {
+    Write-Host "Installing/updating JavaScript dependencies..." -ForegroundColor Yellow
+    npm install
+    Write-Host "Running source/type/build audit..." -ForegroundColor Yellow
+    npm run check
+  } finally {
+    Pop-Location
+  }
+}
+
+$demo = Join-Path $Destination "lean-demo"
+if (-not (Test-Path $demo)) {
+  throw "Lean demo workspace missing: $demo"
+}
+
+Push-Location $demo
+try {
+  Write-Host "Preparing pinned Lean/Mathlib workspace..." -ForegroundColor Yellow
+  lake update
+  lake exe cache get
+
+  Write-Host "Building the MathScope Lean target..." -ForegroundColor Yellow
+  lake build
+
+  Write-Host "Directly elaborating C-014..." -ForegroundColor Yellow
+  lake env lean "MathScope/Claims/C014.lean"
+
+  $auditDir = Join-Path $demo ".mathscope"
+  New-Item -ItemType Directory -Force -Path $auditDir | Out-Null
+  $auditFile = Join-Path $auditDir "acceptance-axioms.lean"
+
+  @"
+import MathScope.Claims.C014
+#print axioms MathScope.Claims.C014.c014_slice_radius
+"@ | Set-Content -Encoding UTF8 $auditFile
+
+  Write-Host "Auditing theorem axioms..." -ForegroundColor Yellow
+  $auditOutput = & lake env lean ".mathscope/acceptance-axioms.lean" 2>&1 | Out-String
+  Write-Host $auditOutput
+
+  if ($auditOutput -match "sorryAx") {
+    throw "Axiom audit contains sorryAx. Do not issue unconditional FORMAL evidence."
+  }
+
+  Write-Host "PASS  C-014 build/elaboration/axiom audit" -ForegroundColor Green
+} finally {
+  Remove-Item (Join-Path $demo ".mathscope/acceptance-axioms.lean") -Force -ErrorAction SilentlyContinue
+  Pop-Location
+}
+
+Write-Host ""
+Write-Host "NATIVE ACCEPTANCE PASS" -ForegroundColor Green
+Write-Host "Next: run 'npm run dev', choose + trust lean-demo, Start LSP, Verify C-014, then run the STALE regression button."

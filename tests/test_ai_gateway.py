@@ -15,6 +15,7 @@ from app.main import app
 KEY = "sk-unit-test-only-not-a-real-provider-key"
 ORIGIN = "https://mathscope-compute.onrender.com"
 IDE_ORIGIN = "https://project29770.websitepublisher.ai"
+PAGES_ORIGIN = "https://leegahuyn.github.io"
 ORIGINAL_ASYNC_CLIENT = httpx.AsyncClient
 client = TestClient(app)
 
@@ -282,15 +283,16 @@ def test_concurrency_and_time_window_are_bounded(monkeypatch):
     limit.release()
 
 
-def test_compute_cors_preflight_remains_available_to_public_ide():
-    response = client.options("/v1/run", headers={"Origin": IDE_ORIGIN, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"})
+@pytest.mark.parametrize("origin", [PAGES_ORIGIN, IDE_ORIGIN])
+def test_compute_cors_preflight_remains_available_to_public_ide(origin):
+    response = client.options("/v1/run", headers={"Origin": origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"})
     assert response.status_code == 200
-    assert response.headers["access-control-allow-origin"] == IDE_ORIGIN
+    assert response.headers["access-control-allow-origin"] == origin
     assert "access-control-allow-credentials" not in response.headers
 
 
 @pytest.mark.parametrize("origin", [
-    IDE_ORIGIN, "https://unrelated.invalid", "https://mathscope-compute.onrender.com.attacker.invalid",
+    PAGES_ORIGIN, IDE_ORIGIN, "https://unrelated.invalid", "https://mathscope-compute.onrender.com.attacker.invalid",
     "http://mathscope-compute.onrender.com", "null", "",
 ])
 def test_ai_origin_policy_is_independent_of_compute_allowlist(monkeypatch, origin):
