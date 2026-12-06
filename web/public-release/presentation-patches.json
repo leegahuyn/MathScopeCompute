@@ -47,11 +47,11 @@
         {
           "id": "language-aware-workspace-title",
           "find": "document.title='MathScope v0.3.1 — M1 / M2 Research IDE';",
-          "replace": "document.title=document.documentElement.dataset.msLanguage==='ko'?'MathScope v0.3.1 — CPU 연구 워크스페이스':'MathScope v0.3.1 — CPU Research Workspace';",
+          "replace": "document.title='MathScope v0.3.1';",
           "expected_occurrences": 1
         }
       ],
-      "result_sha256": "e82f301bfa420ff68512f1494c4ff05935fe501af9f87f70b538d94e2afafb90"
+      "result_sha256": "14a34014ee0416fb31a3891645db1b3e9cf897310f152a3898a7d53388f9ff8b"
     },
     {
       "script_id": "v031-golden-runtime",
@@ -134,7 +134,7 @@
     {
       "id": "public-research-build-branding",
       "find": "MathScope v0.3.1 DEVELOPMENT BASELINE",
-      "replace": "MathScope v0.3.1 PUBLIC RESEARCH BUILD",
+      "replace": "MathScope v0.3.1",
       "expected_occurrences": 1
     },
     {
@@ -159,6 +159,18 @@
       "id": "label-session-import-input",
       "find": "<input type=\"file\" id=\"m0-import-file\" accept=\".json,application/json\" hidden>",
       "replace": "<input type=\"file\" id=\"m0-import-file\" accept=\".json,application/json\" aria-label=\"Import research session JSON\" hidden>",
+      "expected_occurrences": 1
+    },
+    {
+      "id": "unified-public-product-name",
+      "find": "<div class=\"brand-name\">MATHSCOPE</div>",
+      "replace": "<div class=\"brand-name\" translate=\"no\">MathScope v0.3.1</div>",
+      "expected_occurrences": 1
+    },
+    {
+      "id": "public-version-subtitle",
+      "find": "<div class=\"brand-sub\">MATHEMATICAL IDE · v0.3.1 DEV · CLOUD LEAN DEFAULT · PRIVATE LOCAL PRESERVED</div>",
+      "replace": "<div class=\"brand-sub\">MATHEMATICAL IDE · v0.3.1 · CLOUD LEAN DEFAULT · PRIVATE LOCAL PRESERVED</div>",
       "expected_occurrences": 1
     }
   ],

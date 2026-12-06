@@ -130,7 +130,7 @@
     observer.disconnect();
     walk(document.body);
     observe();
-    document.title = language === 'ko' ? 'MathScope v0.3.1 — CPU 연구 워크스페이스' : 'MathScope v0.3.1 — CPU Research Workspace';
+    document.title = 'MathScope v0.3.1';
     document.dispatchEvent(new CustomEvent('mathscope:languagechange', { detail: { language } }));
   }
 
@@ -152,3 +152,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();
+
