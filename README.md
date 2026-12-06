@@ -15,8 +15,8 @@ computed results from statements checked by a proof assistant.
 
 ## MathScope v0.3.1 web workspace
 
-The GitHub Pages distribution has an English default and a Korean language
-option, with the same **MathScope v0.3.1** name in both languages:
+The public GitHub Pages website is live, with an English default and a Korean
+language option. Both languages use the name **MathScope v0.3.1**:
 
 | Surface | Address |
 | --- | --- |
@@ -36,9 +36,14 @@ then the separate optional AI workspace. No API key is required for manual
 browser use. Advanced Python computations and Lean verification still use
 their separate execution services; GitHub Pages hosts the static interface.
 
-See the [deployment guide](docs/GITHUB_PAGES_DEPLOYMENT.md) for the initial Pages
-activation, backend origins, local reproduction, and search configuration. The
-migration record distinguishes prepared code from verified live deployment.
+The website and browser CPU examples have been verified on the public Pages
+address. Access from that address to the external Python and Lean services is
+still pending an update to their effective Render origin settings. The
+[migration record](docs/GITHUB_PAGES_MIGRATION_2026-12-06.md) records the
+successful deployment, actual checks, and this remaining service step.
+
+See the [deployment guide](docs/GITHUB_PAGES_DEPLOYMENT.md) for Pages settings,
+backend origins, local reproduction, and search configuration.
 
 ## What you can do
 
@@ -193,9 +198,11 @@ historical CI receipts, and portability limits of older audit drivers.
 
 ## Published workspaces
 
-- [MathScope v0.3.1 — English (default)](https://project29770.websitepublisher.ai/?lang=en)
-- [MathScope v0.3.1 — Korean](https://project29770.websitepublisher.ai/?lang=ko)
-- [Public release verification and deployment scope](docs/PUBLIC_RELEASE_2026-12-06.md)
+- [MathScope v0.3.1 — English (default)](https://leegahuyn.github.io/MathScopeCompute/)
+- [MathScope v0.3.1 — Korean](https://leegahuyn.github.io/MathScopeCompute/ko/)
+- [Previous WebsitePublisher site — export earlier local sessions here](https://project29770.websitepublisher.ai/?lang=en)
+- [GitHub Pages deployment and verification](docs/GITHUB_PAGES_MIGRATION_2026-12-06.md)
+- [Earlier public-release verification record](docs/PUBLIC_RELEASE_2026-12-06.md)
 - [Optional cloud AI: connection and privacy contract](docs/OPTIONAL_AI_GATEWAY.md)
 - [Archived English research release](https://github.com/leegahuyn/MathScopeCompute/releases/tag/mathscope-research-en-2026.10.10.2)
 

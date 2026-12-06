@@ -2,18 +2,28 @@
 
 ## Deployment status
 
-**Source migration and local verification are complete; live Pages activation
-and remote service-origin verification are still pending.** The intended URL is
-<https://leegahuyn.github.io/MathScopeCompute/>, with Korean at
-<https://leegahuyn.github.io/MathScopeCompute/ko/>. Do not interpret these target
-addresses as proof that a deployment has completed.
+**The full public website is deployed and verified on GitHub Pages. The
+external Python and Lean services still require their effective origin
+settings to be updated.**
 
-The GitHub connector can update this public repository, but does not expose a
-Pages administration action. The browser session is signed out of GitHub, so
-the initial **Settings → Pages → Source: GitHub Actions** step needs the
-repository owner's authenticated browser session. Render's connector also
-requested reconnection before its service environment can be inspected or
-updated. No plan upgrade, domain purchase, or API-provider charge was made.
+- English default: <https://leegahuyn.github.io/MathScopeCompute/>
+- Korean: <https://leegahuyn.github.io/MathScopeCompute/ko/>
+- Migration: [merged PR #37](https://github.com/leegahuyn/MathScopeCompute/pull/37),
+  merge commit `ca22cb97fdb8e4b717777ccdd1a2662b7a4601e4`.
+- Production deployment: [successful Pages run 47609623026](https://github.com/leegahuyn/MathScopeCompute/actions/runs/47609623026).
+- Main-branch validation: [MathScopeCompute CI 47609623036](https://github.com/leegahuyn/MathScopeCompute/actions/runs/47609623036)
+  and [M3 P7 continuation 47609623032](https://github.com/leegahuyn/MathScopeCompute/actions/runs/47609623032)
+  both completed successfully.
+
+After the owner signed in, **Settings → Pages → Source: GitHub Actions** was
+enabled and the deployed site was tested anonymously and in a real browser.
+The repository's About website now points to the Pages address.
+
+At **2026-12-06 13:52 KST**, Render's connector still required reauthentication,
+the compute service rejected the Pages origin with HTTP 400, and the separate
+Lean service rejected it with HTTP 403. This is an outstanding service
+configuration step, not a failed static-site deployment. No plan upgrade,
+domain purchase, or API-provider charge was made.
 
 ## Complete source inventory
 
@@ -78,7 +88,7 @@ No key, prompt, or user research session is copied into the public repository.
 - The static checker passed 8,408 checks covering source integrity, declared-only code changes,
   exact payload hydration, UI IDs/control counts, local dependency paths,
   script order, metadata, attribution files, and sitemap locations.
-- Generated JavaScript syntax was parsed, and all 24 payload hydrators were
+- All 86 generated JavaScript files were parsed, and all 24 payload hydrators were
   executed in a restricted Node context; every resulting payload matched its
   original bytes. This includes the main page's 23 data nodes and Picard data.
 - Existing language, AI-choice, isolated AI workspace, and CPU-renderer tests
@@ -88,10 +98,38 @@ No key, prompt, or user research session is copied into the public repository.
   ownership/capacity, the old/new compute origins, and continued rejection of
   GitHub Pages requests to the credential-handling AI API.
 
-The cloud browser cannot reach the local preview server. Consequently the new
-Pages URL's actual rendering, EN/KO interactions, downloads, and HTTP headers
-must be checked after activation. No real provider API key was used, no paid
-AI completion was sent, and no fresh Lean compilation is claimed here.
+### Published-site verification
+
+Anonymous HTTP verification made **93 requests**: 92 returned HTTP 200. The
+sole HTTP 404 was the account-origin `https://leegahuyn.github.io/robots.txt`,
+which is not a file in this project site. All seven functional page variants,
+all eight sitemap destinations, the archive, license page, and `llms.txt`
+were accessible. Every one of the 51 original assets and six adapted runtime
+assets matched its expected size and SHA-256. No audited response sent an
+`X-Robots-Tag` exclusion; the main English and Korean pages contain
+`index,follow`, correct canonicals, and reciprocal language alternates.
+The raw HTML archives use `text/plain`.
+
+Real browser checks on the deployed site confirmed:
+
+- The first visit opens the English AI-choice screen with the exact product
+  name **MathScope v0.3.1**. **No** opens manual CPU mode. **Yes** offers
+  provider selection and forms the existing isolated AI-workspace link.
+- Selecting Korean moves to `/MathScopeCompute/ko/`, sets the page language
+  and canonical URL correctly, and shows the Korean AI-choice screen after
+  reload. English can be selected again.
+- The 3D S³ geometry panel renders a point sphere using CPU projection.
+- The browser's Stage 2 PDE → Spectrum → 3D vertical slice ran at N = 16 and
+  reported `maxDiscreteResidual = 1.6342482922482304e-13` and
+  `maxGridError = 0.002826502882343318`, with acceptance PASS. This is a
+  bounded numerical example, not a proof of a broader mathematical claim.
+- The browser error-log filter for `leegahuyn.github.io` returned no entries
+  during these interactions.
+
+See [the structured live verification record](evidence/github-pages-live-2026-12-06.json)
+for the HTTP audit scope. These checks do not assert complete mobile coverage
+or execution of every research module. No real provider API key was used, no
+paid AI completion was sent, and no fresh Lean compilation is claimed here.
 
 ## Remote execution and remaining cutover checks
 
@@ -101,13 +139,20 @@ WebsitePublisher origin during transition. A preexisting Render environment
 value overrides the Python default, so live CORS must be checked after the
 environment synchronizes or is updated.
 
-Before cutover, compute preflight from the Pages origin returned **400**, and
-the separate Lean service's `/health` returned **403 origin denied**. The
-existing WebsitePublisher Lean origin remained accepted. Add the exact new
-origin to the effective allowlist of both services and redeploy; retain their
-existing URLs. Inspect the live Lean build/start configuration before changing
-it, because the historical exported server is not a complete copy of its
-current implementation.
+The latest bounded checks at **2026-12-06 13:52 KST** confirmed:
+
+| Service request from `https://leegahuyn.github.io` | Observed response |
+| --- | --- |
+| `OPTIONS https://mathscope-compute.onrender.com/v1/run` | HTTP 400, `Disallowed CORS origin` |
+| `GET https://mathscope-cloud-lean.onrender.com/health` | HTTP 403, `{"error":"origin denied"}` |
+
+The next step is to reconnect the existing Render account, inspect the
+effective allowlists, preserve their existing entries, add the exact new
+origin to both services, and verify the deployed responses. A URL path such
+as `/MathScopeCompute/` is not part of an origin. Inspect the live Lean
+build/start configuration before changing it, because the historical exported
+server is not a complete copy of its current implementation. No live Render
+configuration was changed while that account connection was unavailable.
 
 The AI API's origin policy stays separate: both IDE origins remain denied.
 Users who choose AI open the existing Render AI workspace, which sends
@@ -116,7 +161,24 @@ same-origin requests only after their explicit action.
 Browser storage is origin-specific. Existing local research sessions do not
 automatically move from WebsitePublisher to GitHub Pages. Users should export
 sessions on the original site and import them on the new one. The original
-site remains available until the new deployment and service links are verified.
+site remains available while remote service access is completed.
+
+All five old WebsitePublisher pages now show a bilingual migration notice with
+English/Korean Pages links; secondary pages also link to their matching migrated
+route. The notices explain the remaining cloud-service step and session
+export/import. The edits use no forced redirect, and HTTP verification
+confirmed that each original page response is unchanged apart from the exact
+inserted banner. The immutable GitHub source snapshot intentionally predates
+these transition notices. The [transition verification record](evidence/websitepublisher-cutover-2026-12-06.json)
+records the exact page and banner hashes.
+
+| Original page | Version after migration notice |
+| --- | --- |
+| `v0.3.1.html` | 157 / `03a9ecdf` |
+| `v0.3.1-en.html` | 7 / `11904881` |
+| `m3-picard-audit.html` | 2 / `4bc570ac` |
+| `index.html` | 32 / `01d549d0` |
+| `desktop-source.html` | 7 / `b942976e` |
 
 Search metadata makes the site eligible for crawling; it does not confirm
 Google or Bing indexing. The project-path sitemap is valid, but only an
