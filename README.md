@@ -22,7 +22,7 @@ language option. Both languages use the name **MathScope v0.3.1**:
 | --- | --- |
 | English default | [MathScope v0.3.1](https://leegahuyn.github.io/MathScopeCompute/) |
 | Korean option | [MathScope v0.3.1 — 한국어](https://leegahuyn.github.io/MathScopeCompute/ko/) |
-| Source and deployment status | [Pages migration record](docs/GITHUB_PAGES_MIGRATION_2026-12-06.md) |
+| Source and deployment status | [Current cutover status](docs/GITHUB_PAGES_CUTOVER_2026-12-06.md) · [Initial migration record](docs/GITHUB_PAGES_MIGRATION_2026-12-06.md) |
 
 The repository now contains the complete public WebsitePublisher snapshot:
 **five pages and 51 assets**, including the older stable workspace, English
@@ -36,11 +36,19 @@ then the separate optional AI workspace. No API key is required for manual
 browser use. Advanced Python computations and Lean verification still use
 their separate execution services; GitHub Pages hosts the static interface.
 
-The website and browser CPU examples have been verified on the public Pages
-address. Access from that address to the external Python and Lean services is
-still pending an update to their effective Render origin settings. The
-[migration record](docs/GITHUB_PAGES_MIGRATION_2026-12-06.md) records the
-successful deployment, actual checks, and this remaining service step.
+The live Render settings now accept the Pages origin for Python and Lean;
+**22 focused HTTP/WebSocket checks passed**. Browser C014 Final Verify returned
+the supported formal result for its existing pinned build. Interactive cloud
+Lean LSP remains **experimental / infrastructure HOLD** after a real session
+exceeded the service's 512 MB memory limit. The service recovered; no paid
+upgrade was made.
+
+Google Search Console ownership is verified and English/Korean indexing
+requests were accepted. Google successfully fetched the eight-URL sitemap in
+a live test, but its sitemap report still showed **Couldn't fetch / 0
+discovered pages** at the recorded check. Processing and indexing remain
+unconfirmed. The [cutover record](docs/GITHUB_PAGES_CUTOVER_2026-12-06.md)
+documents the checks, evidence, and remaining limits.
 
 See the [deployment guide](docs/GITHUB_PAGES_DEPLOYMENT.md) for Pages settings,
 backend origins, local reproduction, and search configuration.
@@ -201,7 +209,8 @@ historical CI receipts, and portability limits of older audit drivers.
 - [MathScope v0.3.1 — English (default)](https://leegahuyn.github.io/MathScopeCompute/)
 - [MathScope v0.3.1 — Korean](https://leegahuyn.github.io/MathScopeCompute/ko/)
 - [Previous WebsitePublisher site — export earlier local sessions here](https://project29770.websitepublisher.ai/?lang=en)
-- [GitHub Pages deployment and verification](docs/GITHUB_PAGES_MIGRATION_2026-12-06.md)
+- [Current deployment, service, and search status](docs/GITHUB_PAGES_CUTOVER_2026-12-06.md)
+- [Initial GitHub Pages migration and verification](docs/GITHUB_PAGES_MIGRATION_2026-12-06.md)
 - [Earlier public-release verification record](docs/PUBLIC_RELEASE_2026-12-06.md)
 - [Optional cloud AI: connection and privacy contract](docs/OPTIONAL_AI_GATEWAY.md)
 - [Archived English research release](https://github.com/leegahuyn/MathScopeCompute/releases/tag/mathscope-research-en-2026.10.10.2)

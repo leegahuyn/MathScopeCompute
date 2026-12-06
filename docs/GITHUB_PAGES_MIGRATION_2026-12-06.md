@@ -2,9 +2,13 @@
 
 ## Deployment status
 
-**The full public website is deployed and verified on GitHub Pages. The
-external Python and Lean services still require their effective origin
-settings to be updated.**
+**The full public website is deployed and verified on GitHub Pages. The live
+Python and Lean origin settings were subsequently updated, with 22 focused
+HTTP/WebSocket checks passing. Interactive cloud Lean LSP remains on an
+infrastructure HOLD after an observed 512 MB memory failure.** See the
+[later cutover record](GITHUB_PAGES_CUTOVER_2026-12-06.md) for the service,
+browser, and Google Search Console outcomes. Times use Asia/Seoul
+(KST, UTC+09:00).
 
 - English default: <https://leegahuyn.github.io/MathScopeCompute/>
 - Korean: <https://leegahuyn.github.io/MathScopeCompute/ko/>
@@ -21,9 +25,10 @@ The repository's About website now points to the Pages address.
 
 At **2026-12-06 13:52 KST**, Render's connector still required reauthentication,
 the compute service rejected the Pages origin with HTTP 400, and the separate
-Lean service rejected it with HTTP 403. This is an outstanding service
-configuration step, not a failed static-site deployment. No plan upgrade,
-domain purchase, or API-provider charge was made.
+Lean service rejected it with HTTP 403. This dated observation describes the
+initial migration state. The live origin settings were later corrected and
+rechecked, as recorded below. No plan upgrade, domain purchase, or paid AI
+request was made during this cutover.
 
 ## Complete source inventory
 
@@ -127,32 +132,48 @@ Real browser checks on the deployed site confirmed:
   during these interactions.
 
 See [the structured live verification record](evidence/github-pages-live-2026-12-06.json)
-for the HTTP audit scope. These checks do not assert complete mobile coverage
-or execution of every research module. No real provider API key was used, no
-paid AI completion was sent, and no fresh Lean compilation is claimed here.
+for the HTTP audit scope. These initial migration checks do not assert complete
+mobile coverage or execution of every research module. No real provider API
+key was used and no paid AI completion was sent. Later C014 and LSP browser
+observations have their own scope in the [cutover record](GITHUB_PAGES_CUTOVER_2026-12-06.md);
+neither record claims fresh arbitrary Lean proof compilation.
 
-## Remote execution and remaining cutover checks
+## Remote execution: initial failure and later correction
 
-The compute source defaults and `render.yaml` now allow the exact browser
-origin `https://leegahuyn.github.io`, while retaining the original
-WebsitePublisher origin during transition. A preexisting Render environment
-value overrides the Python default, so live CORS must be checked after the
-environment synchronizes or is updated.
+The compute source defaults and `render.yaml` allow the exact browser origin
+`https://leegahuyn.github.io`, while retaining the original WebsitePublisher
+origin during transition. A preexisting Render environment value overrode the
+Python default, which is why the source update alone did not complete access.
 
-The latest bounded checks at **2026-12-06 13:52 KST** confirmed:
+The initial bounded checks at **2026-12-06 13:52 KST** recorded:
 
 | Service request from `https://leegahuyn.github.io` | Observed response |
 | --- | --- |
 | `OPTIONS https://mathscope-compute.onrender.com/v1/run` | HTTP 400, `Disallowed CORS origin` |
 | `GET https://mathscope-cloud-lean.onrender.com/health` | HTTP 403, `{"error":"origin denied"}` |
 
-The next step is to reconnect the existing Render account, inspect the
-effective allowlists, preserve their existing entries, add the exact new
-origin to both services, and verify the deployed responses. A URL path such
-as `/MathScopeCompute/` is not part of an origin. Inspect the live Lean
-build/start configuration before changing it, because the historical exported
-server is not a complete copy of its current implementation. No live Render
-configuration was changed while that account connection was unavailable.
+After account access was restored, the effective allowlists of both existing
+Render services were updated to include `https://leegahuyn.github.io`, keeping
+the prior WebsitePublisher origin. A URL path such as `/MathScopeCompute/` is
+not part of an origin. The existing deployed Python source remained at
+`bd44bb4658dda5b7065672723520efb22470dd53`; the separate live Lean source remained
+at `3e3eb489aebcf9ed8d56ce1b444fd709dff89523`. The historical exported Lean server
+was not substituted for the live implementation.
+
+The subsequent **22 focused checks passed**: 10 compute HTTP checks, eight
+Lean HTTP checks, three WebSocket origin cases, and one WebSocket cleanup
+health check. They establish the observed origin, transport, and access-control
+behavior; they do not execute a numerical workload or prove a mathematical
+claim. The [cutover record and receipts](GITHUB_PAGES_CUTOVER_2026-12-06.md#evidence-records)
+give the exact requests and results.
+
+The later browser C014 Final Verify showed
+`SUCCESS / SUPPORTED / FORMAL / CURRENT / UNCONDITIONAL` for its existing pinned
+build artifact. A separate live LSP session initialized and reported zero
+diagnostics, then Render reported memory use above 512 MB at **14:18 KST**.
+The service recovered and cleanup showed zero sessions at **14:20:24 KST**.
+Interactive cloud LSP remains **experimental / infrastructure HOLD**; a
+successful connection or health response is not a stability guarantee.
 
 The AI API's origin policy stays separate: both IDE origins remain denied.
 Users who choose AI open the existing Render AI workspace, which sends
@@ -161,18 +182,19 @@ same-origin requests only after their explicit action.
 Browser storage is origin-specific. Existing local research sessions do not
 automatically move from WebsitePublisher to GitHub Pages. Users should export
 sessions on the original site and import them on the new one. The original
-site remains available while remote service access is completed.
+site remains available for those exports.
 
-All five old WebsitePublisher pages now show a bilingual migration notice with
-English/Korean Pages links; secondary pages also link to their matching migrated
-route. The notices explain the remaining cloud-service step and session
-export/import. The edits use no forced redirect, and HTTP verification
-confirmed that each original page response is unchanged apart from the exact
-inserted banner. The immutable GitHub source snapshot intentionally predates
-these transition notices. The [transition verification record](evidence/websitepublisher-cutover-2026-12-06.json)
-records the exact page and banner hashes.
+During the initial migration, all five old WebsitePublisher pages received a
+bilingual notice with English/Korean Pages links; secondary pages also linked
+to their matching migrated route. Those initial notices described the then
+pending cloud-service step and session export/import. HTTP verification
+confirmed that each original page response changed only by the inserted
+banner, with no forced redirect. The immutable GitHub source snapshot predates
+the notices. The [initial transition verification record](evidence/websitepublisher-cutover-2026-12-06.json)
+records their page and banner hashes. Later notice updates are recorded
+separately in the [final cutover record](GITHUB_PAGES_CUTOVER_2026-12-06.md).
 
-| Original page | Version after migration notice |
+| Original page | Version after the initial migration notice |
 | --- | --- |
 | `v0.3.1.html` | 157 / `03a9ecdf` |
 | `v0.3.1-en.html` | 7 / `11904881` |
@@ -185,5 +207,12 @@ Google or Bing indexing. The project-path sitemap is valid, but only an
 origin-root `robots.txt` controls crawling. Some preserved research JavaScript
 resources exceed Google's per-resource fetch limit, so the new small entry
 and its project summary are the crawler-facing content; complete research
-module execution by a search renderer is not guaranteed. No Search Console
-ownership verification or indexing submission has been recorded.
+module execution by a search renderer is not guaranteed.
+
+Later on **2026-12-06**, Search Console ownership was verified with the published
+HTML tag, and indexing requests for the English and Korean entry pages were
+accepted. The eight-URL sitemap was submitted and resubmitted once after a
+successful Google live fetch at **14:16:27 KST**. Its report still showed
+**Couldn't fetch / 0 discovered pages** at the recorded check. These are
+separate outcomes: ownership and accepted requests do not confirm sitemap
+processing, crawling, or indexing. See the [Search Console cutover record](GITHUB_PAGES_CUTOVER_2026-12-06.md#google-search-console).

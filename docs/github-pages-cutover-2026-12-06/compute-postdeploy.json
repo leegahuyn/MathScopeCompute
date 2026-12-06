@@ -1,0 +1,284 @@
+{
+  "schema": "MathScope.ComputeOriginPostdeploy/1",
+  "captured_at_utc": "2026-12-06T05:10:02.941604+00:00",
+  "scope": "No numerical job or Lean verification created. AI requests contain only empty JSON and must fail before any provider call.",
+  "checks": [
+    {
+      "name": "pages_health",
+      "method": "GET",
+      "url": "https://mathscope-compute.onrender.com/health",
+      "origin": "https://leegahuyn.github.io",
+      "started_at_utc": "2026-12-06T05:09:43.026342+00:00",
+      "completed_at_utc": "2026-12-06T05:09:51.603273+00:00",
+      "elapsed_seconds": 8.577,
+      "http_status": 200,
+      "expected_status": 200,
+      "headers": {
+        "date": "Sun, 06 Dec 2026 05:09:51 GMT",
+        "content-type": "application/json",
+        "access-control-allow-origin": "https://leegahuyn.github.io"
+      },
+      "body": {
+        "ok": true,
+        "service": "MathScopeCompute",
+        "version": "0.3.1",
+        "environment": {
+          "app": "MathScopeCompute",
+          "appVersion": "0.3.1",
+          "python": "3.14.3",
+          "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.36",
+          "numpy": "2.5.5",
+          "scipy": "1.18.1",
+          "mpmath": "1.4.1",
+          "gudhi": "3.13.0",
+          "ripser": "0.6.15"
+        }
+      },
+      "body_bytes": 279,
+      "body_sha256": "3832b3e6b0d9628468387853456deac01b8268ebe70c64c561780154321f89d3",
+      "transport_error": null,
+      "failures": [],
+      "pass": true
+    },
+    {
+      "name": "old_health_preserved",
+      "method": "GET",
+      "url": "https://mathscope-compute.onrender.com/health",
+      "origin": "https://project29770.websitepublisher.ai",
+      "started_at_utc": "2026-12-06T05:09:43.026616+00:00",
+      "completed_at_utc": "2026-12-06T05:09:51.525327+00:00",
+      "elapsed_seconds": 8.499,
+      "http_status": 200,
+      "expected_status": 200,
+      "headers": {
+        "date": "Sun, 06 Dec 2026 05:09:51 GMT",
+        "content-type": "application/json",
+        "access-control-allow-origin": "https://project29770.websitepublisher.ai"
+      },
+      "body": {
+        "ok": true,
+        "service": "MathScopeCompute",
+        "version": "0.3.1",
+        "environment": {
+          "app": "MathScopeCompute",
+          "appVersion": "0.3.1",
+          "python": "3.14.3",
+          "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.36",
+          "numpy": "2.5.5",
+          "scipy": "1.18.1",
+          "mpmath": "1.4.1",
+          "gudhi": "3.13.0",
+          "ripser": "0.6.15"
+        }
+      },
+      "body_bytes": 279,
+      "body_sha256": "3832b3e6b0d9628468387853456deac01b8268ebe70c64c561780154321f89d3",
+      "transport_error": null,
+      "failures": [],
+      "pass": true
+    },
+    {
+      "name": "pages_run_preflight",
+      "method": "OPTIONS",
+      "url": "https://mathscope-compute.onrender.com/v1/run",
+      "origin": "https://leegahuyn.github.io",
+      "started_at_utc": "2026-12-06T05:09:43.027311+00:00",
+      "completed_at_utc": "2026-12-06T05:09:51.524369+00:00",
+      "elapsed_seconds": 8.497,
+      "http_status": 200,
+      "expected_status": 200,
+      "headers": {
+        "date": "Sun, 06 Dec 2026 05:09:51 GMT",
+        "content-type": "text/plain; charset=utf-8",
+        "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type",
+        "access-control-allow-methods": "GET, POST",
+        "access-control-allow-origin": "https://leegahuyn.github.io"
+      },
+      "body": "OK",
+      "body_bytes": 2,
+      "body_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+      "transport_error": null,
+      "failures": [],
+      "pass": true
+    },
+    {
+      "name": "pages_jobs_preflight",
+      "method": "OPTIONS",
+      "url": "https://mathscope-compute.onrender.com/v1/jobs/migration-cors-probe/cancel",
+      "origin": "https://leegahuyn.github.io",
+      "started_at_utc": "2026-12-06T05:09:43.028610+00:00",
+      "completed_at_utc": "2026-12-06T05:09:51.612907+00:00",
+      "elapsed_seconds": 8.584,
+      "http_status": 200,
+      "expected_status": 200,
+      "headers": {
+        "date": "Sun, 06 Dec 2026 05:09:51 GMT",
+        "content-type": "text/plain; charset=utf-8",
+        "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type",
+        "access-control-allow-methods": "GET, POST",
+        "access-control-allow-origin": "https://leegahuyn.github.io"
+      },
+      "body": "OK",
+      "body_bytes": 2,
+      "body_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+      "transport_error": null,
+      "failures": [],
+      "pass": true
+    },
+    {
+      "name": "pages_job_ownership_without_job",
+      "method": "GET",
+      "url": "https://mathscope-compute.onrender.com/v1/jobs/migration-cors-probe",
+      "origin": "https://leegahuyn.github.io",
+      "started_at_utc": "2026-12-06T05:09:51.524832+00:00",
+      "completed_at_utc": "2026-12-06T05:09:57.639349+00:00",
+      "elapsed_seconds": 6.114,
+      "http_status": 404,
+      "expected_status": 404,
+      "headers": {
+        "date": "Sun, 06 Dec 2026 05:09:57 GMT",
+        "content-type": "application/json",
+        "access-control-allow-origin": "https://leegahuyn.github.io"
+      },
+      "body": {
+        "detail": "Job not found or ownership token invalid"
+      },
+      "body_bytes": 53,
+      "body_sha256": "1623846103ad1b906bcb605727fd7509674088194e4eea83422cda5762a16d37",
+      "transport_error": null,
+      "failures": [],
+      "pass": true
+    },
+    {
+      "name": "other_origin_preflight_denied",
+      "method": "OPTIONS",
+      "url": "https://mathscope-compute.onrender.com/v1/run",
+      "origin": "https://another-account.github.io",
+      "started_at_utc": "2026-12-06T05:09:51.525582+00:00",
+      "completed_at_utc": "2026-12-06T05:09:57.997006+00:00",
+      "elapsed_seconds": 6.471,
+      "http_status": 400,
+      "expected_status": 400,
+      "headers": {
+        "date": "Sun, 06 Dec 2026 05:09:57 GMT",
+        "content-type": "text/plain; charset=utf-8",
+        "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type",
+        "access-control-allow-methods": "GET, POST"
+      },
+      "body": "Disallowed CORS origin",
+      "body_bytes": 22,
+      "body_sha256": "f80399859bbd7b2cb1cac34d88e0f01461619f351b476926e2465eea789098d4",
+      "transport_error": null,
+      "failures": [],
+      "pass": true
+    },
+    {
+      "name": "other_origin_job_denied",
+      "method": "GET",
+      "url": "https://mathscope-compute.onrender.com/v1/jobs/migration-cors-probe",
+      "origin": "https://another-account.github.io",
+      "started_at_utc": "2026-12-06T05:09:51.603434+00:00",
+      "completed_at_utc": "2026-12-06T05:09:57.640737+00:00",
+      "elapsed_seconds": 6.037,
+      "http_status": 403,
+      "expected_status": 403,
+      "headers": {
+        "date": "Sun, 06 Dec 2026 05:09:57 GMT",
+        "content-type": "application/json"
+      },
+      "body": {
+        "detail": "Origin is not allowed for numerical jobs"
+      },
+      "body_bytes": 53,
+      "body_sha256": "8c20bf43c13ff9aeff865b9bbb65eb831c602be2e7c89051d69e9eb553f00654",
+      "transport_error": null,
+      "failures": [],
+      "pass": true
+    },
+    {
+      "name": "pages_ai_denied",
+      "method": "POST",
+      "url": "https://mathscope-compute.onrender.com/v1/ai/chat",
+      "origin": "https://leegahuyn.github.io",
+      "started_at_utc": "2026-12-06T05:09:51.613043+00:00",
+      "completed_at_utc": "2026-12-06T05:09:57.641746+00:00",
+      "elapsed_seconds": 6.029,
+      "http_status": 403,
+      "expected_status": 403,
+      "headers": {
+        "date": "Sun, 06 Dec 2026 05:09:57 GMT",
+        "content-type": "application/json",
+        "access-control-allow-origin": "https://leegahuyn.github.io",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "detail": {
+          "code": "origin_not_allowed",
+          "message": "Use the isolated AI workspace for browser requests."
+        }
+      },
+      "body_bytes": 104,
+      "body_sha256": "dc12df67602cf982717843e1a1485a2f87fdb72f28da6c7565b8230764f19274",
+      "transport_error": null,
+      "failures": [],
+      "pass": true
+    },
+    {
+      "name": "workspace_ai_empty_validation",
+      "method": "POST",
+      "url": "https://mathscope-compute.onrender.com/v1/ai/chat",
+      "origin": "https://mathscope-compute.onrender.com",
+      "started_at_utc": "2026-12-06T05:09:57.639681+00:00",
+      "completed_at_utc": "2026-12-06T05:10:02.855918+00:00",
+      "elapsed_seconds": 5.216,
+      "http_status": 422,
+      "expected_status": 422,
+      "headers": {
+        "date": "Sun, 06 Dec 2026 05:10:02 GMT",
+        "content-type": "application/json",
+        "cache-control": "no-store"
+      },
+      "body": {
+        "detail": {
+          "code": "invalid_request",
+          "message": "Provide a supported provider, an explicit model, a nonblank prompt of at most 8000 characters, a valid API key, and an output budget of 512 or 1024."
+        }
+      },
+      "body_bytes": 198,
+      "body_sha256": "e52f7ce1cdd0b72e62ea69dfedc421dc7498714c668fd3254d1bad6b0d3880e6",
+      "transport_error": null,
+      "failures": [],
+      "pass": true
+    },
+    {
+      "name": "isolated_workspace_headers",
+      "method": "GET",
+      "url": "https://mathscope-compute.onrender.com/v1/ai/workspace",
+      "origin": null,
+      "started_at_utc": "2026-12-06T05:09:57.640931+00:00",
+      "completed_at_utc": "2026-12-06T05:10:02.940843+00:00",
+      "elapsed_seconds": 5.3,
+      "http_status": 200,
+      "expected_status": 200,
+      "headers": {
+        "date": "Sun, 06 Dec 2026 05:10:02 GMT",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'none'; font-src 'none'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY"
+      },
+      "body": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex,nofollow\">\n  <title>MathScope \u2014 Optional AI Workspace</title>\n  <link rel=\"stylesheet\" href=\"/v1/ai/assets/workspace.css\">\n  <script src=\"/v1/ai/assets/workspace.js\" defer></script>\n</head>\n<body>\n  <main>\n    <header class=\"topbar\">\n      <a href=\"https://project29770.websitepublisher.ai/v0.3.1.html\" target=\"_blank\" rel=\"noopener noreferrer\" data-en=\"Open MathScope IDE\" data-ko=\"MathScope IDE \uc5f4\uae30\">Open MathScope IDE</a>\n      <label class=\"language\"><span data-en=\"Language\" data-ko=\"\uc5b8\uc5b4\">Language</span><select id=\"language\"><option value=\"en\">English</option><option value=\"ko\">\ud55c\uad6d\uc5b4</option></select></label>\n    </header>\n    <section class=\"workspace\" aria-labelledby=\"workspace-title\">\n      <p class=\"kicker\">MATHSCOPE / OPTIONAL AI</p>\n      <h1 id=\"workspace-title\" data-en=\"Your separate AI workspace\" data-ko=\"\ubcc4\ub3c4\uc758 ",
+      "body_bytes": 7881,
+      "body_sha256": "61368be8984323fdfcae3a3dd17aae4f8aa338aa68cb8c4d4fd58555d776f3c3",
+      "transport_error": null,
+      "failures": [],
+      "pass": true
+    }
+  ],
+  "passed": 10,
+  "total": 10
+}

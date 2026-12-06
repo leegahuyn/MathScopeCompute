@@ -1,0 +1,95 @@
+{
+  "schema": "MathScope.LeanBrowserVerification/1",
+  "recorded_at_utc": "2026-12-06T05:20:24.098006+00:00",
+  "public_workspace": "https://leegahuyn.github.io/MathScopeCompute/",
+  "service": "https://mathscope-cloud-lean.onrender.com",
+  "deployed_source": {
+    "repository": "https://github.com/leegahuyn/mathlib4",
+    "branch": "mathscope-cloud-lean",
+    "commit": "3e3eb489aebcf9ed8d56ce1b444fd709dff89523"
+  },
+  "browser_and_render_observations": {
+    "evidence_source": "Root agent direct observation of public Pages UI, Render logs, and Render Events; relayed to backend audit agent in task message",
+    "lsp_sequence": [
+      {
+        "time_kst": "2026-12-06 14:15:15",
+        "event": "initialize received",
+        "rpc_id": 7002
+      },
+      {
+        "time_kst": "2026-12-06 14:16:31",
+        "event": "initialize response followed by didOpen",
+        "document_version": 1
+      },
+      {
+        "time_kst": "2026-12-06 14:16:32",
+        "event": "publishDiagnostics",
+        "diagnostic_count": 0
+      },
+      {
+        "time_kst": "2026-12-06 14:18",
+        "time_precision": "minute",
+        "event": "Render Events reported out of memory",
+        "reported_message": "Ran out of memory (used over 512MB)"
+      },
+      {
+        "time_kst": "2026-12-06 14:18",
+        "time_precision": "minute",
+        "event": "Service restarted and recovered"
+      }
+    ],
+    "lsp_stopped_in_browser_after_recovery": true,
+    "c014_final_verification": {
+      "evidence_source": "Root agent direct public Pages Final Verify UI observation",
+      "observed_at_kst": null,
+      "state": {
+        "run": "SUCCESS",
+        "truth": "SUPPORTED",
+        "evidence": "FORMAL",
+        "freshness": "CURRENT",
+        "trust": "UNCONDITIONAL"
+      },
+      "source_sha256": "fe8d8e01ba0a3f8e53443e0364461d71ba4beb46cd8c95991bfe3226decdef22",
+      "semantic_review_checkbox_changed": false,
+      "scope": "Existing pinned C-014 build-artifact verification; no fresh arbitrary proof or broader mathematical completion is claimed"
+    }
+  },
+  "cleanup_health": {
+    "evidence_source": "Direct public GET by backend audit agent",
+    "method": "GET",
+    "url": "https://mathscope-cloud-lean.onrender.com/health",
+    "origin": "https://leegahuyn.github.io",
+    "started_at_utc": "2026-12-06T05:20:19.128111+00:00",
+    "completed_at_utc": "2026-12-06T05:20:24.097870+00:00",
+    "elapsed_seconds": 4.97,
+    "http_status": 200,
+    "headers": {
+      "date": "Sun, 06 Dec 2026 05:20:24 GMT",
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": "https://leegahuyn.github.io",
+      "cache-control": "no-store"
+    },
+    "body": {
+      "ok": true,
+      "service": "mathscope-cloud-lean",
+      "mode": "restricted-c014",
+      "verifierReady": true,
+      "lspReady": true,
+      "lspSessions": 0,
+      "lspCapacity": 2,
+      "running": false,
+      "queued": 0
+    },
+    "body_sha256": "695632e624f1a9f865a0ff6bfd3c06bf164fcd0d036cbca8ad67fb243807f3e1",
+    "transport_error": null,
+    "cleanup_confirmed": true
+  },
+  "conclusions": {
+    "pages_origin_http_and_websocket_connection_verified": true,
+    "lsp_initialize_observed_successfully": true,
+    "interactive_lsp_status": "EXPERIMENTAL / OOM HOLD at 512 MB",
+    "zero_diagnostics_is_not_new_formal_evidence": true,
+    "health_lsp_ready_is_hardcoded_not_session_initialization_proof": true,
+    "new_lsp_sessions_or_mutations_by_backend_agent_for_this_check": false
+  }
+}

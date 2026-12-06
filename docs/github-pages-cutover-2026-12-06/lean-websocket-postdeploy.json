@@ -1,0 +1,74 @@
+{
+  "schema": "MathScope.LeanWebSocketOriginPostdeploy/1",
+  "captured_at_utc": "2026-12-06T05:13:42.597880+00:00",
+  "scope": "WebSocket upgrade, receive initial session descriptor, and close only. No initialize, didOpen, didChange, source text, verification POST, or proof request. Accepted sockets briefly start the existing lake serve process, which is closed by server cleanup.",
+  "checks": [
+    {
+      "name": "pages",
+      "origin": "https://leegahuyn.github.io",
+      "url": "wss://mathscope-cloud-lean.onrender.com/v1/lsp",
+      "started_at_utc": "2026-12-06T05:13:18.429519+00:00",
+      "expected_accept": true,
+      "sent_lsp_messages": 0,
+      "submitted_documents": 0,
+      "accepted": true,
+      "session_message_type": "session",
+      "http_upgrade_status": 101,
+      "error": null,
+      "pass": true,
+      "completed_at_utc": "2026-12-06T05:13:25.906401+00:00",
+      "elapsed_seconds": 7.477
+    },
+    {
+      "name": "old",
+      "origin": "https://project29770.websitepublisher.ai",
+      "url": "wss://mathscope-cloud-lean.onrender.com/v1/lsp",
+      "started_at_utc": "2026-12-06T05:13:25.906590+00:00",
+      "expected_accept": true,
+      "sent_lsp_messages": 0,
+      "submitted_documents": 0,
+      "accepted": true,
+      "session_message_type": "session",
+      "http_upgrade_status": 101,
+      "error": null,
+      "pass": true,
+      "completed_at_utc": "2026-12-06T05:13:32.672325+00:00",
+      "elapsed_seconds": 6.766
+    },
+    {
+      "name": "other",
+      "origin": "https://another-account.github.io",
+      "url": "wss://mathscope-cloud-lean.onrender.com/v1/lsp",
+      "started_at_utc": "2026-12-06T05:13:32.672393+00:00",
+      "expected_accept": false,
+      "sent_lsp_messages": 0,
+      "submitted_documents": 0,
+      "accepted": false,
+      "session_message_type": null,
+      "http_upgrade_status": 502,
+      "error": "InvalidStatus: server rejected WebSocket connection: HTTP 502",
+      "pass": true,
+      "completed_at_utc": "2026-12-06T05:13:37.686170+00:00",
+      "elapsed_seconds": 5.014
+    }
+  ],
+  "cleanup_health": {
+    "observed_at_utc": "2026-12-06T05:13:42.597864+00:00",
+    "body": {
+      "ok": true,
+      "service": "mathscope-cloud-lean",
+      "mode": "restricted-c014",
+      "verifierReady": true,
+      "lspReady": true,
+      "lspSessions": 0,
+      "lspCapacity": 2,
+      "running": false,
+      "queued": 0
+    },
+    "transport_exit": 0,
+    "transport_error": null,
+    "pass": true
+  },
+  "passed": 4,
+  "total": 4
+}
