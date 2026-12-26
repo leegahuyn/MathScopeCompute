@@ -111,6 +111,22 @@ additional API and native research dependencies; it is a different setup from
 an HTTP computation. Numerical replay and formal proof replay are distinct
 operations.
 
+To use the same PARI source cache as CI on Linux, run these commands from
+the repository root with curl and pip caching enabled.
+
+```bash
+archive=$(python tools/prepare_pari.py) &&
+  MATHSCOPE_PARI_SOURCE_ARCHIVE="$archive" python -m pip install -r requirements.txt
+python -m pytest -q
+```
+
+The helper checks the size and SHA-256 from the preserved P7 recipe on every
+use. If there is no valid cached file, it tries the official server and then
+[Debian Snapshot](https://snapshot.debian.org/package/pari/2.19.0-1/) over
+HTTPS, with two rounds at most. Only a verified archive enters the pip cache.
+The package checks it again and compiles GP locally. Its provenance records
+the local source cache, while the preparation log records the download origin.
+
 For Lean, start with the
 [formal verification inventory and scope](FORMAL_VERIFICATION.md) and
 [Golden source replay instructions](../formal/README.md). The Golden replay
