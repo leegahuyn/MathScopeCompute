@@ -2,8 +2,8 @@
 """Build the archived MathScope site for GitHub Pages, using only locked local files.
 
 This deliberately is not a bundler. Script order, inert data, mathematical code,
-and evidence are preserved. Only explicit hosting URLs and presentation metadata
-change. Run: python tools/build_github_pages.py --output _site
+and evidence are preserved. Hosting URLs, presentation metadata and the current
+Explore renderer are adapted. Run: python tools/build_github_pages.py --output _site
 """
 from __future__ import annotations
 
@@ -41,6 +41,32 @@ def sha(data: bytes) -> str:
 
 def json_bytes(value: object) -> bytes:
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+
+
+def adapt_explore_renderer(raw: bytes, transforms: list[dict]) -> bytes:
+    """Apply a replayable display-only patch to the current Pages workspace."""
+    text = raw.decode()
+    start = text.index("function makeSafeRenderer(el){")
+    factory = text[start:text.index("function disposeSceneTree(root){", start)]
+    if sha(factory.encode()) != "61611396b08a46dd6683feccb02280ee5e496f2147778c9419171bc48837544c":
+        raise ValueError("Review the changed Explore renderer before replacing it")
+    renderer = (REPO / "web/pages/explore-cpu.js").read_text(encoding="utf-8")
+    replacements = [
+        (factory, renderer + "\n", 1),
+        # All eight labs rebuild their display group after a parameter change.
+        ("function clearLabGroup(host){", "function clearLabGroup(host){\n  host?.renderer.invalidate?.();", 1),
+        # Pointer handlers belong to the new renderer on every visit, not the permanent host.
+        ("host.el.dataset.ifcPickingReady", "host.renderer.domElement.dataset.ifcPickingReady", 2),
+        ("h.renderer.isFallback?'status':'img'", "h.renderer.isCpuRenderer?'group':h.renderer.isFallback?'status':'img'", 1),
+        ("if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();",
+         "if(!w||!h)return;renderer.setSize(w,h,false);resizeLabCamera(camera,w,h);", 1),
+    ]
+    for old, new, count in replacements:
+        if text.count(old) != count:
+            raise ValueError("Unexpected Explore display anchor: " + old[:60])
+        text = text.replace(old, new)
+        transforms.append({"from": old, "to": new, "count": count})
+    return text.encode()
 
 
 class ScriptAttributes(HTMLParser):
@@ -255,6 +281,9 @@ class Builder:
                                hydration_path + '\"></script>').encode())
                 continue
             changed, transforms = self.rewrite_runtime(body)
+            if slug == "v0.3.1.html" and ident == "ms-public-core-app":
+                changed = adapt_explore_renderer(changed, transforms)
+                name += "-" + sha(changed)[:12]
             path = f"scripts/{stem}/{name}" + (".mjs" if kind == "module" else ".js")
             self.manifest["scripts"].append({"source_page": "pages/" + slug, "source_order": order,
                 "id": ident, "type": kind, "source_sha256": sha(body), "source_size_bytes": len(body),

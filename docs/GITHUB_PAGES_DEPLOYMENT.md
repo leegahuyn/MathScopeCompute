@@ -48,6 +48,20 @@ audited manifest unchanged and writes `import-complete.json` only after all
 files pass verification. Treat the raw snapshot as immutable; make deployment
 adaptations in the builder instead of changing its locked bytes.
 
+## Explore rendering on Pages
+
+The builder applies `web/pages/explore-cpu.js` to the current English and Korean
+workspace. It checks the original renderer hash, records the replacements in
+the build manifest, and includes the resulting module hash in its filename.
+S³ keeps its point sampler. The other eight Explore views project the existing
+Three.js scene onto Canvas 2D when CPU is selected or WebGL 2 cannot start.
+Depth and transparency are approximate. Computation and exports are unchanged.
+
+The JavaScript check below runs `web/pages/tests/explore-cpu.mjs` against the
+generated module. For a visual check, select CPU and open Functional Analysis,
+Identifiability, Dynamics, Algebra and Perfectoid. Rotate, zoom, change a
+parameter and reopen a view. Check sample selection again after reopening.
+
 ## Build and deploy
 
 ```sh

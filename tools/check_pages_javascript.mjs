@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// Parse the actual generated scripts and execute only inert-data hydrators in a
-// restricted Node context. This is not a browser or a remote-service test.
+// Parse the built scripts and exercise the hydrators and Explore renderer in
+// restricted Node contexts. This is not a browser or a remote-service test.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {checkExploreCpu} from '../web/pages/tests/explore-cpu.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, 'web/public-release/package.json'));
@@ -48,5 +49,8 @@ for (const item of manifest.data) {
   }
   hydrated++;
 }
-console.log(JSON.stringify({passed:true, parsed_scripts:parsed, executed_hydrators:hydrated,
-  scope:'Generated JavaScript syntax and exact synchronous payload hydration in restricted Node; no browser, GPU, network, or provider calls'}, null, 2));
+const core = manifest.scripts.find(item => item.source_page === 'pages/v0.3.1.html' && item.id === 'ms-public-core-app');
+if (!core) throw new Error('Missing current MathScope core module');
+checkExploreCpu(fs.readFileSync(path.join(site, core.output_path), 'utf8'));
+console.log(JSON.stringify({passed:true, parsed_scripts:parsed, executed_hydrators:hydrated, explore_cpu:true,
+  scope:'Generated JavaScript syntax, payload hydration and Explore rendering with Three.js and a Canvas2D spy in Node. No browser, GPU, network or provider calls.'}, null, 2));
