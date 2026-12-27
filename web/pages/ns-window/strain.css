@@ -84,8 +84,25 @@
 #allPane .aUpdate h3 {font-size:16px;color:#005c52;margin:0 0 3px}
 #allPane .aUpdate .actions {flex:none;flex-direction:column;gap:6px}
 #allPane .aUpdate a {color:#005c52;font-weight:600}
-#allPane .aUpdate .tailLinks {display:flex;flex-wrap:wrap;gap:4px 14px;margin:5px 0 12px}
-#allPane .aUpdate .tailLinks a {white-space:nowrap}
+#allPane .aWindowLinks {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+#allPane .aWindowLinks a {white-space:nowrap}
+#allPane .aWindow {margin:14px 0;padding-bottom:14px;border-bottom:1px solid #d9e4ea;color:#344c60;line-height:1.65;font-size:14px}
+#allPane .aWindow h3 {margin:0 0 5px;font-size:16px;color:var(--navy)}
+.aWindowTests {display:grid;grid-template-columns:1fr max-content;align-items:baseline;column-gap:8px;margin:10px 0;padding:5px 13px;background:#f6f8fa;border-radius:8px}
+.aWindowTests dt,.aWindowTests dd {padding:5px 0}
+.aWindowTests dt:not(:first-child),.aWindowTests dd:not(:first-of-type) {border-top:1px solid #dce5eb}
+.aWindowTests dd {margin:0;color:#82420a;font:600 13px/1.7 var(--mono)}
+#aWindowBlocked {margin-top:6px;color:#774519}
+.aWindowBounds {padding:10px 13px;margin-top:9px;background:var(--pale);border-radius:8px;color:#155049}
+.aWindowBounds sup {font-family:var(--mono);font-weight:600}
+#aWindowDetails summary {padding:9px 13px;font-size:14px}
+#aWindowDetails .summary {padding:0 13px 5px}
+#aWindowDetails code {overflow-wrap:anywhere}
+#aWindowCommand {display:block;padding:8px 11px;background:#f0f6f8;border-radius:7px;font:13px/1.6 var(--mono)}
+#allPane #aOpenWindow {background:#006d61;color:#fff;border-color:#006d61}
+#allPane #aOpenWindow:hover {background:#00554c}
+#allPane .aPav .row>a {font-size:13px;color:#00665b}
+#aPavRank {display:inline-block;margin:7px 0}
 #allPane .aLatest {margin-top:12px;font-size:14px;line-height:1.65}
 #allPane .aLatest p {margin-top:3px;color:#344c60}
 #allPane .aLatest .aWeak {margin-top:8px;background:#f0f6f8;border-radius:7px;padding:7px 11px}
@@ -141,7 +158,8 @@
   #allPane .aUpdate h3 {font-size:15px}
   #allPane .aUpdate .actions {flex-direction:row;margin-top:8px;gap:12px}
   #allPane .aLatest {font-size:13px}
-  #allPane .aPav {font-size:13px}
+  #allPane .aPav,#allPane .aWindow {font-size:13px}
+  .aWindowTests,.aWindowBounds {padding:6px 10px}
   #allPane .allCategories {grid-template-columns:repeat(3,1fr)}
   #allPane .allCategories button {font-size:13px;padding:8px 10px}
   #allPane .allCategories b {font-size:17px}
@@ -150,6 +168,7 @@
   #allPane .sBands,#allPane .gnote,#allPane .rec {font-size:13px}
 }
 @media(max-width:640px){
+  #gallery #allPane .intro .tag {white-space:normal}
   #gallery #strainScope button {font-size:12px;padding:8px 3px}
   #gallery #strainScope {margin-bottom:12px}
   #allPane .allCategories {grid-template-columns:1fr 1fr;gap:6px;margin-bottom:11px}

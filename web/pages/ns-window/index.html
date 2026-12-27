@@ -332,10 +332,10 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
 </nav>
 <section id="allPane" hidden aria-labelledby="allTitle">
   <div class="intro">
-    <div><h2 id="allTitle">후기 10,777개 구간의 정칙성과 폭발 검사</h2>
-      <p>400개 시각에서 s = T−h 도달과 (s, T] 안의 첫 폭발을 검사했습니다. <b>초기 강해의 T 이후 연장 여부는 10,777개 모두 미판정입니다.</b></p>
+    <div><h2 id="allTitle">닫힌 구간 [s, T]의 정칙성 검사</h2>
+      <p>같은 초기자료의 임의의 Leray–Hopf 약해 하나를 고정하고 구간 자체를 검사합니다. 초기 강해가 s까지 이어진다는 가정은 쓰지 않습니다.</p>
     </div>
-    <span class="tag amber">도달 인증 0개 · 정칙성 인증 0개 · 폭발 인증 0개</span>
+    <span class="tag amber">정칙 4개 · 비정칙 인증 0개 · 미판정 10,773개</span>
   </div>
   <div id="allLoad" class="rec" role="status">
     <span id="allMessage">전체 검산 자료를 불러오고 있습니다.</span>
@@ -344,24 +344,25 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
   <div id="allResults" hidden>
     <section class="aUpdate" aria-labelledby="aUpdateTitle">
       <div>
-        <h3 id="aUpdateTitle">남은 10,773개 구간 모두에서 정칙성과 첫 폭발을 다시 검사했습니다.</h3>
-        <p>각 구간에 주파수 기준 2<sup>k</sup>를 정하고, [s, T] 안에 비정칙 시각이 있다면 직전 구간 [s−h, s]에서 필요한 고주파 에너지 소산 비율의 하한을 계산했습니다. 실제 소산 비율은 미확인으로, 새로 정칙성이나 폭발을 인증한 구간은 0개입니다.</p>
-        <p class="tailLinks"><a href="tail_exact.csv" download>10,773개 원식 CSV</a> <a href="tail_printed.csv" download>10,773개 십진수 CSV</a> <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/tail.md" target="_blank" rel="noopener">고주파 검사 근거 ↗</a></p>
-        <h3>399개 시각의 985개 구간에서 평균 조건 (Pₐᵥ)을 우선 검사했습니다.</h3>
-        <p>이 중 <b>422개</b>에서는 모든 Leray–Hopf 약해가 [s, T] 전체에서 ∫α &lt; 2<sup>−38</sup>, ∫|pₘ| &lt; 2<sup>−38</sup>을 만족합니다. 초기 강해가 s에 도달했는지는 미확인입니다.</p>
-        <p>985개는 (Pₐᵥ)을 T−2<sup>25</sup>h까지만 증명해도 초기 강해가 T를 지나 이어집니다. 이 조건을 실제로 확인한 구간은 아직 없습니다.</p>
-        <p>초기 강해는 <span class="pavThrough"></span>를 지나 정칙합니다. 마지막 시각의 4개는 첫 폭발을 배제한 별도 묶음입니다. 외부 심사 전인 결과입니다.</p>
+        <h3 id="aUpdateTitle">시각 1~399의 10,773개 구간을 모두 검사했습니다.</h3>
+        <p>각 구간 전체가 정칙인지, 비정칙 시각이 하나라도 있는지 두 방향으로 검사했습니다. 구간별 소산량과 에너지 변화, 성장률에 대한 추정이 부족해 양쪽 모두 미판정입니다. 시각 400의 4개는 앞선 연구에서 정칙성을 증명했습니다.</p>
+        <div class="aWindowLinks">
+          <a href="window_exact.csv" download>원식 CSV</a>
+          <a href="window_printed.csv" download>십진수 CSV</a>
+          <a href="window_summary.json" download>검산 요약 JSON</a>
+          <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/window.md" target="_blank" rel="noopener">구간 검사 증명 ↗</a>
+        </div>
       </div>
       <div class="actions">
+        <button class="small" id="aOpenWindow">선택한 구간 보기</button>
         <button class="small" id="aOpenReach">소구간 검사</button>
         <button class="small" id="aLastFour">시각 400 보기</button>
-        <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav.md" target="_blank" rel="noopener">평균 조건 원고 ↗</a>
       </div>
     </section>
     <div class="allCategories" role="group" aria-label="우선 검사 대상과 문턱별 표본 필터">
+      <button data-category="ALL"><span>전체 표본</span><b></b></button>
       <button data-category="PRIORITY" id="aPriority"><span>(Pₐᵥ) 우선 대상</span><b></b></button>
       <button data-category="BAND" id="aBand"><span>대역 적분 인증</span><b></b></button>
-      <button data-category="ALL"><span>전체 표본</span><b></b></button>
       <button data-category="ORIGINAL_POSITIVE"><span>기존 문턱 양수</span><b></b></button>
       <button data-category="IMPROVED_ONLY"><span>개선 문턱만 양수</span><b></b></button>
       <button data-category="NONPOSITIVE"><span>두 문턱 모두 0 이하</span><b></b></button>
@@ -405,7 +406,7 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
           <p class="hint">1~10,777 사이의 번호를 입력하면 필터가 해제됩니다.</p>
         </form>
         <div class="rec aDirection">
-          <h3>양방향 판정식</h3>
+          <h3>이전 검사 · 초기 강해의 연장</h3>
           <p class="formula">G(t) = t + c<sub>μ</sub>²/(y(t)+c<sub>μ</sub>/√h)²</p>
           <p>초기 정칙구간에서 증가하는 G(t)를 추적합니다. min(T, S<sub>*</sub>) 직전의 극한을 G<sub>*</sub>로 둡니다.</p>
           <ul><li>G<sub>*</sub> &gt; T이면 정칙</li><li>s &lt; G<sub>*</sub> ≤ T이면 첫 폭발</li><li>G<sub>*</sub> ≤ s이면 시작점 미도달</li></ul>
@@ -415,9 +416,43 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
         </div>
       </section>
       <section class="panel" aria-label="선택한 표본의 판정 조건">
-        <div class="row"><h2 id="aNum" tabindex="-1"></h2><span class="tag amber" id="aStatus" role="status"></span></div>
+        <div class="row"><h2 id="aNum" tabindex="-1"></h2><span class="tag" id="aWindowVerdict" role="status"></span></div>
+        <section class="aWindow" id="aWindow" aria-labelledby="aWindowTitle" hidden>
+          <h3 id="aWindowTitle">[s, T] 안의 정칙성과 비정칙 시각</h3>
+          <p>길이 h = T−s인 구간을 <b id="aWindowLevels"></b>단계로 분할해 총 <b id="aWindowPairs"></b>쌍을 검사했습니다. 각 소구간과 바로 앞의 같은 길이 구간이 한 쌍입니다.</p>
+          <dl class="aWindowTests">
+            <dt>구간 전체 정칙</dt><dd id="aWindowRegular"></dd>
+            <dt>비정칙성 · 에너지 결손 검사</dt><dd id="aWindowDefect"></dd>
+            <dt>비정칙성 · 성장률 검사</dt><dd id="aWindowGrowth"></dd>
+            <dt>비정칙 시각 존재</dt><dd id="aWindowBlowup"></dd>
+          </dl>
+          <p>실제 약해의 구간별 적분을 충분히 좁게 추정하지 못했습니다. 이 검사는 첫 폭발 이후에 생긴 비정칙 시각도 포함합니다.</p>
+          <p id="aWindowBlocked" hidden>이 표본에서는 이미 알려진 소산량의 하한이 첫 단계의 문턱을 넘습니다. 이 단계의 정칙성 충분조건은 성립할 수 없지만, 비정칙하다는 결론도 나오지 않습니다.</p>
+          <div class="aWindowBounds">
+            <b>비정칙 시각이 있을 수 있는 소구간의 비율</b>
+            <p>[s, T]를 길이가 같은 소구간 2<sup id="aWindowHalf"></sup>개로 나누면 1/2 미만, 2<sup id="aWindowDepth"></sup>개로 나누면 2<sup>−32</sup> 미만입니다. 어느 소구간인지는 알 수 없습니다.</p>
+          </div>
+          <details id="aWindowDetails">
+            <summary>정칙성과 비정칙성의 충분조건 및 구간별 수치</summary>
+            <div class="summary">
+              <p><b>정칙성</b>　단계 j = 0,…,6에서 [s, T]를 2<sup>j</sup>등분합니다. 소구간과 직전 소구간을 합친 점성 소산량을 초기 에너지 상계 E₊로 나눈 값이 pⱼ = 4μC√(h/2<sup>j</sup>)/E₊ 미만이면 해당 소구간이 정칙입니다. 정칙한 소구간들이 [s, T] 전체를 덮으면 정칙성을 인증합니다.</p>
+              <dl class="aReachTests">
+                <dt>구간 길이</dt><dd class="aMetric">log₂ h ∈ <b id="aWindowH"></b></dd>
+                <dt>첫 단계 문턱</dt><dd class="aMetric">log₂ p₀ ∈ <b id="aWindowCost"></b></dd>
+                <dt>문턱의 역수</dt><dd class="aMetric">log₂(1/p₀) ∈ <b id="aWindowRatio"></b></dd>
+              </dl>
+              <p><b>비정칙성</b>　[s, T] 안의 어느 한 소구간에서 에너지 감소량이 점성 소산량보다 크거나, 부호를 유지한 정규화 성장률의 가중 적분 W가 0 이상이면 비정칙 시각이 존재합니다. 두 조건을 각각 검사합니다.</p>
+              <p>64개로 나눈 마지막 단계에서 정칙하다고 인증한 소구간은 <b id="aWindowCovered"></b>개입니다. 총 127쌍 중 에너지 결손 조건을 확인한 경우는 <b id="aWindowDefectHits"></b>개, 성장률 조건을 확인한 경우는 <b id="aWindowGrowthHits"></b>개입니다.</p>
+              <p>미판정 사유 코드　<code id="aWindowReason"></code></p>
+              <p>선택한 표본의 127쌍을 다시 검사하려면 python-flint가 설치된 환경에서 <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/window.py" target="_blank" rel="noopener">검사 코드 ↗</a>와 원본 CSV가 있는 ns-window 폴더에서 실행하세요.</p>
+              <code id="aWindowCommand"></code>
+            </div>
+          </details>
+        </section>
         <section class="aPav" aria-labelledby="aPavTitle">
-          <div class="row"><h3 id="aPavTitle">평균 조건 (Pₐᵥ) 검사</h3><span class="tag grey" id="aPavRank"></span></div>
+          <div class="row"><h3 id="aPavTitle">이전 검사 · 평균 조건 (Pₐᵥ)</h3><a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav.md" target="_blank" rel="noopener">평균 조건 원고 ↗</a></div>
+          <span class="tag grey" id="aPavRank"></span>
+          <div class="row"><b>초기 강해의 T 이후 연장</b><span class="tag amber" id="aStatus" role="status"></span></div>
           <p id="aPavWhy"></p>
           <div class="aTests" role="group" aria-label="평균 조건과 초기 강해의 실제 도달 여부">
             <div>s까지 (Pₐᵥ) 인증<b id="aPavCertified"></b></div>
@@ -583,14 +618,29 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
     </details>
     <p class="gline" id="aCheck"></p>
   </div>
+  <details id="aPriorResearch">
+    <summary>이전 연구 · 고주파 소산과 평균 조건의 검사 결과</summary>
+    <div class="summary">
+        <h3>10,773개 구간의 고주파 소산 조건</h3>
+        <p>각 구간에 주파수 기준 2<sup>k</sup>를 정하고, [s, T] 안에 비정칙 시각이 있다면 직전 구간 [s−h, s]에서 필요한 고주파 에너지 소산 비율의 하한을 계산했습니다. 실제 소산 비율은 미확인으로, 새로 정칙성이나 폭발을 인증한 구간은 0개입니다.</p>
+        <h3>399개 시각의 985개 구간에서 평균 조건 (Pₐᵥ)을 우선 검사했습니다.</h3>
+        <p>이 중 <b>422개</b>에서는 모든 Leray–Hopf 약해가 [s, T] 전체에서 ∫α &lt; 2<sup>−38</sup>, ∫|pₘ| &lt; 2<sup>−38</sup>을 만족합니다. 초기 강해가 s에 도달했는지는 미확인입니다.</p>
+        <p>985개는 (Pₐᵥ)을 T−2<sup>25</sup>h까지만 증명해도 초기 강해가 T를 지나 이어집니다. 이 조건을 실제로 확인한 구간은 아직 없습니다.</p>
+        <p>초기 강해는 <span class="pavThrough"></span>를 지나 정칙합니다. 마지막 시각의 4개는 첫 폭발을 배제한 별도 묶음입니다. 외부 심사 전인 결과입니다.</p>
+    </div>
+  </details>
   <div class="grow">
-    <b>최신 연구 · (Pₐᵥ) 우선 대상과 전체 판정</b>
+    <b>고주파 소산 · 10,773개 구간</b>
+    <p class="tailLinks actions"><a class="btn small" href="tail_exact.csv" download>10,773개 원식 CSV</a> <a class="btn small" href="tail_printed.csv" download>10,773개 십진수 CSV</a> <a class="btn small" href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/tail.md" target="_blank" rel="noopener">고주파 검사 근거 ↗</a></p>
+  </div>
+  <div class="grow">
+    <b>평균 조건 (Pₐᵥ) · 우선 대상과 전체 판정</b>
     <div class="actions">
       <a class="btn small" href="pav_exact.csv" download>원식 전체 CSV</a>
       <a class="btn small" href="pav_printed.csv" download>십진수 전체 CSV</a>
       <a class="btn small" href="pav_summary.json" download>검사 요약 JSON</a>
       <a class="btn small" href="pav.log" download>검산 로그</a>
-      <a class="btn small" href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav.md" target="_blank" rel="noopener">최신 원고 ↗</a>
+      <a class="btn small" href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav.md" target="_blank" rel="noopener">평균 조건 원고 ↗</a>
     </div>
   </div>
   <div class="grow">

@@ -2,7 +2,15 @@
 
 [공개 관측기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#galerkin)에서 시각과 간격을 선택할 수 있다. 서면 연구 노트이며 외부 검토 전이다.
 
-## 10,773개 구간별 고주파 검사
+## 10,773개 구간에 직접 적용한 양방향 판정기
+
+[공개 구간 선택기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#all10777) · [검사 방법과 증명](window.md) · [판정기](window_guard.py) · [전수 실행](window.py) · [원식 결과](window_exact.csv) · [십진수 결과](window_printed.csv) · [요약](window_summary.json)
+
+초기 강해의 연속 도달을 가정하지 않고 각 닫힌 구간 자체를 검사했다. 399개 시각과 27개 간격을 각각 7단계로 나누어 한 표본당 127개 소구간에서 점성 소산, 에너지 결손, 가중 성장률 검사를 모두 실행했다. 실제 구간 자료가 부족해 새 정칙 인증 0개, 비정칙 인증 0개, 미판정 10,773개이다. 기존에 정칙성이 확인된 4개는 별도이다.
+
+이 폴더의 복사본에서 `python window.py`로 전체를 재검사하고 `python window.py --id 10773 --grid exact`로 선택한 표본의 내역을 볼 수 있다.
+
+## 이전 연구 · 10,773개 구간별 고주파 검사
 
 [증명과 재현 절차](tail.md) · [원식 10,773개](tail_exact.csv) · [십진수 10,773개](tail_printed.csv) · [양방향 검사](tail.py) · [독립 정수 검산](tail_integer.py)
 

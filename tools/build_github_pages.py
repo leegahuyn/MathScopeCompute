@@ -512,7 +512,8 @@ class Builder:
                      "decision_summary.json", "decision.log", "reach_exact.csv",
                      "reach_printed.csv", "reach_summary.json", "reach.log",
                      "pav_exact.csv", "pav_printed.csv", "pav_summary.json", "pav.log",
-                     "tail_exact.csv", "tail_printed.csv"):
+                     "tail_exact.csv", "tail_printed.csv",
+                     "window_exact.csv", "window_printed.csv", "window_summary.json"):
             self.write(f"ns-window/{name}", (REPO / "web/pages/ns-window" / name).read_bytes())
         self.write("migration-manifest.json", json_bytes(self.manifest))
         return {"pages": len(self.manifest["pages"]), "original_assets": len(self.manifest["assets"]),

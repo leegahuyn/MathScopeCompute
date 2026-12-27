@@ -241,7 +241,7 @@ const all10777 = (() => {
   const exclusionLabel = r => r.excluded ? '배제' : '배제 미확인';
   const interval = (r, name) => '[' + r[name+'_lo'] + ', ' + r[name+'_hi'] + ']';
   const cache = new Map();
-  let summary, latestSummary, reachSummary, pavSummary, current, selected, initialized = false, request = 0;
+  let summary, latestSummary, reachSummary, pavSummary, windowSummary, current, selected, initialized = false, request = 0;
   let filter = 'ALL', pFilter = 'ALL', priorityN = 'ALL', wanted = 1;
   let filtered, groups, times, activeGroup, renderedGroup;
 
@@ -353,10 +353,45 @@ const all10777 = (() => {
     return {priority, band, header, report:pav.report, stats:pav.stats};
   }
 
+  // 닫힌 구간 자체의 검사는 시각 1~399에만 적용한다. 초기 강해의 연장 검사는 별도로 보존한다.
+  function attachWindow(rows, data, source) {
+    const [header, ...lines] = data.text.trim().split(/\r?\n/);
+    const fields = header.split(',');
+    const columns = Object.fromEntries(fields.map((key,k) => [key,k]));
+    if (data.report.input_sha256 !== source || data.stats.rows !== 10773 ||
+        lines.length !== data.stats.rows || !rows[lines.length].weakRegular) throw Error();
+    lines.forEach((line,j) => {
+      const values = line.split(',');
+      const get = name => values[columns[name]];
+      const r = rows[j];
+      if (values.length !== fields.length || r.weakRegular ||
+          ['original_id','i','T_display','n','grid'].some(key => get(key) !== r[key]) ||
+          ['regular_test','defect_test','growth_test','blowup_test'].some(key => get(key) !== 'UNKNOWN') ||
+          get('verdict') !== 'UNRESOLVED' || get('reason') !== 'NO_LOCAL_TRACE' ||
+          get('levels') !== '7' || get('pairs') !== '127' ||
+          !/^\d+$/.test(get('depth_half')) || !/^\d+$/.test(get('depth_32')) ||
+          +get('depth_32') < +get('depth_half')) throw Error();
+      const local = {
+        regular:get('regular_test'), defect:get('defect_test'), growth:get('growth_test'),
+        blowup:get('blowup_test'), verdict:get('verdict'), reason:get('reason'),
+        levels:get('levels'), pairs:get('pairs'), half:get('depth_half'), depth:get('depth_32'),
+        blocked:get('first_level_blocked') === 'YES', covered:get('covered_64'),
+        defectHits:get('defect_hits'), growthHits:get('growth_hits')
+      };
+      for (const name of ['log2_h','log2_cost','log2_ratio']) {
+        const lo = get(name + '_lo'), hi = get(name + '_hi');
+        if (!lo || !hi || !(+lo <= +hi)) throw Error();
+        local[name] = '[' + lo + ', ' + hi + ']';
+      }
+      r.localWindow = local;
+    });
+  }
+
   async function readGrid(grid) {
-    const [{report, stats, text}, latest, reach, pav] = await Promise.all([
+    const [{report, stats, text}, latest, reach, pav, windows] = await Promise.all([
       checkedCSV('all10777', grid, summary), checkedCSV('decision', grid, latestSummary),
-      checkedCSV('reach', grid, reachSummary), checkedCSV('pav', grid, pavSummary)
+      checkedCSV('reach', grid, reachSummary), checkedCSV('pav', grid, pavSummary),
+      checkedCSV('window', grid, windowSummary)
     ]);
     const [header, ...lines] = text.trim().split(/\r?\n/);
     const fields = header.split(',');
@@ -384,13 +419,15 @@ const all10777 = (() => {
     if ([...Object.values(counts),...Object.values(pCounts)].some(v => v !== 0)) throw Error();
     attachDecision(rows, latest, report.source_sha256);
     attachReach(rows, reach, report.source_sha256);
+    attachWindow(rows, windows, report.source_sha256);
     const result = {rows, stats, latestStats:latest.stats, reachStats:reach.stats, reach:reach.report,
-      pav:attachPav(rows,pav,report.source_sha256)};
+      windowStats:windows.stats, windowBits:windows.report.bits, pav:attachPav(rows,pav,report.source_sha256)};
     cache.set(grid, result);
     summary = report;
     latestSummary = latest.report;
     reachSummary = reach.report;
     pavSummary = pav.report;
+    windowSummary = windows.report;
     return result;
   }
 
@@ -408,7 +445,7 @@ const all10777 = (() => {
     $('allPane').querySelectorAll('.reachThrough').forEach(el => el.textContent = current.reach.through);
     $('allPane').querySelectorAll('.reachCut').forEach(el => el.textContent = current.reach.cut);
     put('aBridgeCount', `앞의 ${count(current.reachStats.retested)}개 중 ${count(current.reachStats.bridge)}개는 (Pₐᵥ)을 s까지만 증명해도 T를 지나 연장됩니다. 마지막 4개는 s 도달만으로 전역 정칙입니다. 모든 ${count(stats.rows)}개에서 (Pₐᵥ)을 T까지 증명하면 T를 지나 연장됩니다.`);
-    put('aCheck', `${time} 격자에서 Arb ${current.pav.report.bits.join('·')}비트로 검산했습니다. 최신 지표 ${count(current.pav.stats.values)}개에서 정밀도별 구간 ${count(current.pav.stats.overlaps)}쌍이 모두 겹쳤습니다. 직전 검사와 우선 대상 ${count(current.pav.priority.length)}개의 표본 번호를 대조했습니다.`);
+    put('aCheck', `${time} 격자의 ${count(current.windowStats.rows)}개 구간에서 각 검사마다 ${count(current.windowStats.per_test)}쌍을 확인했습니다. Arb ${current.windowBits.join('·')}비트로 수치 ${count(current.windowStats.values)}개를 검산했고 정밀도별 구간 ${count(current.windowStats.overlaps)}쌍이 모두 겹쳤습니다.`);
   }
 
   function applyFilters() {
@@ -503,6 +540,29 @@ const all10777 = (() => {
     $('aNext').disabled = k === filtered.length - 1;
     $('aId').value = r.original_id;
     put('aNum', `표본 ${count(wanted)} · i = ${r.i}, n = ${n}`);
+    const local = r.localWindow;
+    $('aWindow').hidden = !local;
+    $('aWindowVerdict').classList.toggle('amber', !!local);
+    put('aWindowVerdict', local ? '구간 미판정 · ' + local.verdict : '[s, T] 정칙 인증 · 이전 연구');
+    if (local) {
+      put('aWindowLevels', local.levels);
+      put('aWindowPairs', local.pairs);
+      put('aWindowRegular', local.regular);
+      put('aWindowDefect', local.defect);
+      put('aWindowGrowth', local.growth);
+      put('aWindowBlowup', local.blowup);
+      put('aWindowReason', local.reason);
+      put('aWindowCommand', `python window.py --id ${r.original_id} --grid ${r.grid}`);
+      put('aWindowHalf', local.half);
+      put('aWindowDepth', local.depth);
+      $('aWindowBlocked').hidden = !local.blocked;
+      put('aWindowCovered', local.covered);
+      put('aWindowDefectHits', local.defectHits);
+      put('aWindowGrowthHits', local.growthHits);
+      put('aWindowH', local.log2_h);
+      put('aWindowCost', local.log2_cost);
+      put('aWindowRatio', local.log2_ratio);
+    }
     put('aStatus', '미판정 · ' + r.status);
     const pav = r.pav;
     put('aPavRank', pav.rank ? '우선 대상 ' + pav.rank + ' / ' + current.pav.priority.length : '우선 대상 외');
@@ -609,6 +669,7 @@ const all10777 = (() => {
     $('aPrev').onclick = () => show(selected - 1);
     $('aNext').onclick = () => show(selected + 1);
     $('aTable').ontoggle = renderRows;
+    $('aOpenWindow').onclick = focusResult;
     $('aOpenReach').onclick = () => {
       $('aReachTitle').scrollIntoView({block:'start'});
       $('aReachTitle').focus({preventScroll:true});
@@ -644,7 +705,7 @@ const all10777 = (() => {
       $('allResults').hidden = false;
     } catch {
       if (token !== request) return;
-      summary = latestSummary = reachSummary = pavSummary = null;
+      summary = latestSummary = reachSummary = pavSummary = windowSummary = null;
       cache.delete(grid);
       put('allMessage', '전체 검산 자료를 확인하지 못했습니다. 네트워크와 파일 버전을 확인해 주세요.');
       $('allRetry').hidden = false;
