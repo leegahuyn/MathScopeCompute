@@ -2,6 +2,12 @@
 
 [공개 관측기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#galerkin)에서 시각과 간격을 선택할 수 있다. 서면 연구 노트이며 외부 검토 전이다.
 
+## 10,773개 구간별 고주파 검사
+
+[증명과 재현 절차](tail.md) · [원식 10,773개](tail_exact.csv) · [십진수 10,773개](tail_printed.csv) · [양방향 검사](tail.py) · [독립 정수 검산](tail_integer.py)
+
+각 구간에 비정칙시각이 있다면 직전 구간에서 필요한 고주파 에너지 소산 비율의 하한을 계산했다. 실제 비율이 이보다 작으면 해당 구간 전체의 정칙성을 보일 수 있다. 399개 시각에서 27개씩 모두 재검사했고 아직 10,773개 모두 미결이다.
+
 ## 평균 조건과 우선 985개 표본
 
 [공개 판정표](https://leegahuyn.github.io/MathScopeCompute/ns-window/#all10777) · [판정과 증명](pav.md) · [초기 정칙시간 연장](pav_early.md) · [수송과 집중](pav_transport.md) · [후기 평균 조건](pav_space.md) · [판정기](pav_control.py) · [원식 CSV](pav_exact.csv) · [십진수 CSV](pav_printed.csv) · [요약](pav_summary.json)
