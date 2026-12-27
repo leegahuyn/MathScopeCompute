@@ -241,7 +241,7 @@ const all10777 = (() => {
   const exclusionLabel = r => r.excluded ? '배제' : '배제 미확인';
   const interval = (r, name) => '[' + r[name+'_lo'] + ', ' + r[name+'_hi'] + ']';
   const cache = new Map();
-  let summary, latestSummary, current, selected, initialized = false, request = 0;
+  let summary, latestSummary, reachSummary, current, selected, initialized = false, request = 0;
   let filter = 'ALL', pFilter = 'ALL', wanted = 1;
   let filtered, groups, times, activeGroup, renderedGroup;
 
@@ -259,6 +259,7 @@ const all10777 = (() => {
           ['original_id','i','n','grid','T_display','continued_to_s','continued_to_T'].some(key => get(key) !== r[key]) ||
           get('initial_strong_status') !== r.status) throw Error();
       const last = r.i === '400';
+      r.oldGap = '[' + get('log2_entry_gap_lo') + ', ' + get('log2_entry_gap_hi') + ']';
       r.excluded = get('first_blowup_in_window') === 'EXCLUDED';
       r.weakRegular = get('all_Leray_Hopf_on_closed_window') === 'CERTIFIED_REGULAR';
       r.weakR = get('R_upper_all_Leray_Hopf_hi');
@@ -269,9 +270,46 @@ const all10777 = (() => {
     });
   }
 
+  // 구간 끝점은 저장된 십진 문자열을 유지한다. 서로 다른 계산에서 얻은 문턱을 섞지 않는다.
+  function attachReach(rows, reach, source) {
+    const [header, ...lines] = reach.text.trim().split(/\r?\n/);
+    const fields = header.split(',');
+    const columns = Object.fromEntries(fields.map((name,j) => [name,j]));
+    const metrics = ['log2_entry_gap','log2_cut_over_s','P_budget','P_budget_T','log2_restart_y',
+      'log2_production_y','log2_loss_fraction','log2_preceding_loss','log2_bridge_over_h'];
+    const {input_sha256,through,cut} = reach.report;
+    if (input_sha256 !== source || !(+through > 0 && +cut > 0 && +cut < 0.5) ||
+        reach.stats.rows !== rows.length || lines.length !== rows.length) throw Error();
+    rows.forEach((r,k) => {
+      const values = lines[k].split(',');
+      const get = key => values[columns[key]];
+      const last = r.i === '400';
+      if (values.length !== fields.length ||
+          ['original_id','i','n','grid','T_display','continued_to_s','continued_to_T'].some(key => get(key) !== r[key]) ||
+          get('initial_strong_status') !== r.status ||
+          get('first_blowup_in_window') !== (r.excluded ? 'EXCLUDED' : 'UNKNOWN') ||
+          get('all_Leray_Hopf_on_closed_window') !== (r.weakRegular ? 'CERTIFIED_REGULAR' : 'UNKNOWN')) throw Error();
+      r.mesh = get('mesh_bits');
+      if (!/^\d+$/.test(r.mesh) || (last ? r.mesh !== '0' : +r.mesh < 1)) throw Error();
+      r.reach = {};
+      for (const key of metrics) {
+        const lo = get(key + '_lo'), hi = get(key + '_hi');
+        if (!lo || !hi || !(+lo <= +hi)) throw Error();
+        r.reach[key] = '[' + lo + ', ' + hi + ']';
+      }
+      r.latestR = get('R_upper_all_Leray_Hopf_hi');
+      r.latestLambda = get('Lambda_upper_for_all_Leray_Hopf');
+      r.bridge = get('if_Pav_to_s') === 'YES';
+      if (last ? !(+r.latestR > 0 && +r.latestR < +r.weakR) : r.latestR !== '') throw Error();
+      if (get('if_Pav_to_T') !== 'YES' || r.bridge !== (last || +get('log2_bridge_over_h_lo') > 0)) throw Error();
+    });
+    if (rows.filter(r => !r.excluded && r.bridge).length !== reach.stats.bridge) throw Error();
+  }
+
   async function readGrid(grid) {
-    const [{report, stats, text}, latest] = await Promise.all([
-      checkedCSV('all10777', grid, summary), checkedCSV('decision', grid, latestSummary)
+    const [{report, stats, text}, latest, reach] = await Promise.all([
+      checkedCSV('all10777', grid, summary), checkedCSV('decision', grid, latestSummary),
+      checkedCSV('reach', grid, reachSummary)
     ]);
     const [header, ...lines] = text.trim().split(/\r?\n/);
     const fields = header.split(',');
@@ -298,10 +336,12 @@ const all10777 = (() => {
     });
     if ([...Object.values(counts),...Object.values(pCounts)].some(v => v !== 0)) throw Error();
     attachDecision(rows, latest, report.source_sha256);
-    const result = {rows, stats, latestStats:latest.stats};
+    attachReach(rows, reach, report.source_sha256);
+    const result = {rows, stats, latestStats:latest.stats, reachStats:reach.stats, reach:reach.report};
     cache.set(grid, result);
     summary = report;
     latestSummary = latest.report;
+    reachSummary = reach.report;
     return result;
   }
 
@@ -314,7 +354,10 @@ const all10777 = (() => {
     }
     put('aCoverage', `조건 (P)가 참이면 ${count(pc.SUFFICIENT + pc.INSUFFICIENT)}개 표본에서 T를 지나 정칙해가 이어지고 극한은 0입니다. 선택한 간격에서 R < 1까지 얻는 표본은 ${count(pc.SUFFICIENT)}개입니다. 나머지 ${count(pc.INSUFFICIENT)}개는 이 상계가 충분하지 않습니다. 마지막 시각의 ${pc.OUTSIDE_HORIZON}개는 Tᵤ를 넘습니다.`);
     const time = $('aGrid').value === 'exact' ? '원식' : 'CSV 십진수';
-    put('aCheck', `${time} 격자에서 Arb ${summary.precision_bits.join('·')}비트로 검산했습니다. 후속 연구의 지표 ${count(current.latestStats.values)}개에서 정밀도별 구간 ${count(current.latestStats.overlaps)}쌍이 모두 겹쳤습니다. 기존 연구의 지표 ${count(stats.overlap_pairs)}개와 구간 ${count(stats.precision_pairs)}쌍도 대조했습니다.`);
+    $('allPane').querySelectorAll('.reachThrough').forEach(el => el.textContent = current.reach.through);
+    $('allPane').querySelectorAll('.reachCut').forEach(el => el.textContent = current.reach.cut);
+    put('aBridgeCount', `앞의 ${count(current.reachStats.retested)}개 중 ${count(current.reachStats.bridge)}개는 (Pₐᵥ)을 s까지만 증명해도 T를 지나 연장됩니다. 마지막 4개는 s 도달만으로 전역 정칙입니다. 모든 ${count(stats.rows)}개에서 (Pₐᵥ)을 T까지 증명하면 T를 지나 연장됩니다.`);
+    put('aCheck', `${time} 격자에서 Arb ${current.reach.bits.join('·')}비트로 검산했습니다. 최신 지표 ${count(current.reachStats.values)}개에서 정밀도별 구간 ${count(current.reachStats.overlaps)}쌍이 모두 겹쳤습니다. 이전 연구의 지표 ${count(current.latestStats.values)}개와 최초 검사의 지표 ${count(stats.overlap_pairs)}개도 표본별로 대조했습니다.`);
   }
 
   function applyFilters() {
@@ -368,7 +411,7 @@ const all10777 = (() => {
       };
       tr.insertCell().append(button);
       for (const value of [count(+r.n), interval(r,'B_plus'), tests[r.p_test], r.entry_test, r.regular_test, r.blowup_test,
-        r.weakRegular ? '인증' : '미확인', r.weakR || '미확인', exclusionLabel(r)]) tr.insertCell().textContent = value;
+        r.weakRegular ? '인증' : '미확인', r.latestR || '미확인', r.weakRegular ? '분할 없음' : r.mesh, exclusionLabel(r)]) tr.insertCell().textContent = value;
       tr.classList.toggle('selected', k === selected);
     }
     renderedGroup = activeGroup;
@@ -401,7 +444,25 @@ const all10777 = (() => {
       ? '이 구간은 s ≥ T₄₀₀/2입니다. 첫 폭발이 있다면 네 시작점보다 모두 이릅니다. 해가 이 시작점에 도달하면 네 구간이 모두 정칙입니다.'
       : '시각 1~399의 구간입니다. 시작점 미도달, 구간 안의 첫 폭발, T를 지나 정칙인 경우가 모두 미해결입니다.');
     put('aWeakStatus', r.weakRegular ? '[s, T] 정칙 인증' : '[s, T] 정칙 여부 미확인');
-    put('aWeakRatio', r.weakR ? ' · R ≤ ' + r.weakR + (r.weakSmall ? ' < 1' : ' · R < 1 미확인') : '');
+    put('aWeakRatio', r.weakR ? ' · 이전 R ≤ ' + r.weakR + (r.weakSmall ? ' < 1' : ' · R < 1 미확인') : '');
+    $('aMeshSplit').hidden = r.weakRegular;
+    $('aMeshWhole').hidden = !r.weakRegular;
+    put('aMeshBits', r.mesh);
+    put('aNewestR', r.latestR ? 'R ≤ ' + r.latestR + (+r.latestR < 1 ? ' < 1' : '') : '');
+    put('aNewestLambda', r.latestLambda ? '누적 변형률은 Λₛ < ' + r.latestLambda + '입니다.' : '');
+    put('aGapOld', r.oldGap);
+    put('aGapNew', r.reach.log2_entry_gap);
+    put('aCut', r.reach.log2_cut_over_s);
+    put('aPBudget', r.reach.P_budget);
+    put('aPBudgetT', r.reach.P_budget_T);
+    put('aBridgeResult', r.excluded ? 's에 도달하므로 전역 정칙입니다.' :
+      r.bridge ? '추가 수명 하한이 h보다 커서 T를 지나 정칙하게 이어집니다.' :
+      's에 도달합니다. 추가 수명 하한만으로 T를 지나는지는 알 수 없습니다.');
+    put('aBridgeRatio', r.reach.log2_bridge_over_h);
+    put('aPriorLoss', r.reach.log2_preceding_loss);
+    put('aRestartY', r.reach.log2_restart_y);
+    put('aProductionY', r.reach.log2_production_y);
+    put('aLossFraction', r.reach.log2_loss_fraction);
     put('aEntry', r.entry_test);
     put('aRegular', r.regular_test);
     put('aBlowup', r.blowup_test);
@@ -449,6 +510,10 @@ const all10777 = (() => {
     $('aPrev').onclick = () => show(selected - 1);
     $('aNext').onclick = () => show(selected + 1);
     $('aTable').ontoggle = renderRows;
+    $('aOpenReach').onclick = () => {
+      $('aReachTitle').scrollIntoView({block:'start'});
+      $('aReachTitle').focus({preventScroll:true});
+    };
     $('aLastFour').onclick = () => {
       locate(10774, $('aGrid').value);
       applyFilters();
@@ -480,7 +545,7 @@ const all10777 = (() => {
       $('allResults').hidden = false;
     } catch {
       if (token !== request) return;
-      summary = latestSummary = null;
+      summary = latestSummary = reachSummary = null;
       cache.delete(grid);
       put('allMessage', '전체 검산 자료를 확인하지 못했습니다. 네트워크와 파일 버전을 확인해 주세요.');
       $('allRetry').hidden = false;

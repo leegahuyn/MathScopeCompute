@@ -509,7 +509,8 @@ class Builder:
                      "strain.log", "dec.log", "all10777_summary.json",
                      "all10777_data.json", "all10777_exact.csv", "all10777_printed.csv",
                      "post20.log", "decision_exact.csv", "decision_printed.csv",
-                     "decision_summary.json", "decision.log"):
+                     "decision_summary.json", "decision.log", "reach_exact.csv",
+                     "reach_printed.csv", "reach_summary.json", "reach.log"):
             self.write(f"ns-window/{name}", (REPO / "web/pages/ns-window" / name).read_bytes())
         self.write("migration-manifest.json", json_bytes(self.manifest))
         return {"pages": len(self.manifest["pages"]), "original_assets": len(self.manifest["assets"]),
