@@ -503,7 +503,11 @@ class Builder:
                 self.render_page(slug, template, target, "en" if slug == "v0.3.1-en.html" else "ko")
         self.archive_sources()
         self.discovery_files()
-        self.write("ns-window/index.html", (REPO / "web/pages/ns-window/index.html").read_bytes())
+        # Publish only the observer and its reviewed data, never local scratch outputs.
+        for name in ("index.html", "strain.js", "strain.css", "strain_exact.csv",
+                     "strain_printed.csv", "strain_summary.json", "strain_data.json",
+                     "strain.log", "dec.log"):
+            self.write(f"ns-window/{name}", (REPO / "web/pages/ns-window" / name).read_bytes())
         self.write("migration-manifest.json", json_bytes(self.manifest))
         return {"pages": len(self.manifest["pages"]), "original_assets": len(self.manifest["assets"]),
                 "external_scripts": len(self.manifest["scripts"]), "data_payloads": len(self.manifest["data"]),

@@ -6,6 +6,7 @@
 <title>정칙성 관측기 · MathScope</title>
 <meta name="description" content="전 공간 3차원 나비에–스토크스 방정식의 정칙성 판정량을 로그 시각별로 관측합니다. 초기 추정, 조건부 상계, 주기 전단 모형과 CSV 표본을 구분합니다.">
 <meta name="theme-color" content="#007d70">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 22C11 22 11 9 17 9S22 22 30 22' stroke='%23007c70' stroke-width='5' fill='none'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://leegahuyn.github.io/MathScopeCompute/ns-window/">
 <style>
 :root{--navy:#0a213d;--muted:#53677b;--teal:#007c70;--green:#009b87;--edge:#c8d6df;--pale:#e4f8f4;--orange:#bc550b;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
@@ -212,6 +213,7 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
 @media(max-width:860px){#lSummary{margin-top:9px}#gallery .modebtns button{font-size:13px}}
 @media(max-width:560px){#gallery .modebtns button{font-size:12px}#lChart{height:147px}#gallery .legend{font-size:11px;gap:4px 9px}#gallery .gboard .modebtns{gap:1px;padding:3px}#gallery .modebtns button{padding:7px 2px}}
 </style>
+<link rel="stylesheet" href="strain.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -241,6 +243,7 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
 <nav class="tabs" aria-label="계산 방식">
 <button data-mode="fixed" aria-pressed="true">고정해 추정</button>
 <button data-mode="gal" aria-pressed="false">오차 검산</button>
+<button data-mode="strain" aria-pressed="false">누적 변형률</button>
 <button data-mode="periodic" aria-pressed="false">주기 전단 비교</button>
 <button data-mode="data" aria-pressed="false">CSV 분석</button>
 </nav>
@@ -248,6 +251,7 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
 </div>
 <noscript>관측기를 사용하려면 JavaScript를 켜 주세요.</noscript>
 <section id="gallery" hidden aria-label="미판정 관측점의 오차 검산">
+<div id="gLegacy">
 <div class="intro"><div><h2>미판정 10,777개 표본의 오차 검산</h2>
 <p>관측 시각 400개에서 간격을 바꿔 검사했습니다. <b>실제 해의 판정비 상계가 1 미만으로 인증된 표본은 0개입니다.</b></p></div>
 <span class="tag amber">실제 해의 극한 미판정</span></div>
@@ -279,7 +283,7 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
 <div class="glab"><div class="row start"><h3>③ 선택한 표본의 연장 조건</h3><span class="tag amber">실제 해 미판정</span></div>
 <p id="lPoint" class="gline"></p>
 <div class="gnote" role="status" id="lStatus"></div>
-<div class="row start" style="margin-top:12px"><button id="lPositive" class="small">양의 문턱 예시</button><button id="lDetail" class="small">필요한 추정 보기</button></div></div>
+<div class="row start" style="margin-top:12px"><button id="lPositive" class="small">양의 문턱 예시</button><button class="small" id="lStrain">누적 변형률 탐색기</button><button id="lDetail" class="small">필요한 추정 보기</button></div></div>
 </div>
 <div id="auditPane">
 <div class="step"><h3>① 내부 전단의 3차 보정</h3><b id="gScale" class="scale"></b></div>
@@ -321,7 +325,136 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
 <h3>사영과 한계</h3><p>고정 초기장을 전 공간의 무발산 기저에 L² 사영했습니다. 각 절단 차수 N에서 남는 전단 모드는 2N+1개이며 수평 전단 하나도 유지합니다. 일반적인 3차원 상호작용을 모두 복원하는 기저는 아닙니다. 972개 표본은 행렬 지수에 점성 오차를 더했고, 나머지 9,805개는 유한계 에너지 부등식으로 상계했습니다. 시각의 마지막 자릿수가 달라져도 위상이 크게 바뀔 수 있습니다.</p>
 <p>유한계에서는 각 고정 N에서 기울기가 유계여서 h → 0일 때 G<sub>N</sub> → 0입니다. 실제 해의 극한을 얻으려면 버린 모드와 경계까지 포함한 추정이 필요합니다. CSV의 사영 로그값과 잔차는 표시용 반올림 값입니다.</p>
 <p><a href="https://github.com/leegahuyn/MathScopeCompute/tree/main/web/pages/ns-window" target="_blank" rel="noopener">수식 유도와 재현 코드 열기 ↗</a></p>
-</div></details></section>
+</div></details></div>
+<section id="strainPane" hidden aria-labelledby="strainTitle">
+  <div class="intro">
+    <div><h2 id="strainTitle">누적 변형률 문턱이 양수인 3,622개 표본</h2>
+      <p>미판정 표본 10,777개에서 관측 시각 399개의 양의 문턱을 모았습니다. <b>새로 정칙성을 인증한 표본은 0개입니다.</b></p>
+    </div>
+    <span class="tag amber">실제 해의 극한 미판정</span>
+  </div>
+  <div id="strainLoad" class="rec" role="status">
+    <span id="strainMessage">검산 자료를 불러오고 있습니다.</span>
+    <button id="strainRetry" hidden class="small">다시 시도</button>
+  </div>
+  <div id="strainBoard" class="gboard" hidden>
+    <section class="panel ctrl">
+      <div class="row"><h2>표본 선택</h2><button class="small" id="sReset">초기화</button></div>
+      <div class="gx">
+        <div class="group">
+          <div class="row"><label for="sT">관측 시각 T</label><span class="hint" id="sIndex"></span></div>
+          <select id="sT"></select>
+          <input type="range" id="sTR" min="1" max="399" step="1" value="1" aria-label="양의 문턱 관측 시각 번호">
+          <div id="sTP" class="picks"></div>
+        </div>
+        <div class="group">
+          <div class="row"><label for="sN">간격 단계 n</label><span class="hint">h = T · 2<sup>−n</sup></span></div>
+          <select id="sN"></select>
+          <input type="range" id="sNR" min="0" step="1" value="0" aria-label="양의 문턱 간격 표본 번호">
+          <div class="row labels"><span id="sSteps"></span><span id="sH"></span></div>
+        </div>
+      </div>
+      <div class="group">
+        <label for="sGrid">시각 계산 방식</label>
+        <select id="sGrid"><option value="exact">로그 등간격 원식</option><option value="printed">기존 CSV의 십진수</option></select>
+        <p class="gline"><b id="sNum"></b><br><span id="sPoint"></span></p>
+      </div>
+      <div class="play">
+        <button id="sPrev">이전 표본</button><button id="sNext">다음 표본</button>
+      </div>
+      <div class="rec" id="sGroup">
+        <b id="sFirst"></b><p id="sReduction"></p>
+        <button class="small" id="sLead">최소 n 선택</button>
+      </div>
+    </section>
+    <section class="panel" aria-label="선택한 표본의 변형률 검산">
+      <div class="row"><h2>후기 누적 변형률 Λ<sub>s</sub></h2><span id="sBadge" class="tag amber" role="status"></span></div>
+      <p class="gline">강해가 s에 도달하고 Λ<sub>s</sub>가 개선 문턱보다 작으면 R &lt; 1입니다.</p>
+      <div class="sBudgets">
+        <div><span>기존 문턱 B = −ln(b)/2</span><strong id="sOld"></strong></div>
+        <div><span>개선 문턱 B⁺ = B + 1/2</span><strong id="sPlus"></strong></div>
+      </div>
+      <div class="gnote">
+        <div class="sActual">
+          <span>Λ<sub>s</sub> 인증 상계 <b id="sLambda"></b></span><span>S<sub>*</sub> &gt; s <b id="sReached"></b></span>
+          <span>R &lt; 1 <b id="sRatio"></b></span><span>S<sub>*</sub> &gt; T <b id="sBeyond"></b></span><span>극한 = 0 <b id="sLimit"></b></span>
+        </div>
+        <p>문턱은 충분조건의 기준입니다. 실제 해의 값이나 도달 여부를 모르는 칸은 UNKNOWN으로 표시합니다.</p>
+      </div>
+      <div class="glab">
+        <div class="row start"><h3>같은 시각의 간격별 문턱</h3><span class="tag grey" id="sSelected"></span></div>
+        <p class="gline">세로축은 log₂ B⁺입니다. 막대를 선택하면 해당 표본으로 이동합니다.</p>
+        <div class="sGraph">
+          <div class="sAxis" aria-hidden="true"><span>15</span><span>10</span><span>5</span><span>0</span></div>
+          <div id="sBars" role="group" aria-label="간격 단계별 개선 문턱 선택"></div>
+          <div id="sTicks" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="glab">
+        <div class="row start"><h3>주파수별 추정</h3><span class="tag grey">최초 특이점 전까지</span></div>
+        <dl class="sBands">
+          <dt>저주파</dt><dd>[s/2, s]에서 정칙인 부분의 누적량은 <b>2<sup id="sLow"></sup> 이하</b>입니다.</dd>
+          <dt>중간 주파수</dt><dd>초과분 적분은 1/20까지 <b>0.099 미만</b>입니다. 전체 구간의 목표 달성 여부는 <b>UNKNOWN</b>입니다.</dd>
+          <dt>고주파</dt><dd>y ≤ 2<sup>15600</sup>이면 생산항 중 고주파 오차를 μZ/2 이하로 흡수합니다.</dd>
+        </dl>
+        <p class="rec"><b>조건부 결과</b>　중간 주파수의 초과분 적분이 1/2 미만이면 이 표본에서 R ≤ <b>2<sup id="sCond"></sup></b>입니다. 이 전제는 아직 미해결입니다.</p>
+      </div>
+    </section>
+  </div>
+  <details id="sPrecision" hidden>
+    <summary>Arb 300·600비트 대조와 표본별 필요조건</summary>
+    <div class="summary">
+      <h3 id="sPrecisionTitle"></h3>
+      <dl class="sBands">
+        <dt>300비트 B⁺</dt><dd id="s300"></dd>
+        <dt>600비트 B⁺</dt><dd id="s600"></dd>
+      </dl>
+      <p id="sCheck"></p><p id="sGroupBound"></p>
+      <p>위 구간은 소수점 아래 16자리까지 바깥으로 넓힌 값입니다. 탐색기에서는 두 정밀도를 모두 포함하는 8자리 구간을 사용합니다. 시각 목록의 숫자는 CSV 표기이며 원식 계산은 시각 번호 i를 사용합니다.</p>
+      <h3>초기부터의 누적량과 후기 구간</h3>
+      <p id="sPrefix"></p>
+      <p>공간 재배열은 중심 전단 C와 실제 해 U의 가중 국소 거리 z가 정해진 하한을 넘어야 한다는 뜻입니다. 국소 가중치 η와 부피 𝒱에 대해 z = ‖η⁵(U−C)‖₂/√𝒱입니다.</p>
+      <p id="sCollar"></p><p id="sHeat"></p>
+      <p id="sComparison"></p>
+      <p>이 필요조건들만으로 정칙성이나 폭발을 판정할 수 없습니다.</p>
+      <h3>기존 3,622개 밖의 추가 표본</h3>
+      <p>기존 문턱 B ≤ 0이지만 개선 문턱 B⁺가 양수인 두 표본도 미판정입니다. 두 표본은 위 탐색기와 주파수 조건부 판정의 집계에서 제외했습니다.</p>
+      <ul id="sExtras"></ul>
+      <h3>표본 상태 코드</h3>
+      <dl class="sCodes" id="sCodes"></dl>
+    </div>
+  </details>
+  <div class="grow">
+    <b>3,622개 표본 전체</b>
+    <div class="actions">
+      <a class="btn small" href="strain_exact.csv" id="sExact" download>원식 CSV</a>
+      <a class="btn small" href="strain_printed.csv" id="sPrinted" download>십진수 CSV</a>
+      <a class="btn small" href="strain_data.json" download>두 격자 JSON</a>
+      <a class="btn small" href="strain_summary.json" download>검산 요약 JSON</a>
+    </div>
+  </div>
+  <details id="sTheory">
+    <summary>누적 변형률 문턱과 399개 시각 환원 증명</summary>
+    <div class="summary">
+      <p><a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/strain.md" target="_blank" rel="noopener">한국어 연구 보고서와 서면 증명 ↗</a>　<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/strain_obstruction.md" target="_blank" rel="noopener">국소 압력과 초기 누적 하한 증명 ↗</a></p>
+      <h3>실제 고정해의 후기 구간</h3>
+      <p>μ = 2<sup>−4105</sup>, L = 2π·2<sup>4096</sup>, E₊ = (1+124/L)(2L)³, c<sub>μ</sub> = √(6912π⁴μ³)입니다. Tᵢ = T₀(T₄₀₀/T₀)<sup>i/400</sup>, h = T·2<sup>−n</sup>, s = T−h, R = √h y(s)/c<sub>μ</sub>, b = E₊√h/(μ c<sub>μ</sub> s)로 둡니다. 실제 강해가 s에 도달한 경우를 고려합니다.</p>
+      <p>변형률 S = (∇U+∇Uᵀ)/2의 최대 고윳값 양의 부분의 공간 최댓값을 λ로 두고 [s/2,s]에서 적분한 값이 Λ<sub>s</sub>입니다. E = ‖U‖₂², y = ‖∇U‖₂², Z = ‖ΔU‖₂²에 대해 E′ = −2μy, y′ ≤ 2λy−2μZ, EZ ≥ y²입니다. E가 0이면 이후 영해입니다. E &gt; 0이면 q = y/E가 q′ ≤ 2λq를 만족합니다.</p>
+      <p>이 구간에서 q ≥ z = q(s) exp(−2Λ<sub>s</sub>)입니다. 에너지 등식을 적분하면 y(s) ≤ E₊ exp(2Λ<sub>s</sub>) z exp(−μsz)입니다. z ≥ 0에서 마지막 두 인자의 곱은 1/(eμs) 이하입니다. 따라서 R ≤ b exp(2Λ<sub>s</sub>−1)이고 Λ<sub>s</sub> &lt; B⁺이면 R &lt; 1입니다.</p>
+      <h3>한 시각에서 더 작은 간격으로</h3>
+      <p>각 T에서 양의 문턱을 가진 최소 n은 가장 큰 간격 h에 해당합니다. S<sub>*</sub> &gt; T−h이고 R(T,h) = r &lt; 1이라면 y′ ≤ y³/(2c<sub>μ</sub>²)를 적분하여 S<sub>*</sub> &gt; T를 얻습니다. 0 &lt; h′ ≤ h에 대해 다음이 성립합니다.</p>
+      <p class="rec formula">R(T,h′) ≤ r √((h′/h)/(1−r²(1−h′/h)))</p>
+      <p>이 상계는 h′가 0으로 갈 때 0에 수렴합니다. 다른 관측 시각이나 다른 구간의 Λ<sub>s</sub> 값은 별도로 확인해야 합니다. <a href="https://arxiv.org/pdf/1909.09125" target="_blank" rel="noopener">Miller 명제 2.1, 2.9 ↗</a>의 엔스트로피는 y/2입니다.</p>
+      <h3>무조건부 추정과 미해결 조건</h3>
+      <p><a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/strain_pressure.md" target="_blank" rel="noopener">초기 압력 추정 ↗</a>으로 S<sub>*</sub> &gt; 1/20이고 0부터 1/20까지의 누적량은 1/2 미만입니다. 어떤 1/20 &lt; r &lt; min(106,S<sub>*</sub>)에서 초기부터 r까지의 누적량은 2,800을 초과합니다. 이 초기 구간과 모든 표본의 후기 구간은 겹치지 않습니다.</p>
+      <p>k = 2<sup>−20480</sup>, K = 2<sup>24000</sup>, Tᵤ = 2<sup>44981.7</sup>로 놓습니다. 최초 특이점 전에 Tᵤ까지 |ξ| ≤ k인 변형률의 연산자 노름의 공간 상한을 적분한 값은 √(k³Tᵤ E₊/(90π²μ)) &lt; 2<sup>−32</sup>입니다. |ξ| &gt; K인 변형률은 생산항에서 √(y/(2K)) Z 이하의 오차를 줍니다.</p>
+      <p>k &lt; |ξ| ≤ K에서 α를 변형률 중간 고윳값 양의 부분의 공간 상한으로 둡니다. [0,min(S<sub>*</sub>,Tᵤ))에서 [α(t)−2/(1+t)]₊의 적분이 1/2 미만이면 R ≤ (5/2) exp(1.02)b &lt; 0.845입니다. 전단 비교장에 대한 추정만으로 실제 해에서 이 가정을 확인할 수 없습니다.</p>
+      <p><a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/strain_middle.md" target="_blank" rel="noopener">중간 고윳값과 생산항의 증명 ↗</a>에서 전체 초과분 적분의 거친 상계 2<sup>66688</sup>과 초기의 더 작은 상계를 구분합니다. 목표인 1/2 미만이 성립하면 점성 소산을 함께 사용해 R &lt; 0.307까지 얻습니다. 실제 해에서 확인한 초과분 적분은 1/29까지 2<sup>−3700</sup> 미만, 1/20까지 0.099 미만입니다.</p>
+      <p><a href="strain.log" download>Arb 검산 로그</a>　<a href="dec.log" download>Decimal 검산 로그</a>　<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/strain_check.py" target="_blank" rel="noopener">재현 코드 ↗</a></p>
+    </div>
+  </details>
+</section>
+</section>
 
 <div id="standard">
 <section id="csv" class="panel" hidden>
@@ -385,6 +518,7 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
 </div>
 <footer><span>MathScope &nbsp; / &nbsp; Navier–Stokes</span><span>정규화 시각 &nbsp; 2<sup>−13</sup> ≤ T ≤ 5.806688 × 10<sup>13574</sup></span></footer>
 </div>
+<script src="strain.js"></script>
 <script>
 'use strict';
 /*
@@ -543,14 +677,20 @@ function currentRow(){
 function switchMode(next){
  stop();
  if(next!=='gal'){localMode=true;gview=false}
- const isG=next==='gal';
- $('gallery').hidden=!isG;$('standard').hidden=isG;
+ const isG=next==='gal', isStrain=next==='strain';
+ $('gallery').hidden=!isG&&!isStrain;$('standard').hidden=isG||isStrain;
+ $('gLegacy').hidden=!isG;$('strainPane').hidden=!isStrain;
+ const hash=isStrain?'#strain':isG?(localMode?'#local':'#galerkin'):'';
  if(typeof location!=='undefined' && /^https?:$/.test(location.protocol)){
-   try{history.replaceState(null,'',location.pathname+location.search+(isG?(localMode?'#local':'#galerkin'):''))}catch{}
+   try{history.replaceState(null,'',location.pathname+location.search+hash)}catch{}
  }
- if(isG){$('download').disabled=false;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode==='gal'));gDraw();return}
+ document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===next));
+ if(isG||isStrain){
+   $('download').disabled=false;
+   if(isStrain)strain.open();else gDraw();
+   return
+ }
  mode=next;
- document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===mode));
  $('csv').hidden=!dataMode();$('dataset').hidden=!dataMode();$('timeEntry').hidden=dataMode();put('fail','');
  if(dataMode()){group=0;pos=0;syncCursor()}
  else{t=cmp()?log(72):A;entry=cmp()?'72':MIN;n=cmp()?36904:36890}
@@ -855,7 +995,7 @@ $('file').onchange=async e=>{
 $('pick').onclick=()=>{stop();$('file').click()};
 $('template').onclick=()=>download('MathScope_input.csv','T,n,log10_y\r\n');
 $('remove').onclick=()=>loadSamples([]);
-$('exportN').onclick=()=>save(false);$('download').onclick=()=>$('gallery').hidden?save(false):localMode?lExport():gExport(gview);
+$('exportN').onclick=()=>save(false);$('download').onclick=()=>!$('strainPane').hidden?strain.save():$('gallery').hidden?save(false):localMode?lExport():gExport(gview);
 $('exportT').onclick=()=>save(true);
 $('scan').onclick=()=>save(false,true);
 $('dataset').onchange=e=>{stop();setTbyIndex(+e.target.value)};
@@ -870,7 +1010,7 @@ for(let id of ['time','n']){
  $(id).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 }
 $('rows').ontoggle=()=>{if($('rows').open)table()};
-$('why').onclick=()=>{stop();if(!$('gallery').hidden&&localMode){$('lDetail').onclick();return}if(!$('gallery').hidden){$('gTheory').open=true;$('gTheory').scrollIntoView({block:'start'});$('gTheory').querySelector('summary').focus({preventScroll:true});return}$('theory').open=true;$('theory').scrollIntoView({block:'start'});$('theory').querySelector('summary').focus({preventScroll:true})};
+$('why').onclick=()=>{stop();if(!$('strainPane').hidden){strain.explain();return}if(!$('gallery').hidden&&localMode){$('lDetail').onclick();return}if(!$('gallery').hidden){$('gTheory').open=true;$('gTheory').scrollIntoView({block:'start'});$('gTheory').querySelector('summary').focus({preventScroll:true});return}$('theory').open=true;$('theory').scrollIntoView({block:'start'});$('theory').querySelector('summary').focus({preventScroll:true})};
 $('zoom').onclick=()=>{
  const expanded=$('plot').classList.toggle('zoomed');$('zoom').setAttribute('aria-pressed',expanded);
  $('zoom').querySelector('span').textContent=expanded?'축소':'확대';draw()
@@ -936,6 +1076,7 @@ function localInit(){
  $('lActive').onclick=()=>{localMode=true;gview=false;localKey();gDraw()};
  $('lK').oninput=e=>{lIndex=+e.target.value;localChart()};
  $('lPositive').onclick=()=>gSet(1,21);
+ $('lStrain').onclick=()=>switchMode('strain');
  $('lDetail').onclick=()=>{$('lTheory').open=true;$('lTheory').scrollIntoView({block:'start'})};
  $('lFixed').onclick=()=>{switchMode('fixed');inputTime('0.015625');setN(36888)};
  $('lCSV').onclick=lExport;
@@ -1042,7 +1183,13 @@ function gInit(){
 }
 localInit();gInit();
 
-if(typeof location!=='undefined'&&location.hash==='#galerkin')localMode=false;switchMode(typeof location!=='undefined'&&['#local','#galerkin'].includes(location.hash)?'gal':'fixed');
+function route(){
+ const hash=location.hash;
+ localMode=hash!=='#galerkin';gview=false;
+ switchMode(hash==='#strain'?'strain':['#local','#galerkin'].includes(hash)?'gal':'fixed')
+}
+window.addEventListener('hashchange',route);
+route();
 </script>
 </body>
 </html>

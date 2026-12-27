@@ -1,0 +1,524 @@
+b_0 = 1
+b_1 = -s**3*(z**2 + 1)/3 + s**2*z/2
+b_2 = s**6*(z**2 + 1)**2/18 - 13*s**5*z*(z**2 + 1)/30 + s**4*(23*z**2 + 16)/24 - s**3*z/3
+b_3 = -s**9*(z**2 + 1)**3/162 + 7*s**8*z*(z**2 + 1)**2/60 - s**7*(z**2 + 1)*(1877*z**2 + 752)/2520 + s**6*z*(1243*z**2 + 1104)/720 - s**5*(37*z**2 + 22)/30 + s**4*z/8
+P(s) = 8*s**11/81 + 638*s**10/405 + 22153*s**9/1890 + 14569*s**8/360 + 348193*s**7/5040 + 16547*s**6/360 + 391*s**5/40 + s**4/6
+PASS: initial amplitude, mu^0..3 residual coefficients, +/-6 and +/-8 harmonics
+Interior only: E*mu^4*A^2*s^9/41472 <= ||R||_2/sqrt(V) <= E*mu^4*P(s)
+{
+  "kind": "test obstruction, not a PDE certificate",
+  "input_sha256": "60feb7395b7fdcc5ba33f325c5f322b0d74c94231ac38fd3d0968cf0487c29c8",
+  "python_flint": "0.9.0",
+  "precisions_bits": [
+    300,
+    600
+  ],
+  "rows_per_grid": 10777,
+  "ratio_definition": "sqrt(h)*||grad U(s)||_2^2 / sqrt(6912*pi^4*mu^3)",
+  "scaled_bulk": "exp(mu*s)*||R||_{L2(cube)}/sqrt(V), unprojected p=0. log2 physical normalized bounds = scaled log2 bounds - 2^log2_decay_D.",
+  "scope": "The scalar H1 comparison cannot reach the sample. Neither the actual upper ratio nor the limit has been certified. Blank means unavailable.",
+  "grids": {
+    "exact": {
+      "log2_projected_residual_squared_floor": [
+        "8175.30299224",
+        "8175.30299227"
+      ],
+      "log2_b": [
+        "12281.30299224",
+        "12281.30299227"
+      ],
+      "log2_tau": [
+        "-12281.30299227",
+        "-12281.30299224"
+      ],
+      "tau_exp2_strict_upper": -12281,
+      "bulk_comparison_time_strict_upper": 32771,
+      "overlapping_pairs": 75439,
+      "blocked": 10777,
+      "past_sigma": 10453,
+      "certified_below_one": 0,
+      "certified_at_or_above_one": 0,
+      "sha256": "8b4ac5c9d219f49bc73be3daa02e42c705799350ed8b70441fff5298d4273070"
+    },
+    "printed": {
+      "log2_projected_residual_squared_floor": [
+        "8175.30299224",
+        "8175.30299227"
+      ],
+      "log2_b": [
+        "12281.30299224",
+        "12281.30299227"
+      ],
+      "log2_tau": [
+        "-12281.30299227",
+        "-12281.30299224"
+      ],
+      "tau_exp2_strict_upper": -12281,
+      "bulk_comparison_time_strict_upper": 32771,
+      "overlapping_pairs": 75439,
+      "blocked": 10777,
+      "past_sigma": 10453,
+      "certified_below_one": 0,
+      "certified_at_or_above_one": 0,
+      "sha256": "e783aab9244ae0f9acefb375ce744296be67f8ab8f5225292b208a44c7ac8c25"
+    }
+  }
+}
+{
+  "scope": "Taylor correction only, no PDE verdict",
+  "jets": {
+    "pressure_corrected_residual_s0_s1_s2": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "ordered_products_s0_to_s3": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "probe": {
+    "probe_norm_squared_over_L_squared": "16120/3",
+    "C1_horizontal_squared_over_L_squared_lower": "3/403000",
+    "corrected_probe_at_zero": 0
+  },
+  "interpolation": {
+    "weights": [
+      -177910271,
+      534252544,
+      -534775296,
+      178433024
+    ],
+    "sum_absolute_weights": 1425371135,
+    "sigma_exponent": 1400,
+    "some_node_normalized_L2_strict_lower_exp2": 237,
+    "projected_residual_integral_sq_strict_lower_exp2": 11366
+  }
+}
+Rational differential inequalities
+M: 4.576491222541 (rounded) < 4577/1000 < 60/13
+D: 15.264742351886 (rounded) < 15265/1000 < 240/13
+K: 24.983050183443 (rounded) < 24984/1000 < 330/13
+Upper envelopes (rounded upward to 6 decimal places)
+s=2^-13 1.626492 1.630973 10.050574
+s=2^-12 1.627990 1.636990 10.101592
+s=2^-11 1.631007 1.649158 10.204979
+s=2^-10 1.637125 1.674045 10.417324
+s=2^-6 1.903394 3.058824 23.862391
+s=2^-5 3.250001 26.000001 452.548340
+All checks passed.
+{
+  "scope": "time of validity and conditional thresholds; no measured PDE point values",
+  "flint": "0.9.0",
+  "precision_bits": [
+    300,
+    600
+  ],
+  "grids": {
+    "exact": {
+      "overlaps": 75439,
+      "points": 10777,
+      "past_cubic_obstruction": 10453,
+      "positive_budget": 3622,
+      "nontrivial_window": 3622,
+      "certified_at_point": 0,
+      "unknown": 10777,
+      "sha256": "cc91ea21f72f0d3925338d8fe0af06a841b774cb77e25eb1f6283c72a0c14f12"
+    },
+    "printed": {
+      "overlaps": 75439,
+      "points": 10777,
+      "past_cubic_obstruction": 10453,
+      "positive_budget": 3622,
+      "nontrivial_window": 3622,
+      "certified_at_point": 0,
+      "unknown": 10777,
+      "sha256": "463a84b82137e1abfb4921c15afcb990af854bf153ee24955815e9784c1cfde3"
+    }
+  },
+  "time": "h=T 2^(-n), s=T-h. Keep h as a separate variable.",
+  "point_test": "Requires a strong solution to s and Lambda < -ln(b)/2, Lambda = integral of max positive strain eigenvalue on [s/2,s].",
+  "window_bound": "For reachable restart times in [T/2,T], the exceptional set has length at most min(1,2b) times T/2. No endpoint classification.",
+  "source_hash": "60feb7395b7fdcc5ba33f325c5f322b0d74c94231ac38fd3d0968cf0487c29c8",
+  "bounds": {
+    "early_T": "1/64",
+    "R_at_early_T": {
+      "36887": [
+        "1.20927336",
+        "1.20927339"
+      ],
+      "36888": [
+        "0.85508539",
+        "0.85508542"
+      ]
+    },
+    "log2_normalized_early_error_bound": [
+      "-2029.13264409",
+      "-2029.13264406"
+    ],
+    "iterates": {
+      "3": {
+        "log2_unit_ball_error_ceiling": [
+          "18.03507632",
+          "18.03507635"
+        ],
+        "log2_normalized_enstrophy_error_ceiling": [
+          "-18.31431293",
+          "-18.31431290"
+        ]
+      },
+      "8": {
+        "log2_unit_ball_error_ceiling": [
+          "18.17010884",
+          "18.17010887"
+        ],
+        "log2_normalized_enstrophy_error_ceiling": [
+          "-52.19848345",
+          "-52.19848342"
+        ]
+      },
+      "16": {
+        "log2_unit_ball_error_ceiling": [
+          "9.61239935",
+          "9.61239938"
+        ],
+        "log2_normalized_enstrophy_error_ceiling": [
+          "-114.06695374",
+          "-114.06695371"
+        ]
+      },
+      "24": {
+        "log2_unit_ball_error_ceiling": [
+          "-5.17266608",
+          "-5.17266605"
+        ],
+        "log2_normalized_enstrophy_error_ceiling": [
+          "-181.41086404",
+          "-181.41086401"
+        ]
+      },
+      "32": {
+        "log2_unit_ball_error_ceiling": [
+          "-23.63996537",
+          "-23.63996534"
+        ],
+        "log2_normalized_enstrophy_error_ceiling": [
+          "-252.43700820",
+          "-252.43700817"
+        ]
+      },
+      "48": {
+        "log2_unit_ball_error_ceiling": [
+          "-68.37889974",
+          "-68.37889971"
+        ],
+        "log2_normalized_enstrophy_error_ceiling": [
+          "-402.29363231",
+          "-402.29363228"
+        ]
+      },
+      "64": {
+        "log2_unit_ball_error_ceiling": [
+          "-120.71443989",
+          "-120.71443986"
+        ],
+        "log2_normalized_enstrophy_error_ceiling": [
+          "-559.74686219",
+          "-559.74686216"
+        ]
+      },
+      "96": {
+        "log2_unit_ball_error_ceiling": [
+          "-241.33861930",
+          "-241.33861927"
+        ],
+        "log2_normalized_enstrophy_error_ceiling": [
+          "-890.60642107",
+          "-890.60642104"
+        ]
+      },
+      "128": {
+        "log2_unit_ball_error_ceiling": [
+          "-377.39911854",
+          "-377.39911851"
+        ],
+        "log2_normalized_enstrophy_error_ceiling": [
+          "-1236.90229977",
+          "-1236.90229974"
+        ]
+      }
+    },
+    "log2_offset_floor_200000": 4510354810
+  }
+}
+300비트  z=1600/20000  시간 하한의 구간 [0.0323507386163582253 +/- 2.07e-20]  기울기 포락선 [4.13503572609844 +/- 7.59e-16]
+300비트  z=1800/20000  시간 하한의 구간 [0.0346227185658464273 +/- 3.38e-20]  기울기 포락선 [4.68970117901859 +/- 2.53e-15]
+300비트  z=8000/20000  시간 하한의 구간 [0.0500415976308414763 +/- 4.89e-20]  기울기 포락선 [451.861587832427 +/- 2.75e-13]
+300비트  z=10000/20000  시간 하한의 구간 [0.0501504163677305469 +/- 2.97e-20]  기울기 포락선 [2352.24347360932 +/- 3.93e-12]
+T=1/20, n=36889, R ∈ [1.08221694, 1.08221695]
+T=1/20, n=36890, R ∈ [0.76524293, 0.76524295]
+초기 계수 [10.7643917851989 +/- 2.48e-14]  < 10.78
+600비트  z=1600/20000  시간 하한의 구간 [0.0323507386163582253 +/- 2.07e-20]  기울기 포락선 [4.13503572609844 +/- 7.59e-16]
+600비트  z=1800/20000  시간 하한의 구간 [0.0346227185658464273 +/- 3.38e-20]  기울기 포락선 [4.68970117901859 +/- 2.53e-15]
+600비트  z=8000/20000  시간 하한의 구간 [0.0500415976308414763 +/- 4.89e-20]  기울기 포락선 [451.861587832427 +/- 2.75e-13]
+600비트  z=10000/20000  시간 하한의 구간 [0.0501504163677305469 +/- 2.97e-20]  기울기 포락선 [2352.24347360932 +/- 3.93e-12]
+T=1/20, n=36889, R ∈ [1.08221694, 1.08221695]
+T=1/20, n=36890, R ∈ [0.76524293, 0.76524295]
+초기 계수 [10.7643917851989 +/- 2.48e-14]  < 10.78
+1200비트  z=1600/20000  시간 하한의 구간 [0.0323507386163582253 +/- 2.07e-20]  기울기 포락선 [4.13503572609844 +/- 7.59e-16]
+1200비트  z=1800/20000  시간 하한의 구간 [0.0346227185658464273 +/- 3.38e-20]  기울기 포락선 [4.68970117901859 +/- 2.53e-15]
+1200비트  z=8000/20000  시간 하한의 구간 [0.0500415976308414763 +/- 4.89e-20]  기울기 포락선 [451.861587832427 +/- 2.75e-13]
+1200비트  z=10000/20000  시간 하한의 구간 [0.0501504163677305469 +/- 2.97e-20]  기울기 포락선 [2352.24347360932 +/- 3.93e-12]
+T=1/20, n=36889, R ∈ [1.08221694, 1.08221695]
+T=1/20, n=36890, R ∈ [0.76524293, 0.76524295]
+초기 계수 [10.7643917851989 +/- 2.48e-14]  < 10.78
+300비트   기존 오차 상계 [0.000434193327931948 +/- 3.10e-19]   강화 오차 계수 [7.60559188163512e-7 +/- 2.86e-22]
+           반증 가정하의 적분 하한 [2805.58614732171 +/- 2.06e-12]   열시험 초기항 상계 [0.00390625000000000 +/- 1e-22]
+600비트   기존 오차 상계 [0.000434193327931948 +/- 3.10e-19]   강화 오차 계수 [7.60559188163512e-7 +/- 2.86e-22]
+           반증 가정하의 적분 하한 [2805.58614732171 +/- 2.06e-12]   열시험 초기항 상계 [0.00390625000000000 +/- 1e-22]
+1200비트   기존 오차 상계 [0.000434193327931948 +/- 3.10e-19]   강화 오차 계수 [7.60559188163512e-7 +/- 2.86e-22]
+           반증 가정하의 적분 하한 [2805.58614732171 +/- 2.06e-12]   열시험 초기항 상계 [0.00390625000000000 +/- 1e-22]
+유리수 항등식과 모든 상수 부등식 통과. 실제 후기 궤도의 수치 적분은 수행하지 않았다.
+{
+  "precision_bits": [
+    300,
+    600
+  ],
+  "flint": "0.9.0",
+  "grids": {
+    "exact": {
+      "rows": 3622,
+      "overlap_pairs": 43464,
+      "prefix_test_excluded": 573,
+      "collar_test": 24,
+      "prefix_test_excluded_2800": 1099,
+      "collar_test_short": 57,
+      "collar_test_viscous": 599,
+      "heat_test": 3406,
+      "heat_time_groups": 363,
+      "heat_viscous_intersection": 499,
+      "time_groups": 399,
+      "newly_certified_actual_points": 0,
+      "unknown": 3622,
+      "prefix_1_32": [
+        "0.15018187",
+        "0.15018190"
+      ],
+      "last_half_1_32": [
+        "0.11592024",
+        "0.11592027"
+      ],
+      "localized_log2_error_ceiling": [
+        "-11.16937484",
+        "-11.16937481"
+      ],
+      "high_absorption_log2_fraction": [
+        "-95.50000002",
+        "-95.49999998"
+      ],
+      "max_R_if_D_refined": [
+        "0.30621511",
+        "0.30621514"
+      ],
+      "max_R_if_W": [
+        "0.83237900",
+        "0.83237903"
+      ],
+      "max_R_if_P": [
+        "0.83319266",
+        "0.83319269"
+      ],
+      "additional_positive_B_plus": [
+        {
+          "i": 391,
+          "n": 1024,
+          "B_plus": [
+            "0.48705599",
+            "0.48705602"
+          ],
+          "status": "UNRESOLVED"
+        },
+        {
+          "i": 400,
+          "n": 8,
+          "B_plus": [
+            "0.29730255",
+            "0.29730258"
+          ],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "log2_low_T399": [
+        "-32.10957783",
+        "-32.10957780"
+      ],
+      "max_R_if_band_test": [
+        "0.84494464",
+        "0.84494467"
+      ],
+      "sha256": "37b919c4ae771296b3c3ab888427e9256b0dfad554eb8b36ee1e44b9c8b8647b"
+    },
+    "printed": {
+      "rows": 3622,
+      "overlap_pairs": 43464,
+      "prefix_test_excluded": 573,
+      "collar_test": 24,
+      "prefix_test_excluded_2800": 1099,
+      "collar_test_short": 57,
+      "collar_test_viscous": 599,
+      "heat_test": 3406,
+      "heat_time_groups": 363,
+      "heat_viscous_intersection": 499,
+      "time_groups": 399,
+      "newly_certified_actual_points": 0,
+      "unknown": 3622,
+      "prefix_1_32": [
+        "0.15018187",
+        "0.15018190"
+      ],
+      "last_half_1_32": [
+        "0.11592024",
+        "0.11592027"
+      ],
+      "localized_log2_error_ceiling": [
+        "-11.16937484",
+        "-11.16937481"
+      ],
+      "high_absorption_log2_fraction": [
+        "-95.50000002",
+        "-95.49999998"
+      ],
+      "max_R_if_D_refined": [
+        "0.30621511",
+        "0.30621514"
+      ],
+      "max_R_if_W": [
+        "0.83237900",
+        "0.83237903"
+      ],
+      "max_R_if_P": [
+        "0.83319266",
+        "0.83319269"
+      ],
+      "additional_positive_B_plus": [
+        {
+          "i": 391,
+          "n": 1024,
+          "B_plus": [
+            "0.48705599",
+            "0.48705602"
+          ],
+          "status": "UNRESOLVED"
+        },
+        {
+          "i": 400,
+          "n": 8,
+          "B_plus": [
+            "0.29730255",
+            "0.29730258"
+          ],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "log2_low_T399": [
+        "-32.10957783",
+        "-32.10957780"
+      ],
+      "max_R_if_band_test": [
+        "0.84494464",
+        "0.84494467"
+      ],
+      "sha256": "2ce53f3b4fc38765395edea7578105e260e5891fb6f231d8684d0ef59a971a5d"
+    }
+  },
+  "source_hash": "60feb7395b7fdcc5ba33f325c5f322b0d74c94231ac38fd3d0968cf0487c29c8",
+  "scope": "후기 실제 해의 도달과 변형률 상계는 미확인이다. 두 격자는 동일한 표본의 서로 다른 시간 정의이다.",
+  "assertion_tested": "격자별 10,777개 부호 검사와 3,622개 양의 기존 문턱에 대한 12개 스칼라 구간 대조 및 필요조건 검사",
+  "original_unknown": 10777,
+  "remaining_unknown": 10777,
+  "metrics": [
+    "log2_s",
+    "log2_h",
+    "B",
+    "B_plus",
+    "log2_mean_target",
+    "log2_mean_plus",
+    "B_prefix",
+    "log2_stopped_low_full",
+    "log2_stopped_low_last",
+    "log2_conditional_R",
+    "log2_dist_floor",
+    "log2_collar"
+  ],
+  "status_counts": {
+    "CERTIFIED_REGULAR": 0,
+    "CONDITIONAL": 0,
+    "INSUFFICIENT_BOUND": 0,
+    "UNRESOLVED": 3622,
+    "CERTIFIED_BLOWUP": 0
+  },
+  "convention": "B = -ln(b)/2, B_plus = B + 1/2. B_prefix는 초기부터의 별도 검사이다. 거리의 필요조건은 s에 도달하고 Λ_s < B_plus일 때 적용한다.",
+  "low_mode": "|ξ| ≤ 2^-20480, 최대 정칙구간 안에서 적분한다. 조건부 R에는 strain.md의 미해결 부등식이 필요하다.",
+  "band_constants": {
+    "log2_early_band_error": [
+      "-3799.67117344",
+      "-3799.67117341"
+    ],
+    "log2_early_gradient_error": [
+      "-1013.41026553",
+      "-1013.41026550"
+    ],
+    "log2_conditional_A3": [
+      "48429.29433838",
+      "48429.29433841"
+    ],
+    "log2_conditional_GZ": [
+      "20532.01449960",
+      "20532.01449963"
+    ]
+  },
+  "early_bounds": {
+    "S_star_strict_lower": "1/20",
+    "alpha_excess_upper_to_1_20": "0.099",
+    "alpha_excess_upper_to_1_29": "2^-3700",
+    "beta_excess_to_1_20": "0",
+    "prefix_strict_lower_before_min_106_S_star": 2800
+  },
+  "data_sha256": "86101af8174a9350e91ed17ac2cd8d4789bc88f79ec8f59a54f4d7ba56a3bd4b"
+}
+exact PASS: 10,777 signs, 3,622 x 4 enclosures and average identities.
+counts by n {128: 1, 256: 2, 512: 4, 1024: 8, 2048: 18, 4096: 36, 8192: 72, 16384: 145, 32768: 290, 36880: 326, 36881: 326, 45094: 399, 45095: 399, 50000: 399, 65536: 399, 80000: 399, 100000: 399}
+observations with k positive n values {6: 73, 8: 36, 9: 145, 10: 73, 11: 36, 12: 18, 13: 10, 14: 4, 15: 2, 16: 1, 17: 1}
+first
+ i=1, n=45094, threshold=15.6339986752199246402, mean=2.8959877070599529893E-29, s~1.0797006242192773E+30, h~2.4360089573368812E-13545
+min budget i=399, n=128, threshold=1.0523874418740262787, mean=3.2060512263977002295E-13541, s~6.5650070292637367E+13540, h~1.9292821690020326E+13502
+max budget i=399, n=100000, threshold=17307.5511916625885118081, mean=5.2726679848212210073E-13537, s~6.5650070292637367E+13540, h~6.5715648397237221E-16563
+min mean i=399, n=128, threshold=1.0523874418740262787, mean=3.2060512263977002295E-13541, s~6.5650070292637367E+13540, h~1.9292821690020326E+13502
+max mean i=1, n=100000, threshold=9530.1187726313092143558, mean=1.7653261577990583984E-26, s~1.0797006242192773E+30, h~1.0807791412742624E-30073
+printed PASS: 10,777 signs, 3,622 x 4 enclosures and average identities.
+counts by n {128: 1, 256: 2, 512: 4, 1024: 8, 2048: 18, 4096: 36, 8192: 72, 16384: 145, 32768: 290, 36880: 326, 36881: 326, 45094: 399, 45095: 399, 50000: 399, 65536: 399, 80000: 399, 100000: 399}
+observations with k positive n values {6: 73, 8: 36, 9: 145, 10: 73, 11: 36, 12: 18, 13: 10, 14: 4, 15: 2, 16: 1, 17: 1}
+first
+ i=1, n=45094, threshold=15.6339986752199298871, mean=2.8959877070598931813E-29, s~1.0797006242193000E+30, h~2.4360089573369323E-13545
+min budget i=399, n=128, threshold=1.0523874418743066800, mean=3.2060512263949585351E-13541, s~6.5650070292711000E+13540, h~1.9292821690041965E+13502
+max budget i=399, n=100000, threshold=17307.5511916625887922095, mean=5.2726679848153072394E-13537, s~6.5650070292711000E+13540, h~6.5715648397310928E-16563
+min mean i=399, n=128, threshold=1.0523874418743066800, mean=3.2060512263949585351E-13541, s~6.5650070292711000E+13540, h~1.9292821690041965E+13502
+max mean i=1, n=100000, threshold=9530.1187726313092196027, mean=1.7653261577990213494E-26, s~1.0797006242193000E+30, h~1.0807791412742851E-30073
+exact 115자리 Decimal 대조 통과. 지표 12개 × 3,622행, 별도 문턱 두 열 및 Miller 전파, 여섯 조건 [573, 1099, 24, 57, 599, 3406]
+printed 115자리 Decimal 대조 통과. 지표 12개 × 3,622행, 별도 문턱 두 열 및 Miller 전파, 여섯 조건 [573, 1099, 24, 57, 599, 3406]
+Grid drift: absolute threshold 1.8339829585E-12, relative mean 7.3358217688E-12
+두 격자의 양의 문턱 표본은 같다. 후기 변형률과 도달 여부는 미확인이다.

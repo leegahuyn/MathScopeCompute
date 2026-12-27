@@ -1,0 +1,76 @@
+/* 관측기와 동일한 색상과 패널을 쓰고 새 탭의 수치·그래프만 조정한다. */
+#strainPane .ctrl .play {margin-top:0}
+#strainPane .ctrl .play button {font-size:15px}
+#strainPane .row {flex-wrap:wrap}
+#strainPane .gboard {margin-bottom:16px}
+#strainPane #sGroup {margin-top:18px;font-size:13px}
+#strainPane #sGroup b {color:#00655c;font-size:14px}
+#sLead {margin-top:10px}
+#sBadge {font-size:12px}
+.sBudgets {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:11px 0}
+.sBudgets>div {padding:11px 13px;border-radius:9px;background:#f0f6f8;min-width:0}
+.sBudgets>div:last-child {background:var(--pale);color:#005e54}
+.sBudgets span {font-size:14px}
+.sBudgets strong {display:block;font:600 clamp(14px,1.33vw,19px)/1.55 var(--mono);letter-spacing:-.04em;margin-top:3px}
+.sActual {display:flex;flex-wrap:wrap;gap:4px 21px}
+.sActual b {font:600 14px var(--mono);letter-spacing:0}
+.sActual+p {margin-top:4px;font-size:13px}
+.sGraph {display:grid;grid-template-columns:28px 1fr;margin:14px 0 10px 0;color:var(--muted);font:12px var(--mono);letter-spacing:0}
+.sAxis {display:flex;flex-direction:column;justify-content:space-between;text-align:right;padding-right:9px;margin:-6px 0}
+#sBars {display:flex;align-items:stretch;height:98px;background:linear-gradient(#dde6ec 1px,transparent 1px) 0 0/100% 33.333%;border-bottom:1px solid #b6c8d4}
+#sBars button {border:0;flex:1;padding:0;background:none;align-items:end;border-radius:0}
+#sBars i {display:block;width:64%;max-width:45px;border-radius:3px 3px 0 0;background:#b8dcd7}
+#sBars button:hover i,#sBars button:focus-visible i {background:#64afa7}
+#sBars button[aria-pressed=true] i {background:var(--teal)}
+#sTicks {grid-column:2;display:flex;text-align:center;line-height:1.1;margin-top:7px}
+#sTicks span {flex:1;min-width:0;font-size:12px;white-space:nowrap}
+#sTicks .chosen {font-weight:700;color:#006158}
+.sBands,.sCodes {display:grid;grid-template-columns:max-content 1fr;gap:5px 15px;align-items:baseline;margin:10px 0 12px;color:var(--muted);font-size:14px}
+.sBands dt {color:var(--navy);font-weight:650}
+.sBands dd,.sCodes dd {margin:0}
+.sCodes dt,#s300,#s600 {font:600 14px/1.55 var(--mono);letter-spacing:-.035em;color:var(--navy)}
+#sExtras {padding-left:19px}
+#strainPane .actions {margin:0}
+#strainPane .actions a {font-size:13px}
+#strainPane .sBands b,#strainPane .rec b {color:var(--navy);white-space:nowrap}
+#sTicks.tight span {writing-mode:vertical-rl;transform:rotate(180deg);text-align:right;line-height:1;display:grid;justify-items:end;align-items:center;font-size:11px;letter-spacing:-.045em}
+@media (min-width:861px) and (max-width:980px), (max-width:645px){
+  .sBudgets {grid-template-columns:1fr}
+  .sBudgets>div {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;justify-content:space-between;padding:8px 11px}
+  .sBudgets strong {margin:0}
+  .sGraph {margin-right:4px}
+}
+@media (max-width:860px){
+  #strainPane #sGroup {margin-top:12px}
+  #strainPane .play {padding-top:10px}
+  #strainPane .sBands,#strainPane .gnote,#strainPane .rec {font-size:13px}
+  #s300,#s600 {font-size:13px}
+}
+@media (max-width:600px) {
+  #strainPane .sCodes,#sPrecision .sBands {grid-template-columns:1fr;gap:2px}
+  #strainPane .sCodes dd,#sPrecision .sBands dd {margin-bottom:7px}
+  #strainPane .sBands {column-gap:8px}
+  #strainPane .actions {gap:6px}
+  #strainPane .actions a {font-size:12px}
+  #strainPane .sBudgets strong {font-size:clamp(12px,4vw,16px)}
+  .sActual {display:grid;grid-template-columns:1fr 1fr;gap:3px 9px}
+  .sActual span:first-child {grid-column:1/-1}
+  .sActual b {font-size:12px}
+  #strainPane .gnote {padding:10px}
+  #strainPane .ctrl select {font-size:16px}
+  #strainPane .ctrl .group {margin-top:10px}
+}
+@media(max-width:440px){
+  .strip .tabs button {font-size:12px;padding:10px 1px}
+  #download {width:30px;height:30px;font-size:0!important;gap:0}
+  #download .icon {display:block;font-size:14px}
+}
+@media(max-width:350px){
+  .strip {display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .strip .tabs {display:contents}
+  .strip .tabs button {font-size:12px;padding:7px 2px}
+  #download {justify-self:center;width:auto;font-size:12px!important;gap:5px;padding:4px 8px;margin:0}
+  .sActual {display:flex;gap:3px 10px}
+  .sActual span {white-space:nowrap}
+  .sBands {grid-template-columns:1fr;gap:2px}
+}

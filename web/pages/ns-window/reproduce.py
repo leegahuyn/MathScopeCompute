@@ -19,6 +19,14 @@ run('certificate.py',src)
 run('boundary.py','--json','boundary.json')
 run('seed_pressure.py')
 run('local_check.py',src)
+def logged(logname, *args):
+    data=subprocess.run([sys.executable,*args],check=True,stdout=subprocess.PIPE).stdout
+    Path(logname).write_bytes(data)
+    print(data.decode("utf-8"),end="")
+logged("pressure.log", "strain_pressure.py")
+logged("obstruction.log", "obstruction_check.py")
+logged("strain.log", "strain_check.py", src)
+logged("dec.log", "dec3622.py", ".", src)
 if '--all' in sys.argv:
     for grid in ['exact','printed']:
         for e in [0,512]:
