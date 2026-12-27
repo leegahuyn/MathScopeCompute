@@ -503,6 +503,7 @@ class Builder:
                 self.render_page(slug, template, target, "en" if slug == "v0.3.1-en.html" else "ko")
         self.archive_sources()
         self.discovery_files()
+        self.write("ns-window/index.html", (REPO / "web/pages/ns-window/index.html").read_bytes())
         self.write("migration-manifest.json", json_bytes(self.manifest))
         return {"pages": len(self.manifest["pages"]), "original_assets": len(self.manifest["assets"]),
                 "external_scripts": len(self.manifest["scripts"]), "data_payloads": len(self.manifest["data"]),

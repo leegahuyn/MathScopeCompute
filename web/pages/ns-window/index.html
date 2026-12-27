@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정칙성 관측기 · MathScope</title>
+<meta name="description" content="전 공간 3차원 나비에–스토크스 방정식의 정칙성 판정량을 로그 시각별로 관측합니다. 초기 추정, 조건부 상계, 주기 전단 모형과 CSV 표본을 구분합니다.">
+<meta name="theme-color" content="#007d70">
+<link rel="canonical" href="https://leegahuyn.github.io/MathScopeCompute/ns-window/">
+<style>
+:root{--navy:#0a213d;--muted:#53677b;--teal:#007c70;--green:#009b87;--edge:#c8d6df;--pale:#e4f8f4;--orange:#bc550b;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{color:var(--navy);background:#fbfcfd;margin:0;font:15px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",Arial,sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+button,a,input,select,textarea{color:inherit;font:inherit;letter-spacing:inherit}
+button,a,select,input[type=range]{cursor:pointer}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:650;white-space:nowrap;background:#fff;border:1px solid #b5c9d4;padding:7px 12px;border-radius:8px;line-height:1.4;text-decoration:none;transition:background .15s,border-color .15s}
+button:hover,a.btn:hover,button[aria-pressed=true]{background:#e8f8f5;border-color:var(--teal);color:#006457}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #008d7b68;outline-offset:3px}
+svg.icon{width:1.17em;height:1.17em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shell{max-width:1400px;padding:0 clamp(18px,3vw,46px);margin:auto}
+header{border-bottom:1px solid #e2e9ee;background:#fff}
+.head,.brand,.row,.tools,.tabs,.strip,.title,.play,.picks,.labels,.legend,.results,footer{display:flex;align-items:center}
+.head,.row,.strip,.labels,footer{justify-content:space-between}
+.head{min-height:65px}
+.brand{font:800 26px Arial,sans-serif;letter-spacing:-1.1px;gap:11px;color:#081f40}
+.brand img,.brand svg{width:72px}
+.brand span{font:600 17px "Malgun Gothic",sans-serif;letter-spacing:-.045em;padding-left:18px;border-left:1px solid #8595a5;margin-left:7px}
+.tools{gap:12px}
+.tools>*{font-size:14px!important;border-color:#8192a3!important}
+.title{position:relative;height:144px;overflow:hidden}
+.title>div{position:relative;z-index:1}
+#wave{position:absolute;top:1px;right:-1%;height:99%;width:62%;pointer-events:none}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,3.7vw,54px);font-weight:820;letter-spacing:-.066em;line-height:1.22}
+.title p{font-size:clamp(15px,1.36vw,19px);color:#354357;font-weight:530;margin-top:9px}
+.formula{font-family:"Cambria Math","Times New Roman",serif;letter-spacing:0;font-weight:normal;color:#0d2443;font-size:1.17em}
+.dot{margin:0 14px}
+.strip{border-bottom:1px solid #bbced8;gap:6px;margin-bottom:22px}
+.tabs{gap:12px;align-self:stretch}
+.tabs button{font-size:18px;color:#495765;border:0;background:transparent;padding:11px 21px 13px;border-radius:0;position:relative}
+.tabs button[aria-pressed=true]{color:#005e57;font-weight:750}
+.tabs button[aria-pressed=true]:after{position:absolute;content:"";width:100%;height:4px;background:#008979;bottom:-1px;left:0;border-radius:8px 8px 0 0}
+.small{color:#00675f;border-color:#82b3af;background:#fff;padding:6px 10px;font-size:13px;gap:6px}
+#download{margin-bottom:5px;font-size:14px}
+main{display:grid;grid-template-columns:clamp(294px,27%,348px) minmax(0,1fr);gap:18px}
+.panel{border-radius:14px;border:1px solid #bfcfdc;background:#fff;padding:20px 22px;min-width:0;box-shadow:0 2px 4px #12345803}
+h2{font-size:21px;line-height:1.45;font-weight:750;letter-spacing:-.045em}
+.ctrl{display:flex;flex-direction:column}
+.group{margin-top:19px}
+.group+.group{margin-top:16px;padding-top:15px;border-top:1px solid #dae2ea}
+label{font-size:16px;font-weight:650;display:block}
+label span{margin-left:3px}
+.hint{color:var(--muted);font-size:12px;font-weight:500}
+input:not([type=range]),select,textarea{padding:9px 11px;border-radius:7px;border:1px solid #9bafc0;background:white;width:100%;min-width:0;margin:7px 0 0;font:16px/1.3 var(--mono);letter-spacing:-.035em}
+input[type=range]{display:block;appearance:none;width:100%;margin:10px 0 1px;height:24px;background:transparent;--value:0%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:8px;background:linear-gradient(to right,#00a38b var(--value),#e2ebef var(--value))}
+input[type=range]::-moz-range-track{height:6px;border-radius:8px;background:linear-gradient(to right,#00a38b var(--value),#e2ebef var(--value))}
+input[type=range]::-webkit-slider-thumb{appearance:none;border-radius:50%;background:#fff;border:2.5px solid var(--teal);width:18px;height:18px;margin-top:-6px;box-shadow:0 1px 2px #01211922}
+input[type=range]::-moz-range-thumb{border-radius:50%;background:#fff;border:2.5px solid var(--teal);width:15px;height:15px}
+.labels{font-size:12px;line-height:1.5;color:#425a6b;font-variant-numeric:tabular-nums}
+sup,sub{font-size:.74em;line-height:0}
+.picks{gap:7px;margin-top:12px}
+.picks button{flex:1;padding:6px 2px;font-size:13px;min-height:34px;display:block}
+.play{gap:9px;margin-top:auto;padding-top:18px}
+.play button,.solid{background:var(--teal);color:#fff;border-color:var(--teal);padding:11px 10px;flex:1;font-size:16px}
+.play button:hover,.solid:hover{background:#00645d;color:#fff}
+.play button.on{background:#173d52;border-color:#173d52}
+.plot{display:flex;flex-direction:column;position:relative}
+.plot.zoomed{position:fixed;inset:2.5vh 2.5vw;z-index:4;box-shadow:0 0 0 100vmax #0618319c;overflow:auto}
+body:has(.zoomed){overflow:hidden}
+.row{gap:9px}
+.start{justify-content:flex-start;flex-wrap:wrap}
+.tag{font-size:12px;padding:5px 11px;color:#006558;background:#dcf8f1;border-radius:15px;line-height:1.36;font-weight:690;white-space:nowrap}
+.tag.amber{color:#965010;background:#fff1db}
+.tag.grey{color:#47586d;background:#ecf1f5}
+.legend{gap:19px;font-size:13px;color:#4a6171;margin:12px 0 1px;flex-wrap:wrap}
+.leg{display:inline-flex;align-items:center;gap:7px}
+.leg:before{content:"";height:0;width:20px;border-top:3px solid var(--green)}
+.leg.ref:before{border-top:2px dashed #e88336}
+.leg.gray:before{border-top:2px dashed #8293ae}
+.leg.cond:before{border-top-color:#6059ac}
+#plotArea{position:relative;flex:1;min-height:260px;margin:3px 0 10px}
+#chart{position:absolute;width:100%;height:100%;user-select:none;cursor:crosshair;touch-action:pan-y;inset:0}
+#tip{position:absolute;top:6px;left:6px;border-radius:6px;background:#142d44;color:white;font-size:13px;padding:6px 10px;pointer-events:none;line-height:1.6;box-shadow:0 2px 10px #263e5620}
+.results{gap:9px;border-top:1px solid #d7e1e8;padding-top:14px}
+.read{padding:10px 12px;border:1px solid #d1dee7;border-radius:9px;min-width:0;flex:1}
+.read div{font-size:13px;color:#546777}
+.read strong{font:600 clamp(16px,1.42vw,21px)/1.45 var(--mono);letter-spacing:-.055em;display:block;white-space:nowrap;margin-top:4px}
+.read:last-child strong{color:var(--teal)}
+#info{display:flex;align-items:center;padding:17px 23px;gap:18px;background:#e6f8f5;border-radius:12px;margin:17px 0;color:#1e3a4d}
+#info .icon{color:#006e65;font-size:23px}
+#info>div{border-left:1px solid #97c9c3;padding-left:19px}
+#info b{font-size:16px;display:block;margin-bottom:3px;color:#005951}
+#info p{font-size:14px;line-height:1.65}
+#info.warn{background:#fff5e8}
+#info.warn b,#info.warn .icon{color:#854009}
+#info.warn>div{border-color:#d6b794}
+#extra{margin-bottom:17px;font-size:14px;line-height:1.8;color:#455b6b}
+#extra b{color:#16374a}
+details{background:#fff;border:1px solid var(--edge);border-radius:12px;margin:14px 0}
+summary{cursor:pointer;padding:15px 19px;font-weight:700;font-size:16px}
+summary::marker{color:var(--teal)}
+.summary{padding:0 20px 18px;font-size:14px;color:#42576c}
+.summary p{margin:7px 0;line-height:1.7}
+.summary h3{font-size:16px;color:var(--navy);margin:17px 0 6px}
+.summary a,footer a{color:#04695f}
+#samples{max-height:354px;overflow:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+th,td{padding:9px 12px;border-bottom:1px solid #e1e9ed}
+th{position:sticky;top:0;background:#eef4f7}
+tr.selected{background:#e1f7f1;color:#005951}
+td:first-child,th:first-child{text-align:left}
+td button{font:inherit;color:#00675f;text-decoration:underline;background:transparent;border:0;padding:1px 4px}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#csv{margin:0 0 16px;background:#f5fafb}
+#csv p{font-size:14px;color:#405968;margin:7px 0}
+#dataset{margin-top:9px}
+#fail,#filemsg{color:#9e3900;font-size:13px;margin-top:5px}
+#filemsg:empty,#fail:empty,[hidden]{display:none!important}
+#stepHint{text-align:right}
+footer{font-size:13px;color:#56677c;flex-wrap:wrap;gap:7px;padding:9px 2px 32px}
+@media(max-width:1050px){
+.panel{padding:17px}main{gap:13px}.read{padding:9px 7px}.read strong{font-size:15px}#wave{width:52%}.results{gap:6px}.legend{gap:12px}.shell{padding:0 19px}h2{font-size:19px}}
+@media(max-width:860px){
+.shell{padding:0 15px}.title{height:124px}.head{min-height:58px}.brand{font-size:23px}.brand svg{width:58px}.brand span{display:none}
+main{grid-template-columns:1fr}.ctrl{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+.ctrl>.row,.play{grid-column:1/-1}.group+.group{padding:0;border:0}.group,.group+.group{margin-top:13px}
+#plotArea{min-height:305px}#wave{width:49%}.read strong{font-size:17px}.tabs{gap:3px}.tabs button{font-size:16px;padding:9px 13px 13px}.strip{margin-bottom:15px}}
+@media(max-width:590px){
+body{font-size:14px}.shell{padding:0 12px}.head{min-height:52px}.brand{font-size:21px;gap:6px}.brand svg{width:43px}
+.tools{gap:6px}.tools>*{font-size:12px!important;padding:5px 7px;gap:4px}.tools a span{display:none}
+.title{height:103px}h1{font-size:29px}.title p{font-size:13px;margin-top:8px}.dot{margin:0 4px}
+#wave{top:4px;width:48%;height:68%;right:-3%}.tabs button{font-size:13px;padding:9px 6px 12px}
+#download{font-size:12px;padding:6px}#download span{display:none}.strip{margin-bottom:11px}
+.panel{padding:13px;border-radius:12px}h2{font-size:17px}.ctrl{display:flex}.ctrl>.row{margin-bottom:4px}
+.group,.group+.group{margin-top:9px;padding:0}
+label{font-size:14px}.hint{font-size:11px}.small{font-size:12px;padding:5px 8px}
+input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}input[type=range]{margin:5px 0 0}
+.labels{font-size:11px}.picks{margin-top:6px}.picks button{font-size:12px;min-height:30px;padding:4px 2px}
+.play{padding-top:12px}.play button{font-size:14px;padding:9px}
+#plotArea{min-height:237px;margin-bottom:5px}.zoomed #plotArea{min-height:270px}
+.legend{font-size:11px;margin-top:9px;gap:6px 12px}.tag{font-size:11px;padding:4px 7px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:9px}.read{padding:6px 8px}.read:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.read strong{font-size:15px;margin:1px 0}.read div{font-size:12px}#info{padding:13px;gap:9px;margin:12px 0}
+#info>div{padding-left:10px}#info b{font-size:14px}#info .icon{font-size:18px}#info p,.summary,#extra{font-size:13px}
+.summary{padding:0 13px 13px}summary{font-size:14px;padding:13px}footer{font-size:12px}.row{gap:6px}}
+@media(max-width:360px){.title p{font-size:12px}.tabs button{font-size:12px;padding:9px 4px}.read strong{font-size:13px}.tools .icon{display:none}.tools a .icon{display:block}.tools button{padding:4px}.tag{font-size:10px}#wave{width:41%}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 4V20Q7 18 12 21Q17 18 22 20V4Q17 2 12 6V21"/></symbol>
+<symbol id="github" viewBox="0 0 24 24"><path d="M9 21.5v-3c-2.6.8-3.5-.6-4-1.6-.4-.8-1.2-1.4-1.8-1.6M9 21.5v-4c0-1.1.4-1.6.8-2-3.6-.4-6.3-1.9-6.3-6.4 0-1.4.5-2.5 1.4-3.5-.3-1.1-.3-2.4.2-3.6 1.6 0 3.1.8 4 1.4a14 14 0 0 1 5.8 0C16 2.6 17.5 2 19 2c.4 1.3.4 2.5.1 3.6.9 1 1.4 2.1 1.4 3.5 0 4.5-2.7 6-6.3 6.4.5.5.8 1.1.8 2.1v3.9"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M3 4v6h6M3.8 9A9 9 0 1 1 5 18"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3Q5 1 7 2L21 11Q22 12 21 13L7 22Q5 23 5 21Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14m10 0V5"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v.2"/></symbol>
+</defs></svg>
+<header><div class="shell head">
+<div class="brand"><svg viewBox="0 0 88 28" aria-hidden="true">
+<defs><linearGradient id="a" x2=".9" y2=".65"><stop stop-color="#00b4a4"/><stop offset=".45" stop-color="#00d0b8"/><stop offset="1" stop-color="#008477"/></linearGradient>
+<linearGradient id="b"><stop stop-color="#008073"/><stop offset=".5" stop-color="#69e9d6"/><stop offset="1" stop-color="#009481"/></linearGradient></defs>
+<path d="M20 8Q27 -2 37 11L49 20Q41 31 31 20Z M46 8Q54 -2 63 11L74 20Q67 31 57 20Z" fill="url(#b)"/>
+<path d="M0 24C12 18 12 -5 33 6C22 7 22 26 0 24ZM23 22C37 21 37 -6 59 6C43 8 45 34 23 22ZM49 22C64 22 63 2 88 5C72 11 71 34 49 22Z" fill="url(#a)"/>
+</svg>MathScope<span>연구 도구</span></div>
+<div class="tools"><button id="why"><svg class="icon"><use href="#book"/></svg>계산 근거</button><a class="btn" aria-label="GitHub 소스" href="https://github.com/leegahuyn/MathScopeCompute/tree/main/web/pages/ns-window" target="_blank" rel="noopener"><svg class="icon"><use href="#github"/></svg><span>GitHub</span></a></div>
+</div></header>
+<div class="shell">
+<div class="title"><div><h1>정칙성 관측기</h1>
+<p>3차원 나비에–스토크스 방정식 <span class="dot">·</span> <span class="formula">√<span style="text-decoration:overline"><i>h</i></span> ‖∇<i>U</i>(<i>T</i> − <i>h</i>)‖<sub>2</sub><sup>2</sup></span></p></div>
+<svg viewBox="0 0 870 142" preserveAspectRatio="none" id="wave" aria-hidden="true"></svg></div>
+<div class="strip">
+<nav class="tabs" aria-label="계산 방식">
+<button data-mode="fixed" aria-pressed="true">고정해 추정</button>
+<button data-mode="periodic" aria-pressed="false">주기 전단 비교</button>
+<button data-mode="data" aria-pressed="false">CSV 분석</button>
+</nav>
+<button id="download" class="small" aria-label="관측값 CSV 저장"><svg class="icon"><use href="#down"/></svg>CSV<span>저장</span></button>
+</div>
+<noscript>관측기를 사용하려면 JavaScript를 켜 주세요.</noscript>
+<section id="csv" class="panel" hidden>
+<div class="row start"><h2>기울기 적분값 불러오기</h2><span class="tag">기기에서만 처리</span></div>
+<p>첫 줄은 <code>T,n,log10_y</code> 또는 <code>T,n,y</code>로 작성하세요. y는 시각 T(1−2<sup>−n</sup>)의 전 공간 기울기 제곱 적분입니다. 부피로 나눈 값은 사용할 수 없습니다. 표본 사이를 보간하지 않습니다. 같은 T는 동일한 문자열로 작성하세요.</p>
+<div class="actions"><button id="pick" class="small">CSV 파일 선택</button><input id="file" type="file" accept=".csv,.txt,text/csv" hidden><button class="small" id="template">양식 받기</button><button class="small" id="remove" hidden>표본 지우기</button><span id="loaded" class="hint"></span></div>
+<div id="filemsg" role="alert"></div>
+</section>
+<main>
+<section class="panel ctrl">
+<div class="row"><h2>관측 설정</h2><button class="small" id="reset"><svg class="icon"><use href="#undo"/></svg>초기화</button></div>
+<div class="group">
+<div class="row"><label for="time">관측 시각 <span class="formula"><i>T</i></span></label><span class="hint" id="timeHint">로그 눈금</span></div>
+<div id="timeEntry"><input id="time" spellcheck="false" autocomplete="off" value="0.0001220703125" aria-label="관측 시각 T, 과학적 표기 가능" maxlength="64"><div id="fail" role="alert"></div></div>
+<select id="dataset" aria-label="파일의 시각 T" hidden></select>
+<input type="range" id="ts" min="0" max="100000" step="1" value="0" aria-label="로그 시간 이동">
+<div id="tLabels" class="labels"></div><div class="picks" id="tPicks"></div>
+</div>
+<div class="group">
+<div class="row"><label for="n">간격 단계 <span class="formula"><i>n</i></span></label><span class="hint" id="stepHint">h = T × 2<sup>−n</sup></span></div>
+<input type="number" id="n" min="1" max="100000" step="1" value="36890">
+<input type="range" id="ns" min="1" max="100000" step="1" value="36890" aria-label="간격 단계 이동">
+<div class="labels" id="nLabels"></div><div class="picks" id="nPicks"></div>
+</div>
+<div class="play"><button id="playT"></button><button id="playN"></button></div>
+</section>
+<section class="panel plot" id="plot">
+<div class="row"><div class="row start"><h2 id="plotTitle">간격에 따른 판정비</h2><span class="tag" id="status"></span></div>
+<button class="small" id="zoom" aria-pressed="false"><svg class="icon"><use href="#expand"/></svg><span>확대</span></button></div>
+<div class="legend" id="legend"></div>
+<div id="plotArea"><svg id="chart" tabindex="0" role="img" aria-label="판정비 그래프"></svg><div id="tip" hidden></div></div>
+<div class="results">
+<div class="read"><div>간격 <i>h</i></div><strong id="h"></strong></div>
+<div class="read"><div id="gName">판정량 G</div><strong id="g"></strong></div>
+<div class="read"><div id="rName">판정비 G / c<sub>μ</sub></div><strong id="ratio"></strong></div>
+</div>
+</section>
+</main>
+<div id="info"><svg class="icon" aria-hidden="true"><use href="#help"/></svg><div><b id="headline"></b><p id="explain"></p></div></div>
+<div id="extra"></div>
+<details id="rows"><summary>관측값 표와 CSV 내보내기</summary><div class="summary">
+<div class="actions"><button class="small" id="exportN">현재 T의 모든 n 저장</button><button class="small" id="exportT">T 로그 스캔 저장</button><button class="small" id="scan">T × n 일괄 계산</button></div>
+<p id="scanResult" role="status"></p><p id="tableInfo"></p><div id="samples"></div></div></details>
+<details id="theory"><summary>계산 근거와 한계</summary>
+<div class="summary">
+<h3>고정 초기자료와 판정량</h3>
+<p>외력이 없는 전 공간 ℝ³에서 ∂<sub>s</sub>U + (U·∇)U = μΔU − ∇p, div U = 0, μ = 2<sup>−4105</sup>입니다. 초기장은 W = curl(0, −χ cos X, −χ cos Y)입니다. L = 2π·2<sup>4096</sup>, 𝒱 = (2L)³이며, χ는 세 축 절단함수의 곱입니다. 원고에서 절단함수는 [−L,L]에서 1이고, 양쪽 폭 10에서 0까지 매끄럽게 줄어듭니다. 1~3계 도함수의 절댓값 상한은 각각 1/4, 1/8, 1/4입니다.</p>
+<p>시각 T를 고정하고 h = T·2<sup>−n</sup>, s = T−h, y(s) = ∫<sub>ℝ³</sub> ∑<sub>i,k</sub> (∂<sub>k</sub>U<sub>i</sub>)² dx, G = √h y(s)로 둡니다. 판정비는 G/c<sub>μ</sub>이며 c<sub>μ</sub> = √(6912π⁴μ³) ≈ 2.09847 × 10<sup>−1851</sup>입니다.</p>
+<p><a target="_blank" rel="noopener" href="https://arxiv.org/pdf/1909.09125#page=13">Miller의 명제 2.9</a>에서 엔스트로피는 y/2입니다. 처음부터 시각 s까지 이어진 강해의 남은 정칙시간은 최소 c<sub>μ</sub>²/y(s)²입니다. 따라서 실제 해의 엄밀한 판정비 상계가 1 미만이면 그 T를 지나 연장할 수 있습니다. 1 이상이라는 관측만으로 폭발을 판정할 수 없습니다.</p>
+<p>정칙한 T에서는 y가 T 근방에서 유계이므로 G → 0입니다. 유한한 최초 특이시각 T라면 모든 0 &lt; h &lt; T에서 G ≥ c<sub>μ</sub>입니다. 한 점에서의 유한한 수치 실험으로 이 극한을 증명할 수 없습니다. 최초 특이시각 이후에는 원래 강해의 관측량이 정의되지 않습니다.</p>
+<h3>고정해 추정의 두 구간 · 외부 검토 전</h3>
+<p>초기에는 연구 원고의 추정을 적용합니다. 0 ≤ s ≤ 2<sup>−13</sup>에서 V = curl(0, −χ cos(X−s sin Y), −χ cos Y)로 두고 ‖U−V‖₂/√𝒱 &lt; 1/√L, ‖ΔU‖₂/√𝒱 ≤ √1.5, ‖ΔV‖₂/√𝒱 ≤ 126√2를 사용합니다. 부분적분으로 |y−‖∇V‖₂²| ≤ ‖U−V‖₂ ‖Δ(U+V)‖₂입니다. 전이층 오차 24²·31/L을 더해 |y/𝒱 − (1+s²/4)| &lt; 2<sup>−2041</sup>을 얻습니다. 화면에는 중심 근삿값을 표시합니다. 이 오차는 표시와 부동소수점 오차를 포함하지 않습니다.</p>
+<p>후기는 시각 s까지 강해가 계속된 경우에만 계산합니다. E₀ = ‖W‖₂², H = E₀²/(110592π⁴μ⁵), u = s/H, p = ‖U‖₂²/E₀, z = 2μH y/E₀로 둡니다. 원고의 에너지 감쇠 추정에 따르면 u₁ = 0.01447323에서 p ≤ r⁵, r = 0.65입니다. p′ = −z, z′ ≤ 2z³에서 v ≤ u이면 1/z(v) ≤ 1/z(u) + 2p(v)입니다. 따라서 −d[p(v)²+p(v)/z(u)]/dv ≥ 1이고 u−u₁ ≤ r¹⁰ + r⁵/z(u)입니다. z가 0이면 영해입니다.</p>
+<p>q = 0.027936 &gt; u₁+r¹⁰을 써서 u &gt; q인 경우 G/c<sub>μ</sub> ≤ 2r⁵√(h/H)/(u−q)를 얻습니다. H₀ = 𝒱²/(110592π⁴μ⁵)로 쓰면 H₀ ≤ H ≤ (1+10<sup>−10</sup>)H₀입니다. 계산은 분자에 H₀, 분모에 H의 상한을 쓰며 경계에 여유를 둡니다. 이 상계는 시각 s에 도달했다는 증거가 될 수 없습니다.</p>
+<h3>주기 전단 비교와 수치 정밀도</h3>
+<p>공간 절단을 제거한 주기 전단장의 비점성 비교식 U = (sin Y, 0, sin(X−s sin Y))에 대해 푸리에–갈레르킨 계수 a′<sub>k</sub> = (a<sub>k+1</sub>−a<sub>k−1</sub>)/2를 |k| ≤ 64, 192로 각각 잘라 행렬 지수로 계산합니다. 초기 계수는 a₀ = 1이고 나머지는 0입니다. 0 ≤ s ≤ 128에서 평균 기울기 제곱을 정확식 1+s²/4와 비교합니다. 표시용으로 평균에 𝒱를 곱합니다. 이 값은 전 공간 고정해를 대신하지 않습니다.</p>
+<p>시각과 크기를 2진 로그로 다루고 h를 원래 단위의 실수로 만들지 않습니다. n이 커지면 s는 T(1−2<sup>−n</sup>) 형태로 보존하며, 비교장과 초기 근삿식의 인자 s는 기계 정밀도에서 T와 같아질 수 있습니다. 모든 화면 수치와 CSV 출력은 근사이며 인증된 구간 연산 결과가 아닙니다. 이 사이트는 전 시간 3차원 직접 시뮬레이션을 수행하지 않습니다.</p>
+</div></details>
+<footer><span>MathScope &nbsp; / &nbsp; Navier–Stokes</span><span>정규화 시각 &nbsp; 2<sup>−13</sup> ≤ T ≤ 5.806688 × 10<sup>13574</sup></span></footer>
+</div>
+<script>
+'use strict';
+/*
+ * Periodic comparison only, without the spatial cutoff.
+ * U = (exp(-mu*s) sin Y, 0, Im(exp(iX) f(Y,s))), f(Y,0) = 1.
+ * f_s = mu(f_YY - f) - i exp(-mu*s) sin(Y) f.
+ * All 1D norms below use dY/(2 pi).  Mean gradient energy is
+ * (exp(-2 mu s) + ||f||^2 + ||f_Y||^2)/2.
+ *
+ * The code evaluates the inviscid Galerkin evolution. No tiny mu goes into
+ * a binary64 variable. For the exact periodic PDE, g = exp(-is sin Y)
+ * solves the inviscid equation. The forcing of w = f - g has norm at most
+ * mu(1+s)^2 and derivative norm at most mu(3s+4s^2+s^3).
+ * L2 contraction and differentiating the equation yield
+ * ||w|| <= mu(1+s)^3/3 and
+ * ||w_Y|| <= integral_0^s (||w|| + 2mu(1+u)^3) du <= mu(1+s)^4.
+ * Since ||f||, ||g|| <= 1 and ||f_Y||, ||g_Y|| <= s, the periodic
+ * mean differs from 1+s^2/4 by <= 3mu(1+s)^5 < 2^(-4068) on [0,128]
+ * at mu=2^(-4105). This excludes truncation, roundoff and cutoff errors.
+ */
+const shear = (() => {
+  // c'_k=(c_{k+1}-c_{k-1})/2 on [-N,N] with zero exterior coefficients.
+  // The sine basis diagonalizes the path matrix after c_k=i^k d_k.
+  // d_k=mean_m cos(k theta_m) exp(i s cos(theta_m)),
+  // theta_m=(m+1/2) pi/(N+1), m=0,...,N. Pair theta and pi-theta.
+  function truncation(N) {
+    const half=N/2, M=N+1, freq=new Float64Array(half);
+    const basis=new Float64Array(N*half), even=new Float64Array(half), odd=new Float64Array(half);
+    for(let m=0;m<half;m++){
+      freq[m]=Math.cos((m+0.5)*Math.PI/M);
+      for(let k=1;k<=N;k++){
+        let a=((2*m+1)*k)%(4*M);
+        if(a>2*M) a=4*M-a;
+        const cos=a===M?0:Math.cos(Math.min(a,2*M-a)*Math.PI/(2*M))*(a>M?-1:1);
+        basis[(k-1)*half+m]=cos*(2*k/M);
+      }
+    }
+    return s=>{
+      for(let m=0;m<half;m++){
+        const x=s*freq[m];
+        odd[m]=Math.sin(x);
+        // The constant Fourier coefficient does not enter ||f_Y||.
+        // Subtract 1 in cos(x) for accuracy near zero. Center node vanishes.
+        even[m]=-2*Math.sin(x/2)**2;
+      }
+      let energy=0;
+      for(let k=N;k>0;k--){
+        const vec=k%2?odd:even, start=(k-1)*half;
+        let sum=0;
+        for(let m=0;m<half;m++) sum+=basis[start+m]*vec[m];
+        energy+=sum*sum;
+      }
+      // The truncated skew-adjoint ODE conserves ||f||^2=1 exactly.
+      return 1+energy;
+    };
+  }
+  const high=truncation(192), low=truncation(64), cache=new Map();
+  return s=>{
+    if(!Number.isFinite(s)||s<0||s>128) return null;
+    if(cache.has(s)) return cache.get(s);
+    const fine=high(s), coarse=low(s), exact=1+s*s/4;
+    const row=Object.freeze({fine,coarse,exact,error:Math.abs(fine-exact),gap:Math.abs(fine-coarse)});
+    if(cache.size>=4096) cache.clear();
+    cache.set(s,row);
+    return row;
+  };
+})();
+const $=id=>document.getElementById(id), log=Math.log2, pow=x=>2**x, L10=log(10);
+const A=-13, MAX='5.806688e13574', MIN='0.0001220703125', B=log(5.806688)+13574*L10;
+const V=12294+3*log(Math.PI), C=(log(6912)+4*log(Math.PI)-4105*3)/2;
+const H=45101+2*log(Math.PI)-log(27), Q=0.027936, R=.65**5, N=100000;
+const count=n=>n.toLocaleString('en-US'), bound=(v,l,h)=>Math.min(h,Math.max(l,v));
+const put=(id,txt)=>$(id).textContent=txt, html=(id,txt)=>$(id).innerHTML=txt;
+const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const missing='—';
+function ribbon(){
+ let svg='<defs><linearGradient id="fog"><stop stop-color="#00baa1" stop-opacity="0"/><stop offset=".15" stop-color="#00c4aa" stop-opacity=".55"/><stop offset=".55" stop-color="#009b8b"/><stop offset=".85" stop-color="#04c49c" stop-opacity=".6"/><stop offset="1" stop-color="#00b998" stop-opacity="0"/></linearGradient></defs>';
+ for(let j=0;j<30;j++){
+  let d='';
+  for(let k=0;k<=240;k++){
+   let a=k/240, b=j/29-.5, t=2*Math.PI*a;
+   let y=71+Math.sin(2.6*t-1.42+b*2.9)*(20+12*Math.sin(t*1.2+3)) + b*(43*Math.sin(1.7*t-.6)+26*Math.cos(3*t+1.5)) + 13*Math.sin(4*t+3*b)*Math.sin(Math.PI*a);
+   d+=(k?'L':'M')+(a*870).toFixed(1)+','+y.toFixed(1);
+  }
+  svg+='<path d="'+d+'" fill="none" stroke="url(#fog)" stroke-width=".84" opacity=".68"/>';
+ }
+ html('wave',svg);
+}
+ribbon();
+// Decimal mantissa and exponent are split before conversion. No 10^13574 Number.
+function readLog(txt,zero=false){
+ const x=String(txt).trim().replace(/−/g,'-').replace(/\s*[×*]\s*10\s*\^\s*/,'e');
+ const m=/^\+?(\d{1,64})(?:\.(\d{0,64}))?(?:[eE]([+-]?\d{1,6}))?$/.exec(x);
+ if(!m)throw Error('양의 수를 입력하세요. 예시  1.25e3000');
+ const a=m[1]+(m[2]||''), first=a.search(/[1-9]/);
+ if(first<0){if(zero)return -Infinity;throw Error('T는 양수여야 합니다.')}
+ const power=Number(m[3]||0)+m[1].length-first-1;
+ const val=Number(a[first]+'.'+a.slice(first+1,first+18));
+ return log(val)+power*L10;
+}
+function parseTime(txt,hi=B){
+ const val=readLog(txt);
+ // Check exact decimal endpoints as well as logs, so rounded inputs cannot cross the range.
+ const [digits,exp='0']=String(txt).trim().replace(/−/g,'-').replace(/\s*[×*]\s*10\s*\^\s*/,'e').replace(/^\+/,'').split(/[Ee]/);
+ const all=digits.replace('.',''), first=all.search(/[1-9]/), sig=all.slice(first).padEnd(130,'0');
+ const dp=digits.split('.')[0].length-first-1+Number(exp);
+ if(dp< -4||dp===-4&&sig<'1220703125'.padEnd(130,'0')||dp>(hi===7?2:13574)||dp===(hi===7?2:13574)&&sig>(hi===7?'128':'5806688').padEnd(130,'0'))throw Error('시각이 허용 범위를 벗어났습니다.');
+ if(val<A-1e-13||val>hi+1e-13)throw Error('허용 범위는 '+MIN+' ~ '+(hi==7?'128':MAX)+'입니다.');
+ return bound(val,A,hi);
+}
+function decimal(x,d=5,rich=true){
+ if(x===null||x===undefined||Number.isNaN(x))return missing;
+ if(x===-Infinity)return '0';
+ let l=x/L10, e=Math.floor(l), coeff=+(10**(l-e)).toPrecision(d);
+ if(coeff>=10){e++;coeff=1}
+ if(e>=-3&&e<5)return String(+(pow(x)).toPrecision(d));
+ return rich?coeff+' × 10<sup>'+String(e).replace('-','−')+'</sup>':coeff+'e'+e;
+}
+function timeStr(x){return x===A?MIN:x===B?MAX:decimal(x,14,false)}
+function clampNear(t){return t<=A?A:t>=B?B:t}
+function fixedTime(t,n){
+ const delta=n>55?0:Math.log1p(-pow(-n))/Math.LN2;
+ const s=t+delta;
+ if(t<=A||(n<=50&&s<=A-1e-12)||(n===1&&t===-12)){
+   const sample=pow(s);
+   return {k:'early',y:V+Math.log1p(sample*sample/4)/Math.LN2};
+ }
+ // Under continuation only. Use H0 below the square root and inflate H0 in the denominator.
+ const u=pow(s-H-2e-10);
+ if(u>Q+1e-11){
+   let g=log(2*R)+(t-n-H)/2-log(u-Q);
+   return {k:'late',y:g+C-(t-n)/2};
+ }
+ return {k:'unknown',y:null};
+}
+function compute(t,n,kind=mode,data=null){
+ let h=t-n, s=t+(n>55?0:Math.log1p(-pow(-n))/Math.LN2), o;
+ if(kind==='fixed')o=fixedTime(t,n);
+ else if(kind==='periodic'){
+   const m=shear(Math.min(128,pow(s)));o={k:'periodic',y:V+log(m.fine),m};
+ }else o={k:'data',y:data?.y??null};
+ const g=o.y===null?null:h/2+o.y;
+ return {...o,t,n,s,h,g,ratio:g===null?null:g-C,need:C-h/2};
+}
+let mode='fixed', t=A, n=36890, entry=MIN, samples=[], group=0, pos=0, timer=0, playing='', frame=[], current=null, graph=null;
+const titles={early:'초기 추정',unknown:'미판정',late:'조건부 상계',periodic:'주기 모형',data:'사용자 표본'};
+const dataMode=()=>mode==='data', cmp=()=>mode==='periodic', hi=()=>cmp()?7:B;
+const records=()=>samples[group]?.points||[];
+function currentRow(){
+ return dataMode()?records()[pos]||null:compute(t,n);
+}
+function switchMode(next){
+ stop();mode=next;
+ document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===mode));
+ $('csv').hidden=!dataMode();$('dataset').hidden=!dataMode();$('timeEntry').hidden=dataMode();put('fail','');
+ if(dataMode()){group=0;pos=0;syncCursor()}
+ else{t=cmp()?log(72):A;entry=cmp()?'72':MIN;n=cmp()?36904:36890}
+ setup();refresh();
+}
+function syncCursor(){
+ if(!dataMode())return;
+ t=samples[group]?.t??A;entry=samples[group]?.id??MIN;n=records()[pos]?.n??1;
+}
+function stop(){if(timer)clearInterval(timer);timer=0;playing='';buttons()}
+function buttons(){
+ for(const a of ['T','N']){
+  let active=playing===a,el=$('play'+a);el.classList.toggle('on',active);
+  el.innerHTML=icon(active?'pause':'play')+(active?'일시정지':a==='T'?'<i>T</i> 이동':'<i>h</i> 줄이기');
+ }
+}
+function pick(id,list,handler){
+ const el=$(id);el.replaceChildren();
+ list.forEach(([text,v])=>{let b=document.createElement('button');b.innerHTML=text;b.onclick=()=>{stop();handler(v)};el.appendChild(b)});
+}
+function inputTime(v){
+ try{const x=parseTime(v,hi());put('fail','');t=x;entry=timeStr(x);if(typeof v==='string'&&/^[\d.eE+\-]+$/.test(v.trim()))entry=v.trim().replace(/^\+/,'');refresh()}
+ catch(err){put('fail',err.message);$('time').value=entry}
+}
+function setN(v){
+ n=bound(Math.round(Number(v))||1,1,N);
+ if(dataMode()){let pts=records();pos=0;for(let i=1;i<pts.length;i++)if(Math.abs(pts[i].n-n)<Math.abs(pts[pos].n-n))pos=i;syncCursor()}
+ refresh();
+}
+function setTbyIndex(i){
+ if(dataMode()){group=i;pos=0;syncCursor();setup()}
+ else{t=bound(A+(hi()-A)*i/N,A,hi());if(i===N)t=hi();entry=timeStr(t)}
+ refresh()
+}
+function setup(){
+ const file=dataMode(),p=cmp(),pts=records();
+ put('timeHint',file?'파일에 포함된 시각':'로그 눈금');
+ $('ts').max=file?Math.max(samples.length-1,1):N;$('ns').min=file?0:1;$('ns').max=file?Math.max(pts.length-1,1):N;
+ for(const id of ['ts','playT'])$(id).disabled=file&&samples.length<2;
+ for(const id of ['ns','playN','n'])$(id).disabled=file&&pts.length<2;
+ $('dataset').disabled=file&&!samples.length;
+ for(const id of ['download','exportN','exportT'])$(id).disabled=file&&!samples.length;
+ html('tLabels',file?'<span>첫 시각</span><span>'+samples.length+'개 시각</span>':'<span>2<sup>−13</sup></span>'+(p?'<span>2<sup>−3</sup></span><span>128</span>':'<span>10<sup>6785</sup></span><span>5.806688 × 10<sup>13574</sup></span>'));
+ html('nLabels',file?'<span>'+(pts[0]?.n??'—')+'</span><span>'+(pts.at(-1)?.n??'—')+'</span>':'<span>1</span><span>50,000</span><span>100,000</span>');
+ if(file){
+   pick('tPicks',samples.length?[['첫 시각',0],['마지막 시각',samples.length-1]]:[],setTbyIndex);
+ }else{
+   pick('tPicks',p?[['시작',MIN],['4','4'],['72','72'],['128','128']]:[['시작',MIN],['68','68'],['10<sup>6000</sup>','1e6000'],['끝',MAX]],v=>{
+    inputTime(v);
+   })
+ }
+ $('scan').hidden=file;put('scanResult','');
+ put('exportN',file?'선택한 시각의 표본 저장':'현재 T의 100,000단계 저장');
+ put('exportT',file?'전체 표본 저장':'T 로그 스캔 저장');
+ put('tableInfo',file?'불러온 표본만 표시합니다. 같은 T에서 n이 증가하는 순서입니다.':'아래 표는 현재 단계 주변의 값입니다. T 로그 스캔은 n을 고정하고 양 끝점을 포함한 401개 로그 등간격 시각을 저장합니다. 미판정 값은 공란입니다.');
+}
+function animate(a){
+ if(playing===a){stop();return}stop();playing=a;buttons();
+ if(a==='T'){
+  const last=dataMode()?samples.length-1:N;
+  let i=dataMode()?group:Math.round(N*(t-A)/(hi()-A));
+  if(i===last){i=0;setTbyIndex(0)}
+  timer=setInterval(()=>{
+    i=Math.min(last,i+(dataMode()?1:250));setTbyIndex(i);if(i>=last)stop();
+  },dataMode()?550:54);
+ }else{
+  if(dataMode()&&pos>=records().length-1){pos=0;syncCursor();refresh()}
+  if(!dataMode()&&n>=N)setN(1);
+  timer=setInterval(()=>{
+    if(dataMode()){pos++;syncCursor();refresh();if(pos===records().length-1)stop()}
+    else{
+     const close=Math.abs(current.ratio??1e9)<15;
+     let step=close||n<32?1:Math.min(200,Math.max(1,Math.floor(Math.abs(current.ratio??1e9))));
+     setN(n+step);if(n>=N)stop();
+    }
+  },dataMode()?320:85)
+ }
+}
+function range(id,v){
+ const el=$(id);el.value=v;el.style.setProperty('--value',100*(el.value-el.min)/(el.max-el.min)+'%');
+}
+function nShortcuts(){
+ if(dataMode()){
+  const pts=records();pick('nPicks',pts.length?[['첫 표본',pts[0].n],['마지막 표본',pts.at(-1).n]]:[],setN);return
+ }
+ let target;
+ if(cmp())target=Math.ceil(t+2*(V+log(1+pow(2*t)/4)-C));
+ else if(t<=A)target=36881;
+ else if(fixedTime(t,N).k==='late'){
+   let a=1,b=N;
+   while(a<b){let m=(a+b)>>1,rec=compute(t,m);if(rec.ratio!==null&&rec.ratio<0)b=m;else a=m+1}target=b;
+ }
+ pick('nPicks',target?[['1',1],[count(target-1),target-1],[count(target),target],['끝',N]]:[['1',1],['1,000',1000],['50,000',50000],['끝',N]],setN);
+}
+function updateInfo(r){
+ const k=r?.k??'blank',late=k==='late',no=k==='unknown',isData=k==='data',p=cmp();
+ put('status',titles[k]||'파일 대기');$('status').className='tag'+(no||late?' amber':p||dataMode()?' grey':'');
+ put('plotTitle',no?'판정에 필요한 기울기':isData?'표본별 판정비':'간격에 따른 판정비');
+ let leg=late?'조건부 상계':no?'임계값 y*/𝒱':p?'주기 전단 · 192':isData?'CSV 표본':'초기 추정';
+ html('legend',!r?'':(no?'<span class="leg ref">log₂(y*/𝒱) · 판정비가 1이 되는 기준</span>':
+  '<span class="leg '+(late?'cond':'')+'">log₂(G/c<sub>μ</sub>) · '+leg+'</span><span class="leg ref">판정비 1</span>'));
+ $('info').className=no||late||p||isData?'warn':'';
+ put('gName',late?'판정량 G 상계':p?'모형 G':'판정량 G');
+ html('rName',late?'판정비 상계':p?'모형 G / c<sub>μ</sub>':'판정비 G / c<sub>μ</sub>');
+ html('h',r?decimal(r.h):missing);html('g',decimal(r?.g));html('ratio',decimal(r?.ratio));
+ let title='',desc='',extra='';
+ if(!r){title='파일에서 관측값을 선택하세요.';desc='같은 시각에 여러 간격을 넣으면 각 표본의 판정비를 계산합니다.'}
+ else{
+  const sText=n>48?'T(1 − 2<sup>−'+n+'</sup>)':decimal(r.s,7);
+  const yText=no?'미판정':(late?'상계 ':'')+decimal(r.y,6);
+  extra='<b>관측점 s</b> &nbsp;'+sText+'　 <b>'+(p?'모형 ':'')+'y(s)</b> &nbsp;'+yText+'　 <b>임계값 y* = c<sub>μ</sub>/√h</b> &nbsp;'+decimal(r.need,6);
+  if(k==='early'){
+   title=t<=A?'초기 원고의 추정을 적용하면 G는 0으로 수렴합니다.':'이 표본은 초기 추정 범위 안에 있습니다.';
+   desc=t<=A?'고정한 T에서 n이 2 증가할 때마다 G가 거의 절반으로 줄어듭니다. 초기 원고를 적용한 근삿값이며, 전 시간의 정칙성은 미판정입니다.':'간격을 더 줄이면 초기 추정 범위를 벗어납니다. 이 표본만으로 T에서의 극한을 알 수 없습니다.';
+  }else if(late){
+   title='강해가 관측점 s까지 이어졌을 때의 상계입니다.';
+   desc='이 조건에서 상계는 h를 줄이면 0에 가까워집니다. 초기부터 이 구간까지 정칙성이 유지됐는지는 확인되지 않았습니다.';
+  }else if(no){
+   title='이 시각에는 고정해의 기울기 자료가 없습니다.';
+   desc='주황색 선은 판정비가 1이 되는 기준입니다. 실제 G와 극한은 미판정으로 둡니다. CSV 분석에서 직접 계산한 기울기 적분값을 불러올 수 있습니다.';
+  }else if(p){
+   title='공간 절단을 제거한 비점성 주기 전단 모형입니다.';
+   desc='전 공간 고정해와 구별하기 위해 별도 탭에서 계산합니다. 두 절단 차수의 차이는 수치 진단용이며 오차 상계로 쓸 수 없습니다.';
+   const f=x=>x===0?'표시 정밀도에서 0':x.toPrecision(7);
+   extra+='<br><b>평균 기울기 제곱</b>　64차 '+f(r.m.coarse)+'　192차 '+f(r.m.fine)+'　정확식 '+f(r.m.exact)+'<br><b>절단 간 차이</b>　'+f(r.m.gap)+'　 <b>192차와 정확식의 차이</b>　'+f(r.m.error);
+  }else{
+   title='파일에서 읽은 유한 표본입니다.';
+   desc='수치가 작아져도 극한이나 해의 연장은 확정할 수 없습니다. 입력 자료의 원방정식, 오차와 정칙 구간은 별도로 확인해야 합니다.';
+   const prev=records()[pos-1];
+   if(prev&&Number.isFinite(prev.ratio)&&Number.isFinite(r.ratio)){
+    const slope=(prev.ratio-r.ratio)/(n-prev.n);
+    extra+='<br><b>직전 표본과의 Δlog₂G / Δlog₂h</b>　'+slope.toPrecision(6)+'　양수이면 이 두 점 사이에서 G가 감소했습니다.';
+   }
+  }
+ }
+ put('headline',title);put('explain',desc);html('extra',extra);
+}
+function refresh(){
+ current=currentRow();
+ if(dataMode())$('dataset').value=group;
+ else if(document.activeElement!==$('time')||playing)$('time').value=entry;
+ $('n').value=current?n:'';
+ range('ts',dataMode()?group:Math.round((t-A)/(hi()-A)*N));
+ range('ns',dataMode()?pos:n);
+ $('ts').setAttribute('aria-valuetext',entry);$('ns').setAttribute('aria-valuetext',String(n));
+ nShortcuts();updateInfo(current);
+ if(dataMode())frame=records().slice(Math.max(0,pos-75),pos+76);
+ else{
+  let start=bound(Math.floor((n-25)/10)*10,1,N-50);
+  frame=Array.from({length:51},(_,i)=>compute(t,start+i));
+ }
+ draw();if($('rows').open)table();
+}
+function draw(){
+ const el=$('chart'),box=el.getBoundingClientRect(),W=box.width,Hh=box.height;
+ if(!W||!Hh)return;
+ $('tip').hidden=true;graph=null;
+ const tiny=W<480, grid='#dfe8ed',ink='#52697d',warm='#de7226',textSize=tiny?10.2:12;
+ el.setAttribute('viewBox','0 0 '+W+' '+Hh);
+ function txt(x,y,v,anchor='middle',fill=ink,weight=450,size=textSize){return '<text x="'+x+'" y="'+y+'" fill="'+fill+'" font-size="'+size+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+v+'</text>'}
+ function line(x1,y1,x2,y2,stroke=grid,dash='',width=1){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>'}
+ if(!current){el.innerHTML=txt(W/2,Hh/2,'CSV 파일을 선택해 주세요.');return}
+ const unknown=current.k==='unknown',late=current.k==='late',col=unknown?warm:late?'#645cac':'#008f7e';
+ const value=x=>unknown?x.need-V:x.ratio;
+ const pts=frame.filter(r=>unknown||Number.isFinite(r.ratio));
+ if(!pts.length){el.innerHTML=txt(W/2,Hh/2,'0인 표본은 로그 축에 표시할 수 없습니다.');return}
+ let xmin=frame[0].n,xmax=frame.at(-1).n;if(xmin===xmax){xmin=Math.max(0,xmin-1);xmax++}
+ let vals=pts.map(value),vmin=Math.min(...vals),vmax=Math.max(...vals);
+ if(!unknown&&vmin<10&&vmax>-10){vmin=Math.min(0,vmin);vmax=Math.max(0,vmax)}
+ const pad=Math.max((vmax-vmin)*.1,.2),raw=(vmax-vmin+2*pad)/5.4,mag=10**Math.floor(Math.log10(raw));
+ const step=[1,2,2.5,5,10].find(a=>a*mag>=raw)*mag;
+ let bottom=Math.floor((vmin-pad)/step)*step,top=Math.ceil((vmax+pad)/step)*step;
+ const l=tiny?47:62,r=W-(tiny?19:30),a=18,b=Hh-41;
+ const x=u=>l+(u-xmin)/(xmax-xmin)*(r-l),y=v=>a+(top-v)/(top-bottom)*(b-a);
+ const f=v=>Math.abs(v)<step/1e4?'0':Math.abs(v)>=100000?v.toExponential(1):String(+v.toFixed(2)).replace('-','−');
+ let o='<defs><linearGradient id="shade" x2="0%" y2="100%"><stop stop-color="'+col+'" stop-opacity=".12"/><stop offset="100%" stop-color="'+col+'" stop-opacity=".008"/></linearGradient></defs>';
+ for(let i=0;i<=Math.round((top-bottom)/step);i++){
+  let v=bottom+i*step;
+  o+=line(l,y(v),r,y(v))+txt(l-9,y(v)+4,f(v),'end');
+ }
+ let marks=Math.max(1,Math.min(tiny?3:W<680?4:5,xmax-xmin));
+ for(let i=0;i<=marks;i++){
+  const m=xmin+Math.round((xmax-xmin)*i/marks);
+  o+=line(x(m),a,x(m),b)+txt(x(m),b+17,count(m),i===marks?'end':i===0?'start':'middle');
+  if(i<marks&&xmax-xmin>=2*marks)o+=line(x(m)+(r-l)/marks/2,a,x(m)+(r-l)/marks/2,b,'#eef3f6')
+ }
+ o+=txt((l+r)/2,Hh-2,'간격 단계 n  →','middle',ink,600);
+ if(!unknown&&bottom<=0&&top>=0){
+  o+=line(l,y(0),r,y(0),warm,'6 5',1.7);
+  o+=txt(r-5,y(0)-7,'G / cμ = 1','end','#bb580f',600);
+ }
+ const coords=pts.map(p=>[x(p.n),y(value(p))]);
+ if(!dataMode()&&pts.length>1){
+  let path=coords.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join('');
+  if(!unknown)o+='<path d="'+path+' L'+coords.at(-1)[0]+' '+b+' L'+coords[0][0]+' '+b+' Z" fill="url(#shade)"/>';
+  o+='<path d="'+path+'" stroke="'+col+'" fill="none" stroke-width="2.7" stroke-linecap="round" '+(unknown?'stroke-dasharray="6 5"':'')+'/>';
+ }
+ if(dataMode()||pts.length===1)coords.forEach(([xx,yy])=>o+='<circle cx="'+xx+'" cy="'+yy+'" r="3.3" fill="'+col+'"/>');
+ if(Number.isFinite(value(current))){
+  const cy=y(value(current)),cx=x(n);
+  o+=line(cx,a,cx,b,col,'3 4',1.1);
+  o+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="'+col+'" opacity=".13"/><circle cx="'+cx+'" cy="'+cy+'" r="5.2" fill="'+col+'" stroke="white" stroke-width="2"/>';
+  const w=tiny?79:92,xx=bound(cx+12+w<=r?cx+12:cx-w-12,l,r-w),yy=bound(cy-35,a,b-24);
+  o+='<rect x="'+xx+'" y="'+yy+'" rx="5" width="'+w+'" height="24" fill="'+col+'"/>'+txt(xx+w/2,yy+16,'n = '+count(n),'middle','white',650);
+ }
+ el.innerHTML=o;graph={l,r,xmin,xmax,pts,unknown};
+ el.setAttribute('aria-label',($('plotTitle').textContent)+' · '+titles[current.k]+' · n '+n+' · '+(unknown?'기준값 '+decimal(current.need,6,false):'판정비 '+decimal(current.ratio,6,false))+'. 좌우 키로 단계를 바꿉니다.');
+}
+function nearest(ev){
+ if(!graph)return null;
+ const g=graph,x=ev.clientX-$('chart').getBoundingClientRect().left, m=g.xmin+(x-g.l)/(g.r-g.l)*(g.xmax-g.xmin);
+ return g.pts.reduce((a,b)=>Math.abs(a.n-m)<=Math.abs(b.n-m)?a:b);
+}
+$('chart').onpointermove=e=>{
+ const a=nearest(e);if(!a||playing)return;
+ const tip=$('tip'),rect=$('chart').getBoundingClientRect();tip.hidden=false;
+ tip.innerHTML='n = '+count(a.n)+'　 h ≈ '+decimal(a.h,4)+'<br>'+(graph.unknown?'y* ≈ '+decimal(a.need,5):(a.k==='late'?'판정비 상계 ≈ ':'판정비 ≈ ')+decimal(a.ratio,6));
+ tip.style.left=bound(e.clientX-rect.left+12,0,rect.width-tip.offsetWidth)+'px';
+ tip.style.top=bound(e.clientY-rect.top-tip.offsetHeight-12,0,rect.height-tip.offsetHeight)+'px'
+};
+$('chart').onpointerleave=()=>$('tip').hidden=true;
+$('chart').onclick=e=>{const a=nearest(e);if(a){stop();setN(a.n)}};
+$('chart').onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();stop();const d=e.key==='ArrowLeft'?-1:1;if(dataMode()){pos=bound(pos+d,0,Math.max(0,records().length-1));syncCursor();refresh()}else setN(n+d)};
+function table(){
+ let pts=frame.filter(x=>dataMode()||Math.abs(x.n-n)<=5);
+ const lines=pts.map(a=>'<tr class="'+(a.n===n?'selected':'')+'"><td><button data-n="'+a.n+'">'+count(a.n)+'</button></td><td>'+decimal(a.h)+'</td><td>'+decimal(a.y)+'</td><td>'+decimal(a.g)+'</td><td>'+decimal(a.ratio)+'</td><td>'+titles[a.k]+'</td></tr>');
+ html('samples','<table><thead><tr><th>n</th><th>h</th><th>y</th><th>G</th><th>G / cμ</th><th>자료 구분</th></tr></thead><tbody>'+lines.join('')+'</tbody></table>');
+ $('samples').querySelectorAll('button').forEach(x=>x.onclick=()=>{stop();setN(+x.dataset.n)});
+}
+function download(file,content){
+ const url=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function save(all,batch=false){
+ stop();
+ // All numerical CSV columns are plain decimal/scientific values, no formulas.
+ let lines=['T,n,source,log2_T,log2_h,log10_y,log10_G,log2_G_over_c,log10_y_critical,y,G,G_over_c,periodic_mean_64,periodic_mean_192,periodic_mean_exact'];
+ const names={early:'early_estimate',unknown:'unknown',late:'conditional_upper_bound',periodic:'periodic_inviscid',data:'input_sample'};
+ const num=x=>x===null?'':x===-Infinity?'-Inf':x;
+ function row(a,name){
+  const m=a.m;
+  lines.push([name,a.n,names[a.k],a.t,a.h,num(a.y===null?null:a.y/L10),num(a.g===null?null:a.g/L10),num(a.ratio),a.need/L10,...[a.y,a.g,a.ratio].map(v=>v===null?'':decimal(v,12,false)),m?.coarse,m?.fine,m?.exact].join(','))
+ }
+ if(dataMode()){for(let v of (all?samples:[samples[group]]))v.points.forEach(a=>row(a,v.id))}
+ else if(batch){
+  const levels=[1,2,4,8,9,16,18,19,32,64,128,256,512,1024,2048,4096,8192,16384,32768,36880,36881,45094,45095,50000,65536,80000,100000];
+  const stats={early:0,late:0,unknown:0,periodic:0};
+  for(let i=0;i<=400;i++){
+   const x=i===400?hi():A+(hi()-A)*i/400;
+   for(let j of levels){const a=compute(x,j);stats[a.k]++;row(a,timeStr(x))}
+  }
+  put('scanResult','401개 시각 × 27단계 · '+(cmp()?'주기 모형 '+count(stats.periodic)+'개':('초기 추정 '+count(stats.early)+'개, 조건부 상계 '+count(stats.late)+'개, 미판정 '+count(stats.unknown)+'개'))+'. CSV에서 각 계산값을 확인하세요.');
+ }
+ else if(all){
+  for(let i=0;i<=400;i++){let x=i===400?hi():A+(hi()-A)*i/400;row(compute(x,n),timeStr(x))}
+ }else{for(let i=1;i<=N;i++)row(compute(t,i),entry)}
+ download('MathScope_'+mode+'_'+(batch?'T_n':all?'T':'n')+'.csv',lines.join('\r\n')+'\r\n');
+}
+function parseCSV(text){
+ let lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+ const clean=x=>x.trim().replace(/^"(.*)"$/,'$1').trim();
+ const fields=row=>row.split(',').map(clean);
+ const head=fields(lines.shift()).map(x=>x.toLowerCase()).join(',');
+ if(!['t,n,log10_y','t,n,y'].includes(head))throw Error('첫 줄은 T,n,log10_y 또는 T,n,y여야 합니다.');
+ if(!lines.length||lines.length>100000)throw Error('표본을 1개에서 100,000개까지 넣어 주세요.');
+ let groups=new Map();
+ lines.forEach((line,i)=>{
+  if(!line.trim())return;
+  try{
+   const v=fields(line),[id,a,b]=v;
+   if(v.length!==3||!/^[+]?(?:\d+)(?:\.\d*)?(?:e[+-]?\d+)?$/i.test(id)||id.length>50||!/^\d+$/.test(a)||+a<1||+a>N)throw Error('T와 1~100000 사이의 정수 n, y 값을 확인하세요.');
+   const x=parseTime(id),key=id.replace(/^\+/,'');
+   let y;
+   if(head.endsWith('log10_y')){
+    if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(b)||!Number.isFinite(+b)||Math.abs(+b)>1e6)throw Error('log10_y는 절댓값 10⁶ 이하의 유한한 수여야 합니다.');
+    y=Number(b)*L10
+   }else y=readLog(b,true);
+   if(!groups.has(key))groups.set(key,{id:key,t:x,pts:new Map()});
+   const group=groups.get(key);if(group.pts.has(+a))throw Error('같은 T, n이 두 번 나왔습니다.');
+   group.pts.set(+a,compute(x,+a,'data',{y}));
+  }catch(err){throw Error((i+2)+'행 · '+err.message)}
+ });
+ if(!groups.size)throw Error('표본이 없습니다.');
+ if(groups.size>10000)throw Error('서로 다른 T는 10,000개까지 가능합니다.');
+ return [...groups.values()].sort((a,b)=>a.t-b.t).map(g=>({id:g.id,t:g.t,points:[...g.pts.values()].sort((a,b)=>a.n-b.n)}))
+}
+function loadSamples(rows){
+ stop();samples=rows;group=pos=0;syncCursor();
+ const el=$('dataset');el.replaceChildren();
+ rows.forEach((r,i)=>el.add(new Option(r.id,i)));if(!rows.length)el.add(new Option('파일 선택 대기',''));
+ put('loaded',rows.length?count(rows.length)+'개 시각 · '+count(rows.reduce((s,b)=>s+b.points.length,0))+'개 표본':'');put('filemsg','');
+ $('remove').hidden=!rows.length;setup();refresh();
+}
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{if(f.size>12000000)throw Error('12 MB 이하 CSV를 선택하세요.');const data=parseCSV(await f.text());if(dataMode())loadSamples(data)}
+ catch(err){put('filemsg',err.message)}finally{e.target.value=''}
+};
+$('pick').onclick=()=>{stop();$('file').click()};
+$('template').onclick=()=>download('MathScope_input.csv','T,n,log10_y\r\n');
+$('remove').onclick=()=>loadSamples([]);
+$('download').onclick=$('exportN').onclick=()=>save(false);
+$('exportT').onclick=()=>save(true);
+$('scan').onclick=()=>save(false,true);
+$('dataset').onchange=e=>{stop();setTbyIndex(+e.target.value)};
+$('playN').onclick=()=>animate('N');$('playT').onclick=()=>animate('T');
+$('reset').onclick=()=>switchMode(mode);
+$('ts').oninput=e=>{stop();put('fail','');setTbyIndex(+e.target.value)};
+$('ns').oninput=e=>{stop();if(dataMode()){pos=+e.target.value;syncCursor();refresh()}else setN(+e.target.value)};
+$('time').onchange=e=>inputTime(e.target.value.trim());
+$('n').onchange=e=>setN(e.target.value);
+for(let id of ['time','n']){
+ $(id).onfocus=stop;
+ $(id).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+}
+$('rows').ontoggle=()=>{if($('rows').open)table()};
+$('why').onclick=()=>{stop();$('theory').open=true;$('theory').scrollIntoView({block:'start'});$('theory').querySelector('summary').focus({preventScroll:true})};
+$('zoom').onclick=()=>{
+ const expanded=$('plot').classList.toggle('zoomed');$('zoom').setAttribute('aria-pressed',expanded);
+ $('zoom').querySelector('span').textContent=expanded?'축소':'확대';draw()
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('plot').classList.contains('zoomed'))$('zoom').click()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>switchMode(el.dataset.mode));
+new ResizeObserver(draw).observe($('plotArea'));
+$('dataset').add(new Option('파일 선택 대기',''));
+switchMode('fixed');
+</script>
+</body>
+</html>
