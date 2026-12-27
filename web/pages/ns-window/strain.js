@@ -241,7 +241,8 @@ const all10777 = (() => {
   const exclusionLabel = r => r.excluded ? '배제' : '배제 미확인';
   const interval = (r, name) => '[' + r[name+'_lo'] + ', ' + r[name+'_hi'] + ']';
   const cache = new Map();
-  let summary, latestSummary, reachSummary, pavSummary, windowSummary, current, selected, initialized = false, request = 0;
+  let summary, latestSummary, reachSummary, pavSummary, windowSummary, flowSummary;
+  let current, selected, initialized = false, request = 0;
   let filter = 'ALL', pFilter = 'ALL', priorityN = 'ALL', wanted = 1;
   let filtered, groups, times, activeGroup, renderedGroup;
 
@@ -354,7 +355,7 @@ const all10777 = (() => {
   }
 
   // 닫힌 구간 자체의 검사는 시각 1~399에만 적용한다. 초기 강해의 연장 검사는 별도로 보존한다.
-  function attachWindow(rows, data, source) {
+  function forEachWindow(rows, data, source, read) {
     const [header, ...lines] = data.text.trim().split(/\r?\n/);
     const fields = header.split(',');
     const columns = Object.fromEntries(fields.map((key,k) => [key,k]));
@@ -366,32 +367,56 @@ const all10777 = (() => {
       const r = rows[j];
       if (values.length !== fields.length || r.weakRegular ||
           ['original_id','i','T_display','n','grid'].some(key => get(key) !== r[key]) ||
-          ['regular_test','defect_test','growth_test','blowup_test'].some(key => get(key) !== 'UNKNOWN') ||
-          get('verdict') !== 'UNRESOLVED' || get('reason') !== 'NO_LOCAL_TRACE' ||
-          get('levels') !== '7' || get('pairs') !== '127' ||
+          ['regular_test','defect_test','growth_test'].some(key => get(key) !== 'UNKNOWN') ||
+          get('verdict') !== 'UNRESOLVED' || get('levels') !== '7' || get('pairs') !== '127') throw Error();
+      const bounds = name => {
+        const lo = get(name + '_lo'), hi = get(name + '_hi');
+        if (!lo || !hi || !Number.isFinite(+lo) || !Number.isFinite(+hi) || +lo > +hi) throw Error();
+        return '[' + lo + ', ' + hi + ']';
+      };
+      read(r, get, bounds, {
+        regular:get('regular_test'), defect:get('defect_test'), growth:get('growth_test'),
+        verdict:get('verdict'), levels:get('levels'), pairs:get('pairs')
+      });
+    });
+  }
+
+  function attachWindow(rows, data, source) {
+    forEachWindow(rows, data, source, (r, get, bounds, tests) => {
+      if (get('blowup_test') !== 'UNKNOWN' || get('reason') !== 'NO_LOCAL_TRACE' ||
           !/^\d+$/.test(get('depth_half')) || !/^\d+$/.test(get('depth_32')) ||
           +get('depth_32') < +get('depth_half')) throw Error();
-      const local = {
-        regular:get('regular_test'), defect:get('defect_test'), growth:get('growth_test'),
-        blowup:get('blowup_test'), verdict:get('verdict'), reason:get('reason'),
-        levels:get('levels'), pairs:get('pairs'), half:get('depth_half'), depth:get('depth_32'),
+      r.localWindow = {
+        ...tests, blowup:get('blowup_test'), reason:get('reason'),
+        half:get('depth_half'), depth:get('depth_32'),
         blocked:get('first_level_blocked') === 'YES', covered:get('covered_64'),
-        defectHits:get('defect_hits'), growthHits:get('growth_hits')
+        defectHits:get('defect_hits'), growthHits:get('growth_hits'),
+        log2_h:bounds('log2_h'), log2_cost:bounds('log2_cost'), log2_ratio:bounds('log2_ratio')
       };
-      for (const name of ['log2_h','log2_cost','log2_ratio']) {
-        const lo = get(name + '_lo'), hi = get(name + '_hi');
-        if (!lo || !hi || !(+lo <= +hi)) throw Error();
-        local[name] = '[' + lo + ', ' + hi + ']';
-      }
-      r.localWindow = local;
+    });
+  }
+
+  // 적분 추정에 쓰인 상수들의 이진 로그 구간을 읽고, 비어 있는 직접 측정값은 그대로 둔다.
+  function attachFlow(rows, data, source) {
+    if (data.stats.full_field_integrated !== 0 || data.stats.tested_cells !== data.stats.rows * 127 ||
+        data.stats.binary_scale_checks !== data.stats.rows * 7) throw Error();
+    forEachWindow(rows, data, source, (r, get, bounds, tests) => {
+      if (get('dns_status') !== 'NOT_RESOLVED' || get('gap_levels') !== '7' ||
+          get('D_measured') !== '' || get('W_measured') !== '' ||
+          get('binary_lower') !== '0' || get('binary_upper') !== '1') throw Error();
+      r.flow = {
+        ...tests, dns:get('dns_status'), binary:'{' + get('binary_lower') + ', ' + get('binary_upper') + '}',
+        saved:bounds('log2_saved'), low:bounds('log2_low_D'), margin:bounds('log2_margin'),
+        cutoff:bounds('log2_R'), pad:bounds('log2_pad_saved'), cost:bounds('log2_p0')
+      };
     });
   }
 
   async function readGrid(grid) {
-    const [{report, stats, text}, latest, reach, pav, windows] = await Promise.all([
+    const [{report, stats, text}, latest, reach, pav, windows, flow] = await Promise.all([
       checkedCSV('all10777', grid, summary), checkedCSV('decision', grid, latestSummary),
       checkedCSV('reach', grid, reachSummary), checkedCSV('pav', grid, pavSummary),
-      checkedCSV('window', grid, windowSummary)
+      checkedCSV('window', grid, windowSummary), checkedCSV('flow', grid, flowSummary)
     ]);
     const [header, ...lines] = text.trim().split(/\r?\n/);
     const fields = header.split(',');
@@ -420,7 +445,9 @@ const all10777 = (() => {
     attachDecision(rows, latest, report.source_sha256);
     attachReach(rows, reach, report.source_sha256);
     attachWindow(rows, windows, report.source_sha256);
+    attachFlow(rows, flow, report.source_sha256);
     const result = {rows, stats, latestStats:latest.stats, reachStats:reach.stats, reach:reach.report,
+      flowStats:flow.stats, flowReport:flow.report,
       windowStats:windows.stats, windowBits:windows.report.bits, pav:attachPav(rows,pav,report.source_sha256)};
     cache.set(grid, result);
     summary = report;
@@ -428,6 +455,7 @@ const all10777 = (() => {
     reachSummary = reach.report;
     pavSummary = pav.report;
     windowSummary = windows.report;
+    flowSummary = flow.report;
     return result;
   }
 
@@ -441,6 +469,9 @@ const all10777 = (() => {
     }
     put('aCoverage', `조건 (P)가 참이면 ${count(pc.SUFFICIENT + pc.INSUFFICIENT)}개 표본에서 T를 지나 정칙해가 이어지고 극한은 0입니다. 선택한 간격에서 R < 1까지 얻는 표본은 ${count(pc.SUFFICIENT)}개입니다. 나머지 ${count(pc.INSUFFICIENT)}개는 이 상계가 충분하지 않습니다. 마지막 시각의 ${pc.OUTSIDE_HORIZON}개는 Tᵤ를 넘습니다.`);
     const time = $('aGrid').value === 'exact' ? '원식' : 'CSV 십진수';
+    const report = current.flowReport;
+    put('aFlowKernel', `저주파 범위를 반지름에 따라 ${report.shells}개로 나누고, 시간을 ${report.time_steps}개로 나눠 푸리에 열핵에서 얻은 상계를 적분했습니다.`);
+    put('aFlowCheck', `${time} 격자에서 적분 추정에 쓰인 수치 ${count(current.flowStats.values)}개를 Arb ${report.bits.join('·')}비트로 검산했습니다. 정밀도별 구간 ${count(current.flowStats.overlaps)}쌍이 모두 겹쳤습니다.`);
     $('allPane').querySelectorAll('.pavThrough').forEach(el => el.textContent = current.pav.report.through);
     $('allPane').querySelectorAll('.reachThrough').forEach(el => el.textContent = current.reach.through);
     $('allPane').querySelectorAll('.reachCut').forEach(el => el.textContent = current.reach.cut);
@@ -540,6 +571,24 @@ const all10777 = (() => {
     $('aNext').disabled = k === filtered.length - 1;
     $('aId').value = r.original_id;
     put('aNum', `표본 ${count(wanted)} · i = ${r.i}, n = ${n}`);
+    const flow = r.flow;
+    $('aFlow').hidden = !flow;
+    if (flow) {
+      put('aFlowBinary', flow.binary);
+      put('aFlowSaved', flow.saved);
+      put('aFlowLow', flow.low);
+      put('aFlowMargin', flow.margin);
+      put('aFlowCutoff', flow.cutoff);
+      put('aFlowPad', flow.pad);
+      put('aFlowCost', flow.cost);
+      put('aFlowDns', flow.dns);
+      put('aFlowRegular', flow.regular);
+      put('aFlowDefect', flow.defect);
+      put('aFlowGrowth', flow.growth);
+      put('aFlowVerdict', flow.verdict);
+      put('aFlowLevels', flow.levels);
+      put('aFlowPairs', flow.pairs);
+    }
     const local = r.localWindow;
     $('aWindow').hidden = !local;
     $('aWindowVerdict').classList.toggle('amber', !!local);
@@ -705,7 +754,7 @@ const all10777 = (() => {
       $('allResults').hidden = false;
     } catch {
       if (token !== request) return;
-      summary = latestSummary = reachSummary = pavSummary = windowSummary = null;
+      summary = latestSummary = reachSummary = pavSummary = windowSummary = flowSummary = null;
       cache.delete(grid);
       put('allMessage', '전체 검산 자료를 확인하지 못했습니다. 네트워크와 파일 버전을 확인해 주세요.');
       $('allRetry').hidden = false;

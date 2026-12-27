@@ -2,6 +2,12 @@
 
 [공개 관측기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#galerkin)에서 시각과 간격을 선택할 수 있다. 서면 연구 노트이며 외부 검토 전이다.
 
+## 초기 모드 적분과 후기 구간의 소산·성장 재검사
+
+[웹에서 구간 선택](https://leegahuyn.github.io/MathScopeCompute/ns-window/#all10777) · [검사 결과와 증명](flow.md) · [초기 계산](flow_core.md) · [이진 극한 판정](flow_gap.md) · [원식 표](flow_exact.csv) · [십진수 표](flow_printed.csv) · [독립 검산](flow_check.log)
+
+전 공간 해의 초기 누적 소산량을 위아래로 제한했다. 후기 10,773개 구간에서는 열핵 적분과 에너지 추정으로 얻은 범위를 각각 검사했다. 직접수치모사로 후기 속도장을 확보한 구간은 없으며 새 정칙·비정칙 인증은 각각 0개다. 두 값을 갖는 극한 판정의 증명과 유한 단계에서 종료를 보장하지 못하는 이유를 기록했다. 기존 정칙 4개는 유지된다.
+
 ## 10,773개 구간에 직접 적용한 양방향 판정기
 
 [공개 구간 선택기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#all10777) · [검사 방법과 증명](window.md) · [판정기](window_guard.py) · [전수 실행](window.py) · [원식 결과](window_exact.csv) · [십진수 결과](window_printed.csv) · [요약](window_summary.json)

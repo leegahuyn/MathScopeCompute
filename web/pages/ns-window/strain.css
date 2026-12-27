@@ -84,8 +84,25 @@
 #allPane .aUpdate h3 {font-size:16px;color:#005c52;margin:0 0 3px}
 #allPane .aUpdate .actions {flex:none;flex-direction:column;gap:6px}
 #allPane .aUpdate a {color:#005c52;font-weight:600}
-#allPane .aWindowLinks {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
-#allPane .aWindowLinks a {white-space:nowrap}
+#allPane .aFlowLinks {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+#allPane .aFlowLinks a {white-space:nowrap}
+#aFlowDnsTotal {margin-top:4px}
+#aFlow {margin:14px 0;padding-bottom:13px;border-bottom:1px solid #d9e4ea;font-size:14px;line-height:1.6;color:#344c60}
+#aFlow .row {margin-bottom:6px;gap:5px 12px}
+#aFlow h3 {color:var(--navy)}
+.aFlowLimit {font-size:13px}
+.aFlowLimit b {display:inline-block;color:#783d0a;font:600 14px var(--mono)}
+.aFlowMetrics {display:grid;grid-template-columns:max-content 1fr;align-items:stretch;background:#f0f6f8;border-radius:8px;margin:10px 0 0;padding:2px 14px}
+.aFlowMetrics dt,.aFlowMetrics dd {padding:8px 0;color:var(--navy)}
+.aFlowMetrics dt {font-weight:620}
+.aFlowMetrics dt span {display:block;color:#006457;font-weight:550}
+.aFlowMetrics dd {margin:0;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:0 6px;padding-left:14px}
+.aFlowMetrics dt:not(:first-child),.aFlowMetrics dd:not(:first-of-type) {border-top:1px solid #d6e3e9}
+#aFlowDetails {margin:10px 0 0}
+#aFlowDetails summary {padding:9px 13px;font-size:14px}
+#aFlowDetails .summary {padding:0 13px 5px}
+#aFlowDetails .aFlowExample {padding:8px 12px;background:#f3f3fc;border-radius:7px;color:#393e78}
+#aFlowCheck {font-size:13px}
 #allPane .aWindow {margin:14px 0;padding-bottom:14px;border-bottom:1px solid #d9e4ea;color:#344c60;line-height:1.65;font-size:14px}
 #allPane .aWindow h3 {margin:0 0 5px;font-size:16px;color:var(--navy)}
 .aWindowTests {display:grid;grid-template-columns:1fr max-content;align-items:baseline;column-gap:8px;margin:10px 0;padding:5px 13px;background:#f6f8fa;border-radius:8px}
@@ -158,7 +175,7 @@
   #allPane .aUpdate h3 {font-size:15px}
   #allPane .aUpdate .actions {flex-direction:row;margin-top:8px;gap:12px}
   #allPane .aLatest {font-size:13px}
-  #allPane .aPav,#allPane .aWindow {font-size:13px}
+  #allPane .aPav,#allPane .aWindow,#aFlow {font-size:13px}
   .aWindowTests,.aWindowBounds {padding:6px 10px}
   #allPane .allCategories {grid-template-columns:repeat(3,1fr)}
   #allPane .allCategories button {font-size:13px;padding:8px 10px}
@@ -215,6 +232,10 @@
   .aReach .aMesh {padding:9px 11px}
 }
 @media(max-width:680px), (min-width:861px) and (max-width:994px){
+  .aFlowMetrics {grid-template-columns:1fr;padding:2px 10px}
+  .aFlowMetrics dt {display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;padding:8px 0 0}
+  .aFlowMetrics dd {display:block;padding:2px 0 8px}
+  .aFlowMetrics dd:not(:first-of-type) {border:0}
   .aGap {grid-template-columns:1fr;gap:5px}
   .aGap div {display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:2px 6px}
   .aReachTests {grid-template-columns:1fr;gap:2px}
