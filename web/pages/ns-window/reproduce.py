@@ -16,6 +16,9 @@ def run(*args):
     subprocess.run([sys.executable,*args],check=True)
 run('bulk.py','--json','bulk.json')
 run('certificate.py',src)
+run('boundary.py','--json','boundary.json')
+run('seed_pressure.py')
+run('local_check.py',src)
 if '--all' in sys.argv:
     for grid in ['exact','printed']:
         for e in [0,512]:
