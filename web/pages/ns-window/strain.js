@@ -1,6 +1,21 @@
 'use strict';
 
 // 이 탭에서만 표본을 불러온다. 증명에 쓰이는 구간 끝점은 문자열 그대로 표시한다.
+async function checkedCSV(prefix, grid, summary) {
+  const [report, csv] = await Promise.all([
+    summary || fetch(prefix + '_summary.json', {cache:'no-cache'}).then(r => r.json()),
+    fetch(prefix + '_' + grid + '.csv', {cache:'no-cache'})
+  ]);
+  if (!csv.ok) throw Error();
+  const stats = report.grids[grid], bytes = await csv.arrayBuffer();
+  if (window.crypto?.subtle) {
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const hex = Array.from(digest, b => b.toString(16).padStart(2, '0')).join('');
+    if (hex !== stats.sha256) throw Error();
+  }
+  return {report, stats, text: new TextDecoder().decode(bytes)};
+}
+
 const strain = (() => {
   const status = {
     CERTIFIED_REGULAR: '정칙성 인증',
@@ -44,18 +59,8 @@ const strain = (() => {
   }
 
   async function fetchGrid(grid) {
-    const [report, csv] = await Promise.all([
-      summary || fetch('strain_summary.json', {cache:'no-cache'}).then(r => r.json()),
-      fetch('strain_' + grid + '.csv', {cache:'no-cache'})
-    ]);
-    if (!csv.ok) throw Error();
-    const stats = report.grids[grid], bytes = await csv.arrayBuffer();
-    if (window.crypto?.subtle) {
-      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-      const hex = Array.from(digest, b => b.toString(16).padStart(2, '0')).join('');
-      if (hex !== stats.sha256) throw Error();
-    }
-    const data = parse(new TextDecoder().decode(bytes), grid, stats);
+    const {report, stats, text} = await checkedCSV('strain', grid, summary);
+    const data = parse(text, grid, stats);
     summary = report;
     cached.set(grid, data);
     return data;
@@ -219,4 +224,230 @@ const strain = (() => {
     ($('sGrid').value === 'exact' ? $('sExact') : $('sPrinted')).click();
   }
   return {open, explain, save};
+})();
+
+// 표본 순서는 i=1…399의 27단계와 i=400의 첫 4단계로 고정된다.
+const all10777 = (() => {
+  const categories = {
+    ORIGINAL_POSITIVE: '기존 문턱 양수',
+    IMPROVED_ONLY: '개선 문턱만 양수',
+    NONPOSITIVE: '두 문턱 모두 0 이하'
+  };
+  const tests = {
+    SUFFICIENT: '조건부로 1 미만',
+    INSUFFICIENT: '상계 불충분',
+    OUTSIDE_HORIZON: '적용 범위 밖'
+  };
+  const interval = (r, name) => '[' + r[name+'_lo'] + ', ' + r[name+'_hi'] + ']';
+  const cache = new Map();
+  let summary, current, selected, initialized = false, request = 0;
+  let filter = 'ALL', pFilter = 'ALL', wanted = 1;
+  let filtered, groups, times, activeGroup, renderedGroup;
+
+  async function readGrid(grid) {
+    const {report, stats, text} = await checkedCSV('all10777', grid, summary);
+    const [header, ...lines] = text.trim().split(/\r?\n/);
+    const fields = header.split(',');
+    if (lines.length !== stats.rows || stats.rows !== 10777 || stats.time_groups !== 400 ||
+        stats.unresolved !== stats.rows || stats.regular !== 0 || stats.blowup !== 0) throw Error();
+    const counts = {...stats.category_counts}, pCounts = {...stats.p_counts};
+    const rows = lines.map((line, j) => {
+      const values = line.split(',');
+      if (values.length !== fields.length) throw Error();
+      const r = Object.fromEntries(fields.map((name, k) => [name, values[k]]));
+      if (r.grid !== grid || +r.original_id !== j+1 || +r.i !== Math.floor(j/27)+1 ||
+          r.T_display !== GDB.T[r.i] || +r.n !== GDB.levels[j%27] ||
+          !Object.hasOwn(categories, r.category) || !Object.hasOwn(tests, r.p_test) ||
+          r.status !== 'UNRESOLVED' || r.actual_Lambda_upper !== '' ||
+          [r.continued_to_s,r.actual_R_lt_1,r.continued_to_T,r.actual_limit,
+           r.entry_test,r.regular_test,r.blowup_test].some(v => v !== 'UNKNOWN') ||
+          !r.log2_y_critical_lo || !r.log2_y_critical_hi || !r.log2_y_blowup_lo || !r.log2_y_blowup_hi ||
+          !r.log2_blowup_cost_lo || !r.log2_blowup_cost_hi ||
+          (r.p_test === 'OUTSIDE_HORIZON') !== (r.i === '400') ||
+          (r.log2_R_if_P_hi === '') !== (r.i === '400')) throw Error();
+      counts[r.category]--;
+      pCounts[r.p_test]--;
+      return r;
+    });
+    if ([...Object.values(counts),...Object.values(pCounts)].some(v => v !== 0)) throw Error();
+    const result = {rows, stats};
+    cache.set(grid, result);
+    summary = report;
+    return result;
+  }
+
+  function renderSummary() {
+    const stats = current.stats, pc = stats.p_counts;
+    for (const btn of $('allPane').querySelectorAll('[data-category]')) {
+      const key = btn.dataset.category;
+      btn.querySelector('b').textContent = count(key === 'ALL' ? stats.rows : stats.category_counts[key]) + '개';
+      btn.setAttribute('aria-pressed', filter === key);
+    }
+    put('aCoverage', `조건 (P)가 참이면 ${count(pc.SUFFICIENT + pc.INSUFFICIENT)}개 표본에서 T를 지나 정칙해가 이어지고 극한은 0입니다. 선택한 간격에서 R < 1까지 얻는 표본은 ${count(pc.SUFFICIENT)}개입니다. 나머지 ${count(pc.INSUFFICIENT)}개는 이 상계가 충분하지 않습니다. 마지막 시각의 ${pc.OUTSIDE_HORIZON}개는 Tᵤ를 넘습니다.`);
+    const time = $('aGrid').value === 'exact' ? '원식' : 'CSV 십진수';
+    put('aCheck', `${time} 격자에서 ${count(stats.overlap_pairs)}개 지표 값을 Arb ${summary.precision_bits.join('·')}비트로 계산했습니다. 정밀도별 구간 ${count(stats.precision_pairs)}쌍이 모두 겹쳤습니다. 이는 표본별 산술 검산입니다.`);
+  }
+
+  function applyFilters() {
+    renderSummary();
+    const matches = current.rows.filter(r => filter === 'ALL' || r.category === filter);
+    $('aFilter').replaceChildren(new Option('전체 · ' + count(matches.length) + '개', 'ALL'));
+    for (const [code,label] of Object.entries(tests)) {
+      const total = matches.filter(r => r.p_test === code).length;
+      const option = new Option(label + ' · ' + count(total) + '개', code);
+      option.disabled = total === 0;
+      $('aFilter').add(option);
+    }
+    $('aFilter').value = pFilter;
+    filtered = matches.filter(r => pFilter === 'ALL' || r.p_test === pFilter);
+    groups = new Map();
+    filtered.forEach((row, k) => {
+      if (!groups.has(row.i)) groups.set(row.i, []);
+      groups.get(row.i).push(k);
+    });
+    times = [...groups.keys()];
+    const timeOptions = times.map(i => new Option(i + ' · ' + GDB.T[i], i));
+    $('aT').replaceChildren(...timeOptions);
+    $('aTR').max = Math.max(1, times.length - 1);
+    $('aTR').disabled = times.length === 1;
+    put('aFirst', 'i = ' + times[0]);
+    put('aLast', times.length === 1 ? '' : 'i = ' + times[times.length-1]);
+    put('aMatches', count(filtered.length) + '개 표본 · ' + times.length + '개 시각');
+    show(Math.max(0, filtered.findIndex(r => +r.original_id === wanted)));
+  }
+
+  function renderRows() {
+    if (!$('aTable').open || !activeGroup) return;
+    const body = $('aRows');
+    if (renderedGroup === activeGroup) {
+      Array.from(body.children).forEach((tr,j) => tr.classList.toggle('selected', activeGroup[j] === selected));
+      return;
+    }
+    body.replaceChildren();
+    for (const k of activeGroup) {
+      const r = filtered[k], tr = body.insertRow();
+      const button = document.createElement('button');
+      button.textContent = count(+r.original_id);
+      button.onclick = () => {
+        show(k);
+        $('aNum').scrollIntoView({block:'start'});
+        $('aNum').focus({preventScroll:true});
+      };
+      tr.insertCell().append(button);
+      for (const value of [count(+r.n), interval(r,'B_plus'), tests[r.p_test], r.entry_test, r.regular_test, r.blowup_test]) tr.insertCell().textContent = value;
+      tr.classList.toggle('selected', k === selected);
+    }
+    renderedGroup = activeGroup;
+  }
+
+  function show(k) {
+    selected = k;
+    const r = filtered[k], n = count(+r.n);
+    wanted = +r.original_id;
+    const group = groups.get(r.i);
+    if (group !== activeGroup) {
+      activeGroup = group;
+      $('aN').replaceChildren(...group.map(pos => new Option('n = ' + count(+filtered[pos].n), filtered[pos].n)));
+      $('aT').value = r.i;
+      range('aTR', $('aT').selectedIndex);
+      $('aTR').setAttribute('aria-valuetext', 'i = ' + r.i);
+      put('aIndex', ($('aT').selectedIndex+1) + ' / ' + times.length);
+      put('aTableTitle', `같은 시각의 간격별 표본 비교 · i = ${r.i} · ${group.length}개`);
+    }
+    $('aN').value = r.n;
+    html('aPoint', 's = T(1 − 2<sup>−' + n + '</sup>)<br>h ≈ ' + decimal((+r.log2_h_lo + +r.log2_h_hi)/2, 5));
+    $('aPrev').disabled = k === 0;
+    $('aNext').disabled = k === filtered.length - 1;
+    $('aId').value = r.original_id;
+    put('aNum', `표본 ${count(wanted)} · i = ${r.i}, n = ${n}`);
+    put('aStatus', '미판정 · ' + r.status);
+    put('aEntry', r.entry_test);
+    put('aRegular', r.regular_test);
+    put('aBlowup', r.blowup_test);
+    put('aCritical', interval(r, 'log2_y_critical'));
+    put('aBlowupY', interval(r, 'log2_y_blowup'));
+    put('aCost', interval(r, 'log2_blowup_cost'));
+    put('aLambda', r.actual_Lambda_upper || 'UNKNOWN');
+    put('aReached', r.continued_to_s);
+    put('aRatio', r.actual_R_lt_1);
+    put('aBeyond', r.continued_to_T);
+    put('aLimit', r.actual_limit);
+    put('aOld', interval(r, 'B'));
+    put('aPlus', interval(r, 'B_plus'));
+    put('aCategory', categories[r.category]);
+    put('aAdvice', r.category === 'NONPOSITIVE'
+      ? 'Λₛ는 음수가 될 수 없으므로 Λₛ < B⁺를 적용할 수 없습니다. 실제 R의 하한은 알 수 없습니다.'
+      : '해가 s까지 정칙이고 Λₛ < B⁺이면 R < 1입니다. 실제 Λₛ가 문턱보다 작은지는 미확인입니다.');
+    const outside = r.p_test === 'OUTSIDE_HORIZON';
+    put('aPTime', outside ? '적용 범위 밖' : '조건부 성립');
+    put('aPTest', tests[r.p_test]);
+    put('aPExplanation', outside ? '마지막 관측 시각은 적용 범위 Tᵤ를 넘습니다. 이 조건으로는 정칙시간이나 판정비를 판단할 수 없습니다.' :
+      r.p_test === 'SUFFICIENT' ? '조건 (P)가 참이면 T를 지나 해가 이어지고 이 간격의 판정비도 1 미만입니다.' :
+      '조건 (P)가 참이면 T를 지나 해가 이어집니다. 이 간격의 상계가 1 이상이어도 실제 R의 크기는 결정되지 않습니다.');
+    $('aPBound').hidden = outside;
+    put('aPBound', outside ? '' : '조건부 상계 R ≤ Jₚ b · log₂(Jₚ b) ∈ ' + interval(r, 'log2_R_if_P'));
+    put('aLow', r.log2_stopped_low_last_hi);
+    put('aLoss', r.log2_loss_floor_lo);
+    renderRows();
+  }
+
+  function locate(id, grid) {
+    wanted = id;
+    filter = pFilter = 'ALL';
+    $('aGrid').value = grid;
+  }
+
+  function init() {
+    $('allPane').querySelectorAll('[data-category]').forEach(btn => {
+      btn.onclick = () => {filter = btn.dataset.category; pFilter = 'ALL'; applyFilters();};
+    });
+    $('aFilter').onchange = e => {pFilter = e.target.value; applyFilters();};
+    $('aT').onchange = e => show(groups.get(e.target.value)[0]);
+    $('aTR').oninput = e => show(groups.get(times[+e.target.value])[0]);
+    $('aN').onchange = e => show(activeGroup[e.target.selectedIndex]);
+    $('aPrev').onclick = () => show(selected - 1);
+    $('aNext').onclick = () => show(selected + 1);
+    $('aTable').ontoggle = renderRows;
+    $('aRead').onclick = explain;
+    $('aReset').onclick = () => {locate(1, 'exact'); open();};
+    $('aJump').onsubmit = e => {
+      e.preventDefault();
+      locate(+$('aId').value, $('aGrid').value);
+      applyFilters();
+    };
+    $('aGrid').onchange = $('allRetry').onclick = open;
+    initialized = true;
+  }
+
+  async function open() {
+    if (!initialized) init();
+    const grid = $('aGrid').value, token = ++request;
+    $('allResults').hidden = $('allRetry').hidden = true;
+    $('allLoad').hidden = false;
+    put('allMessage', '전체 검산 자료를 불러오고 있습니다.');
+    try {
+      const data = cache.get(grid) || await readGrid(grid);
+      if (token !== request) return;
+      current = data;
+      applyFilters();
+      $('allLoad').hidden = true;
+      $('allResults').hidden = false;
+    } catch {
+      if (token !== request) return;
+      summary = null;
+      cache.delete(grid);
+      put('allMessage', '전체 검산 자료를 확인하지 못했습니다. 네트워크와 파일 버전을 확인해 주세요.');
+      $('allRetry').hidden = false;
+    }
+  }
+
+  function explain() {
+    $('aTheory').open = true;
+    $('aTheory').scrollIntoView({block:'start'});
+    $('aTheory').querySelector('summary').focus({preventScroll:true});
+  }
+  function save() {
+    ($('aGrid').value === 'exact' ? $('aExact') : $('aPrinted')).click();
+  }
+  return {open, explain, save, locate};
 })();

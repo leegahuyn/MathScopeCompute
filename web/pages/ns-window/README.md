@@ -2,6 +2,19 @@
 
 [공개 관측기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#galerkin)에서 시각과 간격을 선택할 수 있다. 서면 연구 노트이며 외부 검토 전이다.
 
+## 10,777개 양방향 구간 검사
+
+[전체 구간 탐색기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#all10777) · [연구 보고서](post20.md) · [초기구간 증명](post20_early.md) · [재시작 증명](post20_restart.md) · [판정 코드](post20_interval.py) · [검산 요약](all10777_summary.json) · [실행 기록](post20_manifest.json)
+
+정칙성과 첫 폭발을 구분하는 증가량의 극한을 도출하고, 양쪽의 충분조건을 독립적으로 검사한다. 정칙성 0개, 첫 폭발 0개, 미판정 10,777개다. 원식과 CSV 십진 시각을 별도로 검산했다. 실제 최대 정칙시간은 0.14665보다 길고 그때까지 부호 있는 조건 (P)가 성립한다. 후기의 (P)는 미증명이다.
+
+Python 3.11 이상에서 이 폴더의 원본 CSV를 포함해 실행하면 이전 검산도 함께 재현된다.
+
+~~~sh
+python -m pip install -r requirements.txt
+python post20.py > post20.log
+~~~
+
 ## 누적 변형률 후속 연구
 
 [누적 변형률 탐색기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#strain)에서 원식과 십진수 격자의 양의 문턱 3,622개를 시각 399개로 묶어 비교한다. 전체 10,777개에서 개선 문턱이 추가로 양수가 된 두 점은 요약에 따로 기록했다. 실제 후기 정칙성 인증과 폭발 인증은 모두 0개다.

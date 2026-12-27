@@ -506,7 +506,9 @@ class Builder:
         # Publish only the observer and its reviewed data, never local scratch outputs.
         for name in ("index.html", "strain.js", "strain.css", "strain_exact.csv",
                      "strain_printed.csv", "strain_summary.json", "strain_data.json",
-                     "strain.log", "dec.log"):
+                     "strain.log", "dec.log", "all10777_summary.json",
+                     "all10777_data.json", "all10777_exact.csv", "all10777_printed.csv",
+                     "post20.log"):
             self.write(f"ns-window/{name}", (REPO / "web/pages/ns-window" / name).read_bytes())
         self.write("migration-manifest.json", json_bytes(self.manifest))
         return {"pages": len(self.manifest["pages"]), "original_assets": len(self.manifest["assets"]),

@@ -1,0 +1,293 @@
+{
+  "schema_version": 2,
+  "claim_id": "MathScopeCompute/ns-window/post20",
+  "repository": {
+    "commit": "ac97f87a35341b8c288d173f02379f409980c5e1",
+    "dirty": true
+  },
+  "command": [
+    "python",
+    "post20.py"
+  ],
+  "environment": {
+    "hardware": "x86_64",
+    "software": [
+      {
+        "name": "Python",
+        "version": "3.12.14"
+      },
+      {
+        "name": "python-flint",
+        "version": "0.9.0"
+      },
+      {
+        "name": "sympy",
+        "version": "1.14.0"
+      },
+      {
+        "name": "mpmath",
+        "version": "1.3.0"
+      }
+    ]
+  },
+  "mathematics": {
+    "assertion_tested": "실제 강해 초기구간, 멈춘 적분과 생산률 부등식의 상수, 양방향 구간 검사의 10,777행 및 두 격자별 107,766개 지표 대조",
+    "coefficient_domain": "유리수, SymPy 기호식, Arb 실수 구간 및 독립 Decimal 근사",
+    "conventions": "시각 원식과 출력 시각은 별도 계산. 엔스트로피는 y/2. h는 독립 보존.",
+    "inputs": [
+      "MathScope_fixed_T_n.csv",
+      "requirements.txt",
+      "reproduce.py",
+      "bulk.py",
+      "certificate.py",
+      "boundary.py",
+      "seed_pressure.py",
+      "local_check.py",
+      "strain_check.py",
+      "strain_pressure.py",
+      "obstruction_check.py",
+      "strain_band.py",
+      "dec3622.py",
+      "post20.py",
+      "post20_algebra.py",
+      "post20_bounds.py",
+      "post20_decimal.py",
+      "post20_early.py",
+      "post20_grid.py",
+      "post20_interval.py",
+      "post20_restart.py"
+    ],
+    "bounds": {
+      "all_rows": 10827,
+      "unknown_rows": 10777,
+      "samples_each_grid": 10777,
+      "times": 400,
+      "bits": [
+        300,
+        600,
+        1200
+      ],
+      "extra_constant_bits": 1200,
+      "decimal_digits": 115
+    },
+    "non_claims": [
+      "후기 해를 계산하지 않았고 정칙성 또는 폭발을 인증하지 않는다."
+    ]
+  },
+  "randomness": {
+    "used": false,
+    "generator": "",
+    "seed": null
+  },
+  "run": {
+    "started_at": "2026-12-27T05:23:50.702880+00:00",
+    "runtime_seconds": 48.222,
+    "exit_status": 0,
+    "status": "completed",
+    "resource_limits": {
+      "memory_bytes": null,
+      "cpu_seconds": null,
+      "max_cores": null,
+      "max_threads": null
+    }
+  },
+  "outputs": [
+    {
+      "path": "strain_summary.json",
+      "sha256": "d9c72c37ec763a2e95832b247ba5d13c5eeba9c1129221a173f55a84704f7149",
+      "kind": "result"
+    },
+    {
+      "path": "strain_exact.csv",
+      "sha256": "37b919c4ae771296b3c3ab888427e9256b0dfad554eb8b36ee1e44b9c8b8647b",
+      "kind": "result"
+    },
+    {
+      "path": "strain_printed.csv",
+      "sha256": "2ce53f3b4fc38765395edea7578105e260e5891fb6f231d8684d0ef59a971a5d",
+      "kind": "result"
+    },
+    {
+      "path": "strain_data.json",
+      "sha256": "86101af8174a9350e91ed17ac2cd8d4789bc88f79ec8f59a54f4d7ba56a3bd4b",
+      "kind": "result"
+    },
+    {
+      "path": "pressure.log",
+      "sha256": "642659806b676f37cdbb0433b2649ce6dccf9af3534ee28154a4f4870ae7f2e6",
+      "kind": "log"
+    },
+    {
+      "path": "obstruction.log",
+      "sha256": "69aca5c9f0b40ac68524d652f4a98c2fa7b043c078e9b0ea0c0829b3afba9022",
+      "kind": "log"
+    },
+    {
+      "path": "strain.log",
+      "sha256": "d9c72c37ec763a2e95832b247ba5d13c5eeba9c1129221a173f55a84704f7149",
+      "kind": "log"
+    },
+    {
+      "path": "dec.log",
+      "sha256": "cc591117d1350c2fca8976004d935da83d0ed027c479619f54a2248f2df8b245",
+      "kind": "log"
+    },
+    {
+      "path": "reproduce.log",
+      "sha256": "8874c3b3362855ade4926e57283f3dd3f7f41b0bcdb09d59216f0faa2d833f28",
+      "kind": "log"
+    },
+    {
+      "path": "all10777_exact.csv",
+      "sha256": "db17293ae507ad02a95d08b6a26c15a3a05eb086d85e353e13ab5ad93ed77720",
+      "kind": "result"
+    },
+    {
+      "path": "all10777_printed.csv",
+      "sha256": "b56ccbba3e5adbfcd9e318abcbafb663f8f43f814677644b3cf33e511a7c04ce",
+      "kind": "result"
+    },
+    {
+      "path": "all10777_data.json",
+      "sha256": "90c2896e9bbad5eebbeb2c1c31fb89ca562730bec8c152bbb7852c040d80e0d8",
+      "kind": "result"
+    },
+    {
+      "path": "all10777_summary.json",
+      "sha256": "4711ab24e3ab2e48494ca2c7321579d6b12edaadaaeab98c492ec66fad893d41",
+      "kind": "result"
+    },
+    {
+      "path": "post20.log",
+      "sha256": "186d33cc36c3a313ec9e70404f0c63a3122ebb6cb60f5ba1f8fdfe7e709184ba",
+      "kind": "log"
+    }
+  ],
+  "checks": [
+    "모든 계산 입력의 실행 전후 해시 일치",
+    "두 격자의 키·플래그 일치",
+    "세 정밀도별 구간 중첩 및 독립 Decimal 대조",
+    "실제 초기구간 검사와 분리된 인공 입력으로 경계와 충돌 검증"
+  ],
+  "result": "각 격자별 323,298쌍이 중첩된다. 정칙성 0개, 첫 폭발 0개, 미판정 10,777개. 초기 정칙구간은 0.14665까지다.",
+  "residual_risks": [
+    "서면 해석학 증명은 형식 검증 전이다. Decimal은 구간 인증이 아니다."
+  ],
+  "input_artifacts": [
+    {
+      "path": "MathScope_fixed_T_n.csv",
+      "sha256": "60feb7395b7fdcc5ba33f325c5f322b0d74c94231ac38fd3d0968cf0487c29c8",
+      "sha256_after": "60feb7395b7fdcc5ba33f325c5f322b0d74c94231ac38fd3d0968cf0487c29c8"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "7517bf2f0ffd9bdeac2c7681673f71bfd4620d55253ac55151a56e27ae1fe8af",
+      "sha256_after": "7517bf2f0ffd9bdeac2c7681673f71bfd4620d55253ac55151a56e27ae1fe8af"
+    },
+    {
+      "path": "reproduce.py",
+      "sha256": "e6acf9c03bd95991bf28437d7879cc4ccceb83e55e4f36fae9d3e38aecd95f93",
+      "sha256_after": "e6acf9c03bd95991bf28437d7879cc4ccceb83e55e4f36fae9d3e38aecd95f93"
+    },
+    {
+      "path": "bulk.py",
+      "sha256": "fb413fa2e466cd55cbcac54f50bace7efd9db88374e8821b7827e71ddaf80241",
+      "sha256_after": "fb413fa2e466cd55cbcac54f50bace7efd9db88374e8821b7827e71ddaf80241"
+    },
+    {
+      "path": "certificate.py",
+      "sha256": "03133cefb3c78f7676eb48bc98b9d1c3d7d9320e23deadca5cbfb485a0f2544b",
+      "sha256_after": "03133cefb3c78f7676eb48bc98b9d1c3d7d9320e23deadca5cbfb485a0f2544b"
+    },
+    {
+      "path": "boundary.py",
+      "sha256": "ae208927abcbec7bf5fa1960926b9621b14d079eb5be41f827aaadd267760a4d",
+      "sha256_after": "ae208927abcbec7bf5fa1960926b9621b14d079eb5be41f827aaadd267760a4d"
+    },
+    {
+      "path": "seed_pressure.py",
+      "sha256": "6a838386b5006effcbf6ad9b3e123f6d25755b12326dcc5250f083424c2bceb2",
+      "sha256_after": "6a838386b5006effcbf6ad9b3e123f6d25755b12326dcc5250f083424c2bceb2"
+    },
+    {
+      "path": "local_check.py",
+      "sha256": "d394733b6f55ad0e443e2716627ec5197126dcfbe9eb89e1f3ddba1dd421fdfc",
+      "sha256_after": "d394733b6f55ad0e443e2716627ec5197126dcfbe9eb89e1f3ddba1dd421fdfc"
+    },
+    {
+      "path": "strain_check.py",
+      "sha256": "b6645ad87c8a47924b4e772dde9ffff60c169e4964a83d2287017394cf8e326f",
+      "sha256_after": "b6645ad87c8a47924b4e772dde9ffff60c169e4964a83d2287017394cf8e326f"
+    },
+    {
+      "path": "strain_pressure.py",
+      "sha256": "a5ed8791d0aa544f0801f17732170d18fb7c6494f6548801e935aea16a7a0624",
+      "sha256_after": "a5ed8791d0aa544f0801f17732170d18fb7c6494f6548801e935aea16a7a0624"
+    },
+    {
+      "path": "obstruction_check.py",
+      "sha256": "9b09ec22a36fc3a81435355c01137830ebc081bdb15bc30a29806fc9e66e4799",
+      "sha256_after": "9b09ec22a36fc3a81435355c01137830ebc081bdb15bc30a29806fc9e66e4799"
+    },
+    {
+      "path": "strain_band.py",
+      "sha256": "1e338a321f5f7d77e98304fd41e9fcf1160455518b103dd426b2879a03e10e90",
+      "sha256_after": "1e338a321f5f7d77e98304fd41e9fcf1160455518b103dd426b2879a03e10e90"
+    },
+    {
+      "path": "dec3622.py",
+      "sha256": "032f90f1ad71f9204ecd9b21a2925084ea16d3aa15d3547b6a821250148bab43",
+      "sha256_after": "032f90f1ad71f9204ecd9b21a2925084ea16d3aa15d3547b6a821250148bab43"
+    },
+    {
+      "path": "post20.py",
+      "sha256": "f5b9f95665f8a02f4276f97aa0a950fda1b81e058b72ae6717c06adf2581b211",
+      "sha256_after": "f5b9f95665f8a02f4276f97aa0a950fda1b81e058b72ae6717c06adf2581b211"
+    },
+    {
+      "path": "post20_algebra.py",
+      "sha256": "0e45d751554658ca6d76ecd193681a03451f5eb3844ec0d0452be23aeb0fa827",
+      "sha256_after": "0e45d751554658ca6d76ecd193681a03451f5eb3844ec0d0452be23aeb0fa827"
+    },
+    {
+      "path": "post20_bounds.py",
+      "sha256": "ee212e2bd702821f72817ff156b7260ff3eced46c3b354b7de478d26eb07f24c",
+      "sha256_after": "ee212e2bd702821f72817ff156b7260ff3eced46c3b354b7de478d26eb07f24c"
+    },
+    {
+      "path": "post20_decimal.py",
+      "sha256": "53f1360dd45e3b91dfbecaec768c692d963177bc5bc2fb47f653e71eaf524cb5",
+      "sha256_after": "53f1360dd45e3b91dfbecaec768c692d963177bc5bc2fb47f653e71eaf524cb5"
+    },
+    {
+      "path": "post20_early.py",
+      "sha256": "a6a7417d9b616e2977d1df4da3449b17ca3d1dd6a5760466a10581e78ccc6f12",
+      "sha256_after": "a6a7417d9b616e2977d1df4da3449b17ca3d1dd6a5760466a10581e78ccc6f12"
+    },
+    {
+      "path": "post20_grid.py",
+      "sha256": "b7cc791a5c5676ad1c4bbe6e1b4ea630c608fcf510f00502ed42cbf839a410e4",
+      "sha256_after": "b7cc791a5c5676ad1c4bbe6e1b4ea630c608fcf510f00502ed42cbf839a410e4"
+    },
+    {
+      "path": "post20_interval.py",
+      "sha256": "a88e19ab2b48d3fdf5442f10deebd31c48fa79c9ea569460d114f0304752b773",
+      "sha256_after": "a88e19ab2b48d3fdf5442f10deebd31c48fa79c9ea569460d114f0304752b773"
+    },
+    {
+      "path": "post20_restart.py",
+      "sha256": "94bacfbdd92994bbbf427d2b296a2b5ca351b16b52ba98171404d5aa571cd0ce",
+      "sha256_after": "94bacfbdd92994bbbf427d2b296a2b5ca351b16b52ba98171404d5aa571cd0ce"
+    }
+  ],
+  "declared_results": [
+    "strain_summary.json",
+    "strain_exact.csv",
+    "strain_printed.csv",
+    "strain_data.json",
+    "all10777_exact.csv",
+    "all10777_printed.csv",
+    "all10777_data.json",
+    "all10777_summary.json"
+  ]
+}
