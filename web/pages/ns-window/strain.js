@@ -241,8 +241,8 @@ const all10777 = (() => {
   const exclusionLabel = r => r.excluded ? '배제' : '배제 미확인';
   const interval = (r, name) => '[' + r[name+'_lo'] + ', ' + r[name+'_hi'] + ']';
   const cache = new Map();
-  let summary, latestSummary, reachSummary, current, selected, initialized = false, request = 0;
-  let filter = 'ALL', pFilter = 'ALL', wanted = 1;
+  let summary, latestSummary, reachSummary, pavSummary, current, selected, initialized = false, request = 0;
+  let filter = 'ALL', pFilter = 'ALL', priorityN = 'ALL', wanted = 1;
   let filtered, groups, times, activeGroup, renderedGroup;
 
   // 후속 결과는 기존 충분조건과 구분하고, 원자료와 표본 번호가 일치할 때만 결합한다.
@@ -306,10 +306,57 @@ const all10777 = (() => {
     if (rows.filter(r => !r.excluded && r.bridge).length !== reach.stats.bridge) throw Error();
   }
 
+  // 우선 대상은 이전 계산에서 s까지의 가정만으로 T 이후 연장이 따라오는 구간이다.
+  // 시각 400의 네 구간은 별도의 후기 정칙성 증명이 있으므로 대상에서 제외한다.
+  function attachPav(rows, pav, source) {
+    const [header, ...lines] = pav.text.trim().split(/\r?\n/);
+    const fields = header.split(',');
+    const columns = Object.fromEntries(fields.map((name,j) => [name,j]));
+    const metrics = ['log2_entry_gap','log2_restart_y','log2_production_y','log2_loss_fraction',
+      'log2_h_over_d','log2_band_mass','log2_growth_y','log2_h','log2_s'];
+    const priorityMetrics = ['log2_pav_window','log2_stopped_R'];
+    if (pav.report.input_sha256 !== source || !(+pav.report.through > 0) ||
+        pav.stats.rows !== rows.length || lines.length !== rows.length) throw Error();
+    const priority = [];
+    rows.forEach((r,k) => {
+      const values = lines[k].split(',');
+      const get = name => values[columns[name]];
+      const target = r.i !== '400' && r.bridge;
+      if (values.length !== fields.length ||
+          ['original_id','i','n','grid','T_display','continued_to_s','continued_to_T'].some(key => get(key) !== r[key]) ||
+          get('initial_strong_status') !== r.status ||
+          get('first_blowup_in_window') !== (r.excluded ? 'EXCLUDED' : 'UNKNOWN') ||
+          get('all_Leray_Hopf_on_closed_window') !== (r.weakRegular ? 'CERTIFIED_REGULAR' : 'UNKNOWN') ||
+          get('priority') !== (target ? 'YES' : 'NO') || get('pav_certified_to_s') !== 'UNKNOWN') throw Error();
+      r.pav = {certified:get('pav_certified_to_s'), entry:get('continued_to_s'), end:get('continued_to_T'),
+        regular:get('regular_test'), blow:get('blowup_test'), tail:get('pav_tail_if_start'),
+        prior:get('prior_penetration'), small:get('band_small') === 'YES'};
+      if (get('band_small') !== (+get('log2_band_mass_hi') < -38 ? 'YES' : 'UNKNOWN') ||
+          (r.pav.small && !target)) throw Error();
+      if (r.pav.tail !== (target ? 'YES' : 'UNKNOWN') || r.pav.prior !== (target ? 'YES' : 'UNKNOWN')) throw Error();
+      if (!target && priorityMetrics.some(name => get(name+'_lo') !== '' || get(name+'_hi') !== '')) throw Error();
+      for (const name of target ? metrics.concat(priorityMetrics) : metrics) {
+        const lo = get(name+'_lo'), hi = get(name+'_hi');
+        if (!lo || !hi || !(+lo <= +hi)) throw Error();
+        r.pav[name] = '[' + lo + ', ' + hi + ']';
+      }
+      if (target) {
+        priority.push(r);
+        r.pav.rank = priority.length;
+        r.pav.csv = lines[k];
+      }
+    });
+    if (priority.length !== 985 || priority.length !== pav.report.priority ||
+        new Set(priority.map(r => r.i)).size !== 399) throw Error();
+    const band = priority.filter(r => r.pav.small);
+    if (band.length !== 422) throw Error();
+    return {priority, band, header, report:pav.report, stats:pav.stats};
+  }
+
   async function readGrid(grid) {
-    const [{report, stats, text}, latest, reach] = await Promise.all([
+    const [{report, stats, text}, latest, reach, pav] = await Promise.all([
       checkedCSV('all10777', grid, summary), checkedCSV('decision', grid, latestSummary),
-      checkedCSV('reach', grid, reachSummary)
+      checkedCSV('reach', grid, reachSummary), checkedCSV('pav', grid, pavSummary)
     ]);
     const [header, ...lines] = text.trim().split(/\r?\n/);
     const fields = header.split(',');
@@ -337,32 +384,49 @@ const all10777 = (() => {
     if ([...Object.values(counts),...Object.values(pCounts)].some(v => v !== 0)) throw Error();
     attachDecision(rows, latest, report.source_sha256);
     attachReach(rows, reach, report.source_sha256);
-    const result = {rows, stats, latestStats:latest.stats, reachStats:reach.stats, reach:reach.report};
+    const result = {rows, stats, latestStats:latest.stats, reachStats:reach.stats, reach:reach.report,
+      pav:attachPav(rows,pav,report.source_sha256)};
     cache.set(grid, result);
     summary = report;
     latestSummary = latest.report;
     reachSummary = reach.report;
+    pavSummary = pav.report;
     return result;
   }
 
   function renderSummary() {
     const stats = current.stats, pc = stats.p_counts;
+    const sizes = {...stats.category_counts, ALL:stats.rows, PRIORITY:current.pav.priority.length, BAND:current.pav.band.length};
     for (const btn of $('allPane').querySelectorAll('[data-category]')) {
       const key = btn.dataset.category;
-      btn.querySelector('b').textContent = count(key === 'ALL' ? stats.rows : stats.category_counts[key]) + '개';
+      btn.querySelector('b').textContent = count(sizes[key]) + '개';
       btn.setAttribute('aria-pressed', filter === key);
     }
     put('aCoverage', `조건 (P)가 참이면 ${count(pc.SUFFICIENT + pc.INSUFFICIENT)}개 표본에서 T를 지나 정칙해가 이어지고 극한은 0입니다. 선택한 간격에서 R < 1까지 얻는 표본은 ${count(pc.SUFFICIENT)}개입니다. 나머지 ${count(pc.INSUFFICIENT)}개는 이 상계가 충분하지 않습니다. 마지막 시각의 ${pc.OUTSIDE_HORIZON}개는 Tᵤ를 넘습니다.`);
     const time = $('aGrid').value === 'exact' ? '원식' : 'CSV 십진수';
+    $('allPane').querySelectorAll('.pavThrough').forEach(el => el.textContent = current.pav.report.through);
     $('allPane').querySelectorAll('.reachThrough').forEach(el => el.textContent = current.reach.through);
     $('allPane').querySelectorAll('.reachCut').forEach(el => el.textContent = current.reach.cut);
     put('aBridgeCount', `앞의 ${count(current.reachStats.retested)}개 중 ${count(current.reachStats.bridge)}개는 (Pₐᵥ)을 s까지만 증명해도 T를 지나 연장됩니다. 마지막 4개는 s 도달만으로 전역 정칙입니다. 모든 ${count(stats.rows)}개에서 (Pₐᵥ)을 T까지 증명하면 T를 지나 연장됩니다.`);
-    put('aCheck', `${time} 격자에서 Arb ${current.reach.bits.join('·')}비트로 검산했습니다. 최신 지표 ${count(current.reachStats.values)}개에서 정밀도별 구간 ${count(current.reachStats.overlaps)}쌍이 모두 겹쳤습니다. 이전 연구의 지표 ${count(current.latestStats.values)}개와 최초 검사의 지표 ${count(stats.overlap_pairs)}개도 표본별로 대조했습니다.`);
+    put('aCheck', `${time} 격자에서 Arb ${current.pav.report.bits.join('·')}비트로 검산했습니다. 최신 지표 ${count(current.pav.stats.values)}개에서 정밀도별 구간 ${count(current.pav.stats.overlaps)}쌍이 모두 겹쳤습니다. 직전 검사와 우선 대상 ${count(current.pav.priority.length)}개의 표본 번호를 대조했습니다.`);
   }
 
   function applyFilters() {
     renderSummary();
-    const matches = current.rows.filter(r => filter === 'ALL' || r.category === filter);
+    const isPriority = filter === 'PRIORITY' || filter === 'BAND';
+    $('aPriorityGroup').hidden = !isPriority;
+    $('aPFilterGroup').hidden = isPriority;
+    $('aPrioritySave').hidden = !isPriority;
+    const matches = filter === 'BAND' ? current.pav.band : isPriority ? current.pav.priority :
+      current.rows.filter(r => filter === 'ALL' || r.category === filter);
+    if (isPriority) {
+      const levels = new Map();
+      for (const r of matches) levels.set(r.n, (levels.get(r.n) || 0) + 1);
+      const options = Array.from(levels, ([n,total]) =>
+        new Option('n = ' + count(+n) + ' · ' + count(total) + '개', n));
+      $('aPriorityN').replaceChildren(new Option('전체 간격 · ' + count(matches.length) + '개', 'ALL'), ...options);
+      $('aPriorityN').value = priorityN;
+    }
     $('aFilter').replaceChildren(new Option('전체 · ' + count(matches.length) + '개', 'ALL'));
     for (const [code,label] of Object.entries(tests)) {
       const total = matches.filter(r => r.p_test === code).length;
@@ -371,7 +435,8 @@ const all10777 = (() => {
       $('aFilter').add(option);
     }
     $('aFilter').value = pFilter;
-    filtered = matches.filter(r => pFilter === 'ALL' || r.p_test === pFilter);
+    filtered = isPriority ? matches.filter(r => priorityN === 'ALL' || r.n === priorityN) :
+      matches.filter(r => pFilter === 'ALL' || r.p_test === pFilter);
     groups = new Map();
     filtered.forEach((row, k) => {
       if (!groups.has(row.i)) groups.set(row.i, []);
@@ -385,6 +450,7 @@ const all10777 = (() => {
     put('aFirst', 'i = ' + times[0]);
     put('aLast', times.length === 1 ? '' : 'i = ' + times[times.length-1]);
     put('aMatches', count(filtered.length) + '개 표본 · ' + times.length + '개 시각');
+    if (isPriority) put('aPrioritySave', '선택한 ' + count(filtered.length) + '개 CSV 저장');
     show(Math.max(0, filtered.findIndex(r => +r.original_id === wanted)));
   }
 
@@ -410,7 +476,7 @@ const all10777 = (() => {
         focusResult();
       };
       tr.insertCell().append(button);
-      for (const value of [count(+r.n), interval(r,'B_plus'), tests[r.p_test], r.entry_test, r.regular_test, r.blowup_test,
+      for (const value of [count(+r.n), r.pav.rank ? '우선 대상' : '대상 외', interval(r,'B_plus'), tests[r.p_test], r.entry_test, r.regular_test, r.blowup_test,
         r.weakRegular ? '인증' : '미확인', r.latestR || '미확인', r.weakRegular ? '분할 없음' : r.mesh, exclusionLabel(r)]) tr.insertCell().textContent = value;
       tr.classList.toggle('selected', k === selected);
     }
@@ -438,6 +504,33 @@ const all10777 = (() => {
     $('aId').value = r.original_id;
     put('aNum', `표본 ${count(wanted)} · i = ${r.i}, n = ${n}`);
     put('aStatus', '미판정 · ' + r.status);
+    const pav = r.pav;
+    put('aPavRank', pav.rank ? '우선 대상 ' + pav.rank + ' / ' + current.pav.priority.length : '우선 대상 외');
+    $('aPavRank').classList.toggle('grey', !pav.rank);
+    put('aPavWhy', pav.prior === 'YES' ?
+      '이 구간은 T−2²⁵h까지 (Pₐᵥ)을 입증하면 T를 지나 정칙합니다. 그 시각까지 조건이 성립하는지는 미확인입니다.' :
+      r.excluded ? '시각 400의 네 구간은 별도로 첫 폭발을 배제했습니다. 초기 강해가 s에 도달하면 전역 정칙입니다.' :
+      '이 구간은 s까지 (Pₐᵥ)을 가정해도 해당 재시작 길이만으로는 T 이후의 정칙성을 보일 수 없습니다.');
+    put('aPavCertified', pav.certified);
+    put('aPavEntry', pav.entry);
+    put('aPavEnd', pav.end);
+    put('aPavGap', pav.log2_entry_gap);
+    put('aPavS', pav.log2_s);
+    put('aPavH', pav.log2_h);
+    put('aPavGrowth', pav.log2_growth_y);
+    put('aPavReg', pav.regular);
+    put('aPavBlow', pav.blow);
+    put('aPavRestart', pav.log2_restart_y);
+    put('aPavProduction', pav.log2_production_y);
+    put('aPavLoss', pav.log2_loss_fraction);
+    put('aPavStep', pav.log2_h_over_d);
+    put('aPavBandMass', pav.log2_band_mass);
+    $('aPavBand').classList.toggle('smallMass', pav.small);
+    put('aBandResult', pav.small ? '∫α와 ∫|pₘ| 모두 2⁻³⁸ 미만입니다.' :
+      '두 적분이 각각 2⁻³⁸ 미만인지는 이 상계로 확인할 수 없습니다.');
+    $('aPavWindow').hidden = pav.tail !== 'YES';
+    put('aPavIntegral', pav.log2_pav_window || '');
+    put('aPavRatio', pav.log2_stopped_R || '');
     put('aExclusion', exclusionLabel(r));
     $('aExclusion').classList.toggle('grey', !r.excluded);
     put('aLatestReason', r.excluded
@@ -495,15 +588,21 @@ const all10777 = (() => {
 
   function locate(id, grid) {
     wanted = id;
-    filter = pFilter = 'ALL';
+    filter = pFilter = priorityN = 'ALL';
     $('aGrid').value = grid;
   }
 
   function init() {
     $('allPane').querySelectorAll('[data-category]').forEach(btn => {
-      btn.onclick = () => {filter = btn.dataset.category; pFilter = 'ALL'; applyFilters();};
+      btn.onclick = () => {filter = btn.dataset.category; pFilter = priorityN = 'ALL'; applyFilters();};
     });
     $('aFilter').onchange = e => {pFilter = e.target.value; applyFilters();};
+    $('aPriorityN').onchange = e => {priorityN = e.target.value; applyFilters();};
+    $('aPrioritySave').onclick = () => {
+      const suffix = priorityN === 'ALL' ? '' : '_n' + priorityN;
+      const content = [current.pav.header,...filtered.map(r => r.pav.csv)].join('\n') + '\n';
+      download('pav_' + filter.toLowerCase() + '_' + $('aGrid').value + suffix + '.csv', content);
+    };
     $('aT').onchange = e => show(groups.get(e.target.value)[0]);
     $('aTR').oninput = e => show(groups.get(times[+e.target.value])[0]);
     $('aN').onchange = e => show(activeGroup[e.target.selectedIndex]);
@@ -545,7 +644,7 @@ const all10777 = (() => {
       $('allResults').hidden = false;
     } catch {
       if (token !== request) return;
-      summary = latestSummary = reachSummary = null;
+      summary = latestSummary = reachSummary = pavSummary = null;
       cache.delete(grid);
       put('allMessage', '전체 검산 자료를 확인하지 못했습니다. 네트워크와 파일 버전을 확인해 주세요.');
       $('allRetry').hidden = false;

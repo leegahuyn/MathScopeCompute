@@ -344,17 +344,20 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
   <div id="allResults" hidden>
     <section class="aUpdate" aria-labelledby="aUpdateTitle">
       <div>
-        <h3 id="aUpdateTitle">앞의 10,773개 구간에서 도달·정칙·폭발 조건을 다시 검사했습니다.</h3>
-        <p>초기 강해는 <span class="reachThrough"></span>를 지나 정칙합니다. 유한한 첫 폭발시각은 <span class="reachCut"></span> T<sub>400</sub>보다 앞서므로 마지막 4개 구간에서 첫 폭발을 배제했습니다.</p>
-        <p>모든 Leray–Hopf 약해는 마지막 네 구간에서 정칙입니다. 앞의 10,773개에서는 각 약해별로 예외 소구간의 비율을 2<sup>−32</sup> 미만으로 제한했습니다. 외부 심사 전인 결과입니다.</p>
+        <h3 id="aUpdateTitle">399개 시각의 985개 구간에서 평균 조건 (Pₐᵥ)을 우선 검사했습니다.</h3>
+        <p>이 중 <b>422개</b>에서는 모든 Leray–Hopf 약해가 [s, T] 전체에서 ∫α &lt; 2<sup>−38</sup>, ∫|pₘ| &lt; 2<sup>−38</sup>을 만족합니다. 초기 강해가 s에 도달했는지는 미확인입니다.</p>
+        <p>985개는 (Pₐᵥ)을 T−2<sup>25</sup>h까지만 증명해도 초기 강해가 T를 지나 이어집니다. 이 조건을 실제로 확인한 구간은 아직 없습니다.</p>
+        <p>초기 강해는 <span class="pavThrough"></span>를 지나 정칙합니다. 마지막 시각의 4개는 첫 폭발을 배제한 별도 묶음입니다. 외부 심사 전인 결과입니다.</p>
       </div>
       <div class="actions">
-        <button class="small" id="aOpenReach">새 검사 보기</button>
+        <button class="small" id="aOpenReach">소구간 검사</button>
         <button class="small" id="aLastFour">시각 400 보기</button>
-        <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/reach.md" target="_blank" rel="noopener">최신 원고 ↗</a>
+        <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav.md" target="_blank" rel="noopener">최신 원고 ↗</a>
       </div>
     </section>
-    <div class="allCategories" role="group" aria-label="문턱별 표본 필터">
+    <div class="allCategories" role="group" aria-label="우선 검사 대상과 문턱별 표본 필터">
+      <button data-category="PRIORITY" id="aPriority"><span>(Pₐᵥ) 우선 대상</span><b></b></button>
+      <button data-category="BAND" id="aBand"><span>대역 적분 인증</span><b></b></button>
       <button data-category="ALL"><span>전체 표본</span><b></b></button>
       <button data-category="ORIGINAL_POSITIVE"><span>기존 문턱 양수</span><b></b></button>
       <button data-category="IMPROVED_ONLY"><span>개선 문턱만 양수</span><b></b></button>
@@ -364,9 +367,16 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
       <section class="panel ctrl">
         <div class="row"><h2>표본 선택</h2><button class="small" id="aReset">초기화</button></div>
         <div class="group">
-          <label for="aFilter">조건 (P)에 따른 판정비</label>
-          <select id="aFilter"></select>
+          <div id="aPFilterGroup">
+            <label for="aFilter">조건 (P)에 따른 판정비</label>
+            <select id="aFilter"></select>
+          </div>
+          <div id="aPriorityGroup" hidden>
+            <label for="aPriorityN">필터 내 간격 단계 n</label>
+            <select id="aPriorityN"></select>
+          </div>
           <p id="aMatches" class="gline" role="status"></p>
+          <button class="small" id="aPrioritySave" hidden></button>
         </div>
         <div class="gx">
           <div class="group">
@@ -396,25 +406,69 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
           <p class="formula">G(t) = t + c<sub>μ</sub>²/(y(t)+c<sub>μ</sub>/√h)²</p>
           <p>초기 정칙구간에서 증가하는 G(t)를 추적합니다. min(T, S<sub>*</sub>) 직전의 극한을 G<sub>*</sub>로 둡니다.</p>
           <ul><li>G<sub>*</sub> &gt; T이면 정칙</li><li>s &lt; G<sub>*</sub> ≤ T이면 첫 폭발</li><li>G<sub>*</sub> ≤ s이면 시작점 미도달</li></ul>
-          <p>확인한 범위는 <span class="reachThrough"></span> &lt; G<sub>*</sub> ≤ T+h입니다. 첫 시작점부터 s &gt; 2<sup>98</sup>입니다.</p>
+          <p>확인한 범위는 <span class="pavThrough"></span> &lt; G<sub>*</sub> ≤ T+h입니다. 첫 시작점부터 s &gt; 2<sup>98</sup>입니다.</p>
           <p><b>G<sub>*</sub>와 T의 비교　<span id="aGate">UNKNOWN</span></b></p>
           <button id="aRead" class="small">판정식 증명 보기</button>
         </div>
       </section>
       <section class="panel" aria-label="선택한 표본의 판정 조건">
         <div class="row"><h2 id="aNum" tabindex="-1"></h2><span class="tag amber" id="aStatus" role="status"></span></div>
+        <section class="aPav" aria-labelledby="aPavTitle">
+          <div class="row"><h3 id="aPavTitle">평균 조건 (Pₐᵥ) 검사</h3><span class="tag grey" id="aPavRank"></span></div>
+          <p id="aPavWhy"></p>
+          <div class="aTests" role="group" aria-label="평균 조건과 초기 강해의 실제 도달 여부">
+            <div>s까지 (Pₐᵥ) 인증<b id="aPavCertified"></b></div>
+            <div>s 도달<b id="aPavEntry"></b></div>
+            <div>T 이후 연장<b id="aPavEnd"></b></div>
+          </div>
+          <p class="aMetric">최신 수명 하한 τ 기준 log₂(s/τ) ∈ <b id="aPavGap"></b></p>
+          <div id="aPavBand">
+            <p><b>[s, T] 전체의 중간대역 적분</b>　<span id="aBandResult"></span></p>
+            <p class="aMetric">log₂(h√(E₊K⁵/(300π²))) ∈ <b id="aPavBandMass"></b></p>
+            <p>이 공통 상계는 모든 Leray–Hopf 약해에 적용됩니다. 앞선 시각의 (Pₐᵥ)과 초기 강해의 도달 여부는 별도입니다.</p>
+          </div>
+          <div id="aPavWindow" hidden>
+            <p><b>첫 장벽에 닿기 전의 적분</b>　y(t)가 H = 2<sup>15788</sup>에 처음 닿기 전까지 [s, T]에 포함되는 부분에서 ∫|pₘ| &lt; 0.00217입니다. 이 부분은 비어 있을 수도 있습니다.</p>
+            <p class="aMetric">log₂(적분 상계) ∈ <b id="aPavIntegral"></b></p>
+            <p><b>장벽에 닿지 않고 s에 도달하면</b>　R &lt; 0.000131이고 T를 지나 정칙합니다. 이때 [s, T] 전체에서 ∫α와 ∫|pₘ|이 모두 0.00217 미만입니다.</p>
+            <p class="aMetric">log₂(조건부 R 상계) ∈ <b id="aPavRatio"></b></p>
+          </div>
+          <details id="aPavDetails">
+            <summary>우선 대상 선정 기준과 최신 판정 수치</summary>
+            <div class="summary">
+              <p>초기 강해에서 τ = <span class="pavThrough"></span>까지 (Pₐᵥ)을 확인했습니다. 1/5부터 τ까지 pₘ(v) − 2/(1+v)의 적분은 −0.057 미만입니다. τ 이후에도 해당 조건이 이어지는지 확인해야 합니다.</p>
+              <p>시각 1~399에서 (Pₐᵥ)을 s까지 가정했을 때 추가 수명 하한이 h보다 큰 구간을 골랐습니다. 기존 변형률 문턱이 양수인 3,622개 중 985개가 여기에 해당합니다. 우선 대상 여부는 정칙성의 인증 결과와 구분합니다.</p>
+              <p>장벽 H = 2<sup>15788</sup>에서의 조건부 재시작 길이를 d = c<sub>△</sub>²/H²로 둡니다. 우선 대상에서는 d가 2<sup>25</sup>h보다 큽니다. 따라서 (Pₐᵥ)을 T−2<sup>25</sup>h까지 입증하면 재시작 길이 d로 T를 지날 수 있습니다.</p>
+              <p>K = 2<sup>24000</sup>은 중간대역의 상단 주파수입니다. 이 대역의 양의 중간 고윳값에 대한 공간 상한 α와 부호 있는 생산률의 절댓값 |pₘ|을 각각 s부터 T까지 적분합니다. 두 적분의 공통 상계가 2<sup>−38</sup>보다 작은 표본은 우선 대상 중 422개입니다.</p>
+              <p class="aMetric">log₂(h/d) ∈ <b id="aPavStep"></b></p>
+              <p>log₂(s/τ)가 양수이면 초기부터 확보한 수명 하한만으로 s 도달 여부를 알 수 없습니다. 아래 수치는 실제 해에 적용할 문턱을 포함하는 구간입니다.</p>
+              <dl class="aReachTests">
+                <dt>시작점</dt><dd class="aMetric">log₂(s) ∈ <b id="aPavS"></b></dd>
+                <dt>구간 길이</dt><dd class="aMetric">log₂(h) ∈ <b id="aPavH"></b></dd>
+                <dt>정칙성</dt><dd class="aMetric">log₂(재시작 문턱) ∈ <b id="aPavRestart"></b></dd>
+                <dt>성장률 검사</dt><dd class="aMetric">log₂(2c<sub>△</sub>/√h) ∈ <b id="aPavGrowth"></b></dd>
+                <dt>폭발 충분조건</dt><dd class="aMetric">log₂(생산 조건의 문턱) ∈ <b id="aPavProduction"></b></dd>
+                <dt>폭발 필요조건</dt><dd class="aMetric">log₂(소산 비율 하한) ∈ <b id="aPavLoss"></b></dd>
+              </dl>
+              <p>성장률 검사는 평균이 1/4 이상이라는 하계와 시작점의 엔스트로피 하계를 함께 요구합니다. <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav.md" target="_blank" rel="noopener">성장률의 정의 ↗</a></p>
+              <p>초기 강해의 정칙 검사 <b id="aPavReg"></b>　첫 폭발 검사 <b id="aPavBlow"></b></p>
+              <p>실제 해의 속도와 비교장의 차를 시각 70까지 적분 노름으로 제한했습니다. 기울기 집중을 배제하려면 추가 추정이 필요합니다. <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav_transport.md" target="_blank" rel="noopener">상대에너지 증명 ↗</a>　<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav_space.md" target="_blank" rel="noopener">공간 집중 검사 ↗</a></p>
+              <p><a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav.md" target="_blank" rel="noopener">평균 조건과 판정 근거 ↗</a>　<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav_early.md" target="_blank" rel="noopener">초기 연장 증명 ↗</a>　<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav_space.md" target="_blank" rel="noopener">공간 집중 증명 ↗</a>　<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav_control.py" target="_blank" rel="noopener">장벽 계산 ↗</a>　<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav.py" target="_blank" rel="noopener">검산 코드 ↗</a></p>
+            </div>
+          </details>
+        </section>
         <div class="aLatest" role="status" aria-atomic="true">
           <div class="row"><b>후속 연구 · (s, T] 안의 첫 폭발</b><span class="tag grey" id="aExclusion"></span></div>
           <p id="aLatestReason"></p>
           <p class="aWeak"><b>모든 Leray–Hopf 약해</b>　<span id="aWeakStatus"></span><span id="aWeakRatio"></span></p>
         </div>
         <section class="aReach" aria-labelledby="aReachTitle">
-          <div class="row"><h3 id="aReachTitle" tabindex="-1">소구간 정칙성과 초기 강해 도달 검사</h3><a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/reach.md" target="_blank" rel="noopener">최신 판정 근거 ↗</a></div>
+          <div class="row"><h3 id="aReachTitle" tabindex="-1">소구간 정칙성과 이전 도달 검사</h3><a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/reach.md" target="_blank" rel="noopener">소구간 판정 근거 ↗</a></div>
           <div class="aMesh">
             <div id="aMeshSplit">
               <p><b>[s, T]를 길이가 같은 닫힌 소구간 2<sup id="aMeshBits"></sup>개로 나눕니다.</b> 각 Leray–Hopf 약해에서 예외 소구간의 비율은 <b>2<sup>−32</sup> 미만</b>입니다.</p>
               <p>나머지 소구간은 양 끝을 포함해 정칙이고 ∫α &lt; 0.400입니다. 이들 소구간 안의 모든 부분구간에서 (P)의 적분은 1 미만입니다.</p>
-              <p>예외의 위치는 약해마다 다를 수 있습니다. 원래 끝점 T의 정칙성이나 전체 적분, 초기 강해의 도달 여부는 이 결과로 결정되지 않습니다.</p>
+              <p>예외의 위치는 약해마다 다를 수 있습니다. 소구간 판정만으로는 원래 끝점 T의 정칙성이나 초기 강해의 도달 여부를 알 수 없습니다.</p>
             </div>
             <div id="aMeshWhole" hidden>
               <p><b>닫힌 구간 [s, T] 전체에서 정칙성을 인증했습니다.</b> 모든 Leray–Hopf 약해에 대한 새 상계는 <b id="aNewestR"></b>입니다. <span id="aNewestLambda"></span></p>
@@ -424,7 +478,7 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
           <p>초기 강해의 수명 하한을 τ로 놓고 log₂(s/τ)를 비교합니다. 값이 양수이면 이 하한만으로 s까지의 도달을 보일 수 없습니다.</p>
           <div class="aGap">
             <div><span>이전 하한 · 0.2035에서 재시작</span><b id="aGapOld"></b></div>
-            <div><span>새 하한 · <span class="reachThrough"></span>에서 재시작</span><b id="aGapNew"></b></div>
+            <div><span>직전 하한 · <span class="reachThrough"></span>에서 재시작</span><b id="aGapNew"></b></div>
           </div>
           <dl class="aReachTests">
             <dt>도달 충분조건</dt>
@@ -520,20 +574,30 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
       <div class="summary">
         <p>표본 번호를 선택하면 위의 수치와 판정 조건이 바뀝니다. 선택한 필터에 맞는 간격만 표시합니다.</p>
         <div class="aScroll" tabindex="0" role="region" aria-label="간격별 표본 표">
-          <table><thead><tr><th>표본 번호</th><th>n</th><th>개선 문턱 B⁺</th><th>조건 (P)에서 R &lt; 1</th><th>s 도달</th><th>정칙 충분조건</th><th>폭발 충분조건</th><th>약해 [s, T] 정칙</th><th>약해 R 상계</th><th>소구간 수의 log₂</th><th>후속 연구 · 첫 폭발</th></tr></thead><tbody id="aRows"></tbody></table>
+          <table><thead><tr><th>표본 번호</th><th>n</th><th>(Pₐᵥ) 우선 검사</th><th>개선 문턱 B⁺</th><th>조건 (P)에서 R &lt; 1</th><th>s 도달</th><th>정칙 충분조건</th><th>폭발 충분조건</th><th>약해 [s, T] 정칙</th><th>약해 R 상계</th><th>소구간 수의 log₂</th><th>후속 연구 · 첫 폭발</th></tr></thead><tbody id="aRows"></tbody></table>
         </div>
       </div>
     </details>
     <p class="gline" id="aCheck"></p>
   </div>
   <div class="grow">
-    <b>최신 연구 · 10,777개 구간 재검사</b>
+    <b>최신 연구 · (Pₐᵥ) 우선 대상과 전체 판정</b>
+    <div class="actions">
+      <a class="btn small" href="pav_exact.csv" download>원식 전체 CSV</a>
+      <a class="btn small" href="pav_printed.csv" download>십진수 전체 CSV</a>
+      <a class="btn small" href="pav_summary.json" download>검사 요약 JSON</a>
+      <a class="btn small" href="pav.log" download>검산 로그</a>
+      <a class="btn small" href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav.md" target="_blank" rel="noopener">최신 원고 ↗</a>
+    </div>
+  </div>
+  <div class="grow">
+    <b>직전 연구 · 10,777개 구간 재검사</b>
     <div class="actions">
       <a class="btn small" href="reach_exact.csv" download>원식 재검사 CSV</a>
       <a class="btn small" href="reach_printed.csv" download>십진수 재검사 CSV</a>
       <a class="btn small" href="reach_summary.json" download>재검사 요약 JSON</a>
       <a class="btn small" href="reach.log" download>재검사 로그</a>
-      <a class="btn small" href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/reach.md" target="_blank" rel="noopener">최신 원고 ↗</a>
+      <a class="btn small" href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/reach.md" target="_blank" rel="noopener">소구간 원고 ↗</a>
     </div>
   </div>
   <div class="grow">
@@ -573,7 +637,7 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
       <p>폭발을 판정하는 별도 충분조건은 s에 도달하고 y(s) ≥ E₊/(4μh)이며 모든 s ≤ u &lt; min(T,S<sub>*</sub>)에서 −4∫det S<sub>U</sub>(u) dx ≥ 2μZ(u)인 것입니다. 여기서 S<sub>U</sub>는 대칭 변형률이고 Z = ‖ΔU‖₂²입니다. 이 생산항 조건이면 y′ ≥ 2μZ이므로 EZ ≥ y²에서 (yE)′ ≥ 0입니다. 따라서 (E²)′ ≤ −4μy(s)E(s)입니다. 해가 T를 지나 정칙하다면 E(T)² ≤ E(s)(E(s)−E₊) &lt; 0이라는 모순입니다. 마지막 부등식은 y(s) &gt; 0이고 s &gt; 0이므로 E(s) &lt; E₊인 데서 나옵니다.</p>
       <p>첫 폭발 시각을 τ ∈ (s,T]라고 가정하면 엔스트로피의 성장 제약 때문에 0 ≤ r &lt; τ에서 y(r) ≥ c<sub>μ</sub>/√(τ−r)입니다. 이를 0부터 τ까지 에너지 등식에 적분하면 소산 비율은 4μ c<sub>μ</sub>√τ/E₊ 이상입니다. 이 필요조건으로는 폭발을 확정할 수 없습니다.</p>
       <h3>초기 구간의 진전과 후기 관측점</h3>
-      <p>실제 강해의 최대 정칙시간은 <span class="reachThrough"></span>보다 큽니다. 1/20부터 적분한 중간 주파수 초과분은 1/10까지 2<sup>−3700</sup> 미만, 0.21963까지 0.397 미만입니다. 그러나 10,777개 구간은 첫 시작점부터 s &gt; 2<sup>98</sup>입니다. 초기 결과만으로 해당 구간에 도달했다는 결론은 얻지 못합니다.</p>
+      <p>실제 강해의 최대 정칙시간은 <span class="pavThrough"></span>보다 큽니다. 1/20부터 적분한 중간 주파수 초과분은 1/10까지 2<sup>−3700</sup> 미만, 0.22313까지 0.357 미만입니다. 그러나 10,777개 구간은 첫 시작점부터 s &gt; 2<sup>98</sup>입니다. 초기 결과만으로 해당 구간에 도달했다는 결론은 얻지 못합니다.</p>
       <h3>두 문턱이 뜻하는 것</h3>
       <p>h = T·2<sup>−n</sup>, s = T−h, y(s) = ‖∇U(s)‖₂², E(s) = ‖U(s)‖₂², R = √h y(s)/c<sub>μ</sub>입니다. E₊는 초기 에너지의 상계로 두고 b = E₊√h/(μ c<sub>μ</sub> s)입니다. Λ<sub>s</sub>는 변형률의 양의 최대 고윳값의 공간 상한을 s/2부터 s까지 적분한 값입니다.</p>
       <p>강해가 s에 도달한 경우 R ≤ b exp(2Λ<sub>s</sub>−1)이므로 Λ<sub>s</sub> &lt; B⁺이면 R &lt; 1입니다. 기존 문턱 B가 양수인 3,622개에 B⁺만 양수인 2개를 더하면 3,624개입니다. 나머지 7,153개도 다른 방법으로 판정할 가능성은 남아 있습니다.</p>
@@ -663,7 +727,7 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
       </div>
     </section>
   </div>
-  <p class="rec post20"><b>1/20 이후의 연구</b>　실제 강해가 0.23을 지나 연장됩니다. 1/20에서 시작한 중간 주파수 초과분 적분은 1/10까지 2<sup>−3700</sup> 미만, 0.21963까지 0.397 미만입니다. 후기 표본의 도달 여부는 여전히 미판정입니다. <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/reach_early.md" target="_blank" rel="noopener">초기 구간 연장 ↗</a>　<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/post20.md" target="_blank" rel="noopener">중간 주파수 검산 ↗</a></p>
+  <p class="rec post20"><b>1/20 이후의 연구</b>　실제 강해는 0.2364를 지나 정칙합니다. 1/20에서 시작한 중간 주파수 초과분 적분은 1/10까지 2<sup>−3700</sup> 미만, 0.22313까지 0.357 미만입니다. 후기 표본의 도달 여부는 여전히 미판정입니다. <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/pav_early.md" target="_blank" rel="noopener">초기 구간 연장 ↗</a>　<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/post20.md" target="_blank" rel="noopener">중간 주파수 검산 ↗</a></p>
   <details id="sPrecision" hidden>
     <summary>Arb 300·600비트 대조와 표본별 필요조건</summary>
     <div class="summary">

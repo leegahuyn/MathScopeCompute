@@ -2,7 +2,15 @@
 
 [공개 관측기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#galerkin)에서 시각과 간격을 선택할 수 있다. 서면 연구 노트이며 외부 검토 전이다.
 
-## 남은 10,773개 구간의 양방향 재검사
+## 평균 조건과 우선 985개 표본
+
+[공개 판정표](https://leegahuyn.github.io/MathScopeCompute/ns-window/#all10777) · [판정과 증명](pav.md) · [초기 정칙시간 연장](pav_early.md) · [수송과 집중](pav_transport.md) · [후기 평균 조건](pav_space.md) · [판정기](pav_control.py) · [원식 CSV](pav_exact.csv) · [십진수 CSV](pav_printed.csv) · [요약](pav_summary.json)
+
+실제 초기 강해에서 평균 조건을 시각 0.2364까지 확인했다. 우선 표본 985개 중 422개에서는 모든 Leray–Hopf 해에 대해 해당 구간 전체의 중간대역 적분을 2⁻³⁸ 미만으로 제한했다. 각 시작점까지의 누적 평균과 초기 강해의 연속 도달은 985개 모두 미결이다. 남은 10,773개를 양방향으로 다시 검사했으며 새로 구간 정칙성이나 첫 폭발이 확정된 행은 없다. 종전 4개에서 닫힌 구간 자체의 정칙성은 유지된다.
+
+재현은 이 폴더의 복사본에서 `python -m pip install -r requirements.txt`, `python pav.py`, `python pav_bounds.py` 순으로 실행한다. [실행 기록](pav.log)과 [표에서 재계산한 상계](pav_bounds.log)를 함께 제공한다. 증명은 외부 심사와 형식 검증 전이다.
+
+## 이전 연구 · 남은 10,773개 구간의 양방향 재검사
 
 [구간별 관측기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#all10777) · [연구 보고서](reach.md) · [초기 도달 증명](reach_early.md) · [후기 에너지 추정](reach_late.md) · [판정기](reach_guard.py) · [원식 판정표](reach_exact.csv) · [십진수 판정표](reach_printed.csv) · [요약](reach_summary.json)
 
