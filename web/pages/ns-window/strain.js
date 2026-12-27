@@ -238,14 +238,41 @@ const all10777 = (() => {
     INSUFFICIENT: '상계 불충분',
     OUTSIDE_HORIZON: '적용 범위 밖'
   };
+  const exclusionLabel = r => r.excluded ? '배제' : '배제 미확인';
   const interval = (r, name) => '[' + r[name+'_lo'] + ', ' + r[name+'_hi'] + ']';
   const cache = new Map();
-  let summary, current, selected, initialized = false, request = 0;
+  let summary, latestSummary, current, selected, initialized = false, request = 0;
   let filter = 'ALL', pFilter = 'ALL', wanted = 1;
   let filtered, groups, times, activeGroup, renderedGroup;
 
+  // 후속 결과는 기존 충분조건과 구분하고, 원자료와 표본 번호가 일치할 때만 결합한다.
+  function attachDecision(rows, latest, source) {
+    const [header, ...lines] = latest.text.trim().split(/\r?\n/);
+    const fields = header.split(',');
+    const columns = Object.fromEntries(fields.map((key,i) => [key,i]));
+    if (latest.report.input_sha256 !== source || latest.stats.rows !== rows.length ||
+        lines.length !== rows.length) throw Error();
+    rows.forEach((r,k) => {
+      const values = lines[k].split(',');
+      const get = key => values[columns[key]];
+      if (values.length !== fields.length ||
+          ['original_id','i','n','grid','T_display','continued_to_s','continued_to_T'].some(key => get(key) !== r[key]) ||
+          get('initial_strong_status') !== r.status) throw Error();
+      const last = r.i === '400';
+      r.excluded = get('first_blowup_in_window') === 'EXCLUDED';
+      r.weakRegular = get('all_Leray_Hopf_on_closed_window') === 'CERTIFIED_REGULAR';
+      r.weakR = get('R_upper_all_Leray_Hopf_hi');
+      r.weakSmall = get('R_lt_1_for_all_Leray_Hopf') === 'YES';
+      if (r.excluded !== last || r.weakRegular !== last ||
+          (last ? !(+r.weakR > 0) : r.weakR !== '') ||
+          r.weakSmall !== (last && +r.weakR < 1) || r.weakSmall !== (last && +r.n >= 4)) throw Error();
+    });
+  }
+
   async function readGrid(grid) {
-    const {report, stats, text} = await checkedCSV('all10777', grid, summary);
+    const [{report, stats, text}, latest] = await Promise.all([
+      checkedCSV('all10777', grid, summary), checkedCSV('decision', grid, latestSummary)
+    ]);
     const [header, ...lines] = text.trim().split(/\r?\n/);
     const fields = header.split(',');
     if (lines.length !== stats.rows || stats.rows !== 10777 || stats.time_groups !== 400 ||
@@ -270,9 +297,11 @@ const all10777 = (() => {
       return r;
     });
     if ([...Object.values(counts),...Object.values(pCounts)].some(v => v !== 0)) throw Error();
-    const result = {rows, stats};
+    attachDecision(rows, latest, report.source_sha256);
+    const result = {rows, stats, latestStats:latest.stats};
     cache.set(grid, result);
     summary = report;
+    latestSummary = latest.report;
     return result;
   }
 
@@ -285,7 +314,7 @@ const all10777 = (() => {
     }
     put('aCoverage', `조건 (P)가 참이면 ${count(pc.SUFFICIENT + pc.INSUFFICIENT)}개 표본에서 T를 지나 정칙해가 이어지고 극한은 0입니다. 선택한 간격에서 R < 1까지 얻는 표본은 ${count(pc.SUFFICIENT)}개입니다. 나머지 ${count(pc.INSUFFICIENT)}개는 이 상계가 충분하지 않습니다. 마지막 시각의 ${pc.OUTSIDE_HORIZON}개는 Tᵤ를 넘습니다.`);
     const time = $('aGrid').value === 'exact' ? '원식' : 'CSV 십진수';
-    put('aCheck', `${time} 격자에서 ${count(stats.overlap_pairs)}개 지표 값을 Arb ${summary.precision_bits.join('·')}비트로 계산했습니다. 정밀도별 구간 ${count(stats.precision_pairs)}쌍이 모두 겹쳤습니다. 이는 표본별 산술 검산입니다.`);
+    put('aCheck', `${time} 격자에서 Arb ${summary.precision_bits.join('·')}비트로 검산했습니다. 후속 연구의 지표 ${count(current.latestStats.values)}개에서 정밀도별 구간 ${count(current.latestStats.overlaps)}쌍이 모두 겹쳤습니다. 기존 연구의 지표 ${count(stats.overlap_pairs)}개와 구간 ${count(stats.precision_pairs)}쌍도 대조했습니다.`);
   }
 
   function applyFilters() {
@@ -316,6 +345,11 @@ const all10777 = (() => {
     show(Math.max(0, filtered.findIndex(r => +r.original_id === wanted)));
   }
 
+  function focusResult() {
+    $('aNum').scrollIntoView({block:'start'});
+    $('aNum').focus({preventScroll:true});
+  }
+
   function renderRows() {
     if (!$('aTable').open || !activeGroup) return;
     const body = $('aRows');
@@ -330,11 +364,11 @@ const all10777 = (() => {
       button.textContent = count(+r.original_id);
       button.onclick = () => {
         show(k);
-        $('aNum').scrollIntoView({block:'start'});
-        $('aNum').focus({preventScroll:true});
+        focusResult();
       };
       tr.insertCell().append(button);
-      for (const value of [count(+r.n), interval(r,'B_plus'), tests[r.p_test], r.entry_test, r.regular_test, r.blowup_test]) tr.insertCell().textContent = value;
+      for (const value of [count(+r.n), interval(r,'B_plus'), tests[r.p_test], r.entry_test, r.regular_test, r.blowup_test,
+        r.weakRegular ? '인증' : '미확인', r.weakR || '미확인', exclusionLabel(r)]) tr.insertCell().textContent = value;
       tr.classList.toggle('selected', k === selected);
     }
     renderedGroup = activeGroup;
@@ -361,6 +395,13 @@ const all10777 = (() => {
     $('aId').value = r.original_id;
     put('aNum', `표본 ${count(wanted)} · i = ${r.i}, n = ${n}`);
     put('aStatus', '미판정 · ' + r.status);
+    put('aExclusion', exclusionLabel(r));
+    $('aExclusion').classList.toggle('grey', !r.excluded);
+    put('aLatestReason', r.excluded
+      ? '이 구간은 s ≥ T₄₀₀/2입니다. 첫 폭발이 있다면 네 시작점보다 모두 이릅니다. 해가 이 시작점에 도달하면 네 구간이 모두 정칙입니다.'
+      : '시각 1~399의 구간입니다. 시작점 미도달, 구간 안의 첫 폭발, T를 지나 정칙인 경우가 모두 미해결입니다.');
+    put('aWeakStatus', r.weakRegular ? '[s, T] 정칙 인증' : '[s, T] 정칙 여부 미확인');
+    put('aWeakRatio', r.weakR ? ' · R ≤ ' + r.weakR + (r.weakSmall ? ' < 1' : ' · R < 1 미확인') : '');
     put('aEntry', r.entry_test);
     put('aRegular', r.regular_test);
     put('aBlowup', r.blowup_test);
@@ -408,6 +449,11 @@ const all10777 = (() => {
     $('aPrev').onclick = () => show(selected - 1);
     $('aNext').onclick = () => show(selected + 1);
     $('aTable').ontoggle = renderRows;
+    $('aLastFour').onclick = () => {
+      locate(10774, $('aGrid').value);
+      applyFilters();
+      focusResult();
+    };
     $('aRead').onclick = explain;
     $('aReset').onclick = () => {locate(1, 'exact'); open();};
     $('aJump').onsubmit = e => {
@@ -434,7 +480,7 @@ const all10777 = (() => {
       $('allResults').hidden = false;
     } catch {
       if (token !== request) return;
-      summary = null;
+      summary = latestSummary = null;
       cache.delete(grid);
       put('allMessage', '전체 검산 자료를 확인하지 못했습니다. 네트워크와 파일 버전을 확인해 주세요.');
       $('allRetry').hidden = false;

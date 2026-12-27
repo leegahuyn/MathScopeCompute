@@ -2,6 +2,14 @@
 
 [공개 관측기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#galerkin)에서 시각과 간격을 선택할 수 있다. 서면 연구 노트이며 외부 검토 전이다.
 
+## 후속 개별 판정
+
+[10,777행 최신 연구 보고서](decision.md) · [판정기](decision_guard.py) · [정칙시간 연장](decision_early.md) · [재시작 상수](interval_triad.md) · [원식 CSV](decision_exact.csv) · [십진수 CSV](decision_printed.csv) · [전체 결과](decision_summary.json)
+
+유한한 첫 폭발은 마지막 시각의 0.467배보다 앞서야 한다. 마지막 네 구간에는 첫 폭발이 없고, 같은 초기자료를 갖는 모든 Leray–Hopf 해가 그 구간 자체에서 매끄럽다. 초기부터의 강해가 도달했는지는 10,777개 모두 미결이다. 초기 정칙시간 하한은 0.2035로 늘었다. 아래의 앞선 배포 자료는 당시의 판정 결과를 기록한다.
+
+최신 전체 재현은 이 폴더에서 python -m pip install -r requirements.txt 실행 후 python decision.py로 한다. 기존 검산까지 다시 실행한다.
+
 ## 10,777개 양방향 구간 검사
 
 [전체 구간 탐색기](https://leegahuyn.github.io/MathScopeCompute/ns-window/#all10777) · [연구 보고서](post20.md) · [초기구간 증명](post20_early.md) · [재시작 증명](post20_restart.md) · [판정 코드](post20_interval.py) · [검산 요약](all10777_summary.json) · [실행 기록](post20_manifest.json)

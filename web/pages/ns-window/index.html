@@ -333,7 +333,7 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
 <section id="allPane" hidden aria-labelledby="allTitle">
   <div class="intro">
     <div><h2 id="allTitle">후기 10,777개 구간의 정칙성과 폭발 검사</h2>
-      <p>관측 시각 400개에서 s = T−h까지의 도달, [s, T]에서의 정칙성, (s, T] 안의 첫 폭발을 검사했습니다. <b>10,777개 모두 미판정입니다.</b></p>
+      <p>400개 시각에서 s = T−h 도달과 (s, T] 안의 첫 폭발을 검사했습니다. <b>초기 강해의 T 이후 연장 여부는 10,777개 모두 미판정입니다.</b></p>
     </div>
     <span class="tag amber">도달 인증 0개 · 정칙성 인증 0개 · 폭발 인증 0개</span>
   </div>
@@ -342,6 +342,17 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
     <button id="allRetry" hidden class="small">다시 시도</button>
   </div>
   <div id="allResults" hidden>
+    <section class="aUpdate" aria-labelledby="aUpdateTitle">
+      <div>
+        <h3 id="aUpdateTitle">마지막 시각의 4개 구간에서 첫 폭발을 배제했습니다.</h3>
+        <p>외부 심사 전인 후속 원고에 따르면 S<sub>*</sub> &lt; 0.467 T<sub>400</sub> 또는 S<sub>*</sub> = ∞입니다. 초기 강해는 마지막 네 시작점에 모두 도달하지 못하거나 전역 정칙입니다. 앞의 10,773개 구간은 첫 폭발 배제 여부가 미확인입니다.</p>
+        <p>모든 Leray–Hopf 약해는 마지막 네 구간 자체에서 정칙이며 n = 4, 8에서는 R &lt; 1도 성립합니다. 초기 강해가 그때까지 이어졌는지는 미확인입니다.</p>
+      </div>
+      <div class="actions">
+        <button class="small" id="aLastFour">시각 400 보기</button>
+        <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/decision.md" target="_blank" rel="noopener">후속 원고 ↗</a>
+      </div>
+    </section>
     <div class="allCategories" role="group" aria-label="문턱별 표본 필터">
       <button data-category="ALL"><span>전체 표본</span><b></b></button>
       <button data-category="ORIGINAL_POSITIVE"><span>기존 문턱 양수</span><b></b></button>
@@ -383,21 +394,26 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
           <h3>양방향 판정식</h3>
           <p class="formula">G(t) = t + c<sub>μ</sub>²/(y(t)+c<sub>μ</sub>/√h)²</p>
           <p>초기 정칙구간에서 증가하는 G(t)를 추적합니다. min(T, S<sub>*</sub>) 직전의 극한을 G<sub>*</sub>로 둡니다.</p>
-          <ul><li>G<sub>*</sub> &gt; T이면 정칙</li><li>s &lt; G<sub>*</sub> ≤ T이면 첫 폭발</li></ul>
-          <p>확인한 범위는 0.14665 &lt; G<sub>*</sub> ≤ T+h입니다. 첫 시작점부터 s &gt; 2<sup>98</sup>입니다.</p>
+          <ul><li>G<sub>*</sub> &gt; T이면 정칙</li><li>s &lt; G<sub>*</sub> ≤ T이면 첫 폭발</li><li>G<sub>*</sub> ≤ s이면 시작점 미도달</li></ul>
+          <p>확인한 범위는 0.2035 &lt; G<sub>*</sub> ≤ T+h입니다. 첫 시작점부터 s &gt; 2<sup>98</sup>입니다.</p>
           <p><b>G<sub>*</sub>와 T의 비교　<span id="aGate">UNKNOWN</span></b></p>
           <button id="aRead" class="small">판정식 증명 보기</button>
         </div>
       </section>
       <section class="panel" aria-label="선택한 표본의 판정 조건">
         <div class="row"><h2 id="aNum" tabindex="-1"></h2><span class="tag amber" id="aStatus" role="status"></span></div>
+        <div class="aLatest" role="status" aria-atomic="true">
+          <div class="row"><b>후속 연구 · (s, T] 안의 첫 폭발</b><span class="tag grey" id="aExclusion"></span></div>
+          <p id="aLatestReason"></p>
+          <p class="aWeak"><b>모든 Leray–Hopf 약해</b>　<span id="aWeakStatus"></span><span id="aWeakRatio"></span></p>
+        </div>
         <div class="gnote">
-          <div class="aTests" role="group" aria-label="실제 해의 세 가지 구간 검사">
+          <div class="aTests" role="group" aria-label="기존 연구의 도달 및 충분조건 검사">
             <div>시작점 s 도달<b id="aEntry"></b></div>
-            <div>[s, T] 정칙<b id="aRegular"></b></div>
-            <div>(s, T] 첫 폭발<b id="aBlowup"></b></div>
+            <div>정칙 충분조건<b id="aRegular"></b></div>
+            <div>폭발 충분조건<b id="aBlowup"></b></div>
           </div>
-          <p>s까지의 도달과 G<sub>*</sub>의 위치를 확정할 수 없어 미판정입니다. 아래 두 보조 검사도 실제 해의 정보가 부족해 결과를 확정하지 못했습니다.</p>
+          <p>위 세 값은 기존 연구의 검사 결과입니다. 폭발 검사의 UNKNOWN은 아래 충분조건을 확인하지 못했다는 뜻입니다. 후속 연구의 첫 폭발 배제 여부는 별도로 표시합니다.</p>
         </div>
         <dl class="sBands aEvidence">
           <dt>정칙성 검사</dt><dd>해가 s까지 정칙이고 y(s) &lt; c<sub>μ</sub>/√h이면 T를 지나 연장됩니다. 실제 y(s)는 <b>UNKNOWN</b>입니다.
@@ -408,13 +424,13 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
             <span class="aMetric">log₂(4μ c<sub>μ</sub>√s/E₊) ∈ <b id="aCost"></b></span></dd>
         </dl>
         <details id="aActualDetails">
-          <summary>실제 해의 판정 항목과 근거</summary>
+          <summary>초기 강해의 기존 판정 항목과 후속 근거</summary>
           <div class="summary">
             <div class="sActual">
               <span>Λ<sub>s</sub> 인증 상계 <b id="aLambda"></b></span><span>S<sub>*</sub> &gt; s <b id="aReached"></b></span>
               <span>R &lt; 1 <b id="aRatio"></b></span><span>S<sub>*</sub> &gt; T <b id="aBeyond"></b></span><span>극한 = 0 <b id="aLimit"></b></span>
             </div>
-            <p>확인된 입력은 초기 정칙시각 tₑ = 0.14665와 y(tₑ) ≤ 𝒱(1+tₑ²/4+2<sup>−2020</sup>)입니다. 여기서 얻는 수명 하한으로는 선택한 s까지의 도달을 인증하지 못합니다.</p>
+            <p>후속 연구에서 초기 정칙시각을 tₑ = 0.2035로 연장해 y(tₑ) ≤ 𝒱(1+tₑ²/4+2<sup>−2018</sup>)를 얻었습니다. 이 수명 하한으로는 선택한 s에 도달했는지 알 수 없습니다. <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/decision_early.md" target="_blank" rel="noopener">초기 구간 증명 ↗</a></p>
             <p>두 검사 모두 시작점 s에 도달했음을 확인해야 합니다. 정칙성 검사는 y(s)의 상계를 씁니다. 폭발 검사는 y(s)의 하계에 더해 모든 s ≤ u &lt; min(T,S<sub>*</sub>)에서 −4∫det S<sub>U</sub>(u) dx ≥ 2μZ(u)임을 요구합니다. 이때 Z = ‖ΔU‖₂²입니다.</p>
             <p><a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/post20.md" target="_blank" rel="noopener">실제 입력과 검사 절차 ↗</a>　<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/post20_interval.py" target="_blank" rel="noopener">판정 코드 ↗</a>　<a href="post20.log" download>실행 로그</a></p>
           </div>
@@ -447,20 +463,30 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
         </div>
       </section>
     </div>
-    <p class="rec" id="aJoint"><b>첫 폭발시각을 포함할 수 있는 구간은 최대 27개입니다.</b>　서로 다른 관측 시각 T의 구간은 겹치지 않습니다. 같은 T에서는 n이 커질수록 (s, T]가 좁아집니다. 따라서 s &lt; S<sub>*</sub> ≤ T가 될 수 있는 표본은 400개 시각 중 최대 한 묶음입니다. 실제로 폭발이 일어나는지, 어느 묶음에 속하는지는 미확인입니다.</p>
+    <p class="rec" id="aJoint"><b>첫 폭발시각을 포함할 수 있는 구간은 최대 27개입니다.</b>　서로 다른 관측 시각 T의 구간은 겹치지 않습니다. 같은 T에서는 n이 커질수록 (s, T]가 좁아집니다. 따라서 s &lt; S<sub>*</sub> ≤ T가 될 수 있는 표본은 앞의 399개 시각 중 최대 한 묶음입니다. 실제로 폭발이 일어나는지, 어느 묶음에 속하는지는 미확인입니다.</p>
     <details id="aTable">
       <summary id="aTableTitle">같은 시각의 간격별 표본 비교</summary>
       <div class="summary">
         <p>표본 번호를 선택하면 위의 수치와 판정 조건이 바뀝니다. 선택한 필터에 맞는 간격만 표시합니다.</p>
         <div class="aScroll" tabindex="0" role="region" aria-label="간격별 표본 표">
-          <table><thead><tr><th>표본 번호</th><th>n</th><th>개선 문턱 B⁺</th><th>조건 (P)에서 R &lt; 1</th><th>s 도달</th><th>[s, T] 정칙</th><th>(s, T] 첫 폭발</th></tr></thead><tbody id="aRows"></tbody></table>
+          <table><thead><tr><th>표본 번호</th><th>n</th><th>개선 문턱 B⁺</th><th>조건 (P)에서 R &lt; 1</th><th>s 도달</th><th>정칙 충분조건</th><th>폭발 충분조건</th><th>약해 [s, T] 정칙</th><th>약해 R 상계</th><th>후속 연구 · 첫 폭발</th></tr></thead><tbody id="aRows"></tbody></table>
         </div>
       </div>
     </details>
     <p class="gline" id="aCheck"></p>
   </div>
   <div class="grow">
-    <b>전체 10,777개 표본 저장</b>
+    <b>후속 연구 · 10,777개 구간 판정</b>
+    <div class="actions">
+      <a class="btn small" href="decision_exact.csv" download>원식 판정 CSV</a>
+      <a class="btn small" href="decision_printed.csv" download>십진수 판정 CSV</a>
+      <a class="btn small" href="decision_summary.json" download>판정 요약 JSON</a>
+      <a class="btn small" href="decision.log" download>검산 로그</a>
+      <a class="btn small" href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/decision.md" target="_blank" rel="noopener">후속 원고 ↗</a>
+    </div>
+  </div>
+  <div class="grow">
+    <b>기존 연구 · 10,777개 표본 저장</b>
     <div class="actions">
       <a class="btn small" href="all10777_exact.csv" id="aExact" download>원식 CSV</a>
       <a class="btn small" href="all10777_printed.csv" id="aPrinted" download>십진수 CSV</a>
@@ -478,13 +504,15 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
       <p>유한한 시각에서 G(t)가 T 이하라는 사실만으로 G<sub>*</sub> ≤ T를 알 수 없습니다. 극한과 경계의 비교가 불확실하거나 s까지 도달했는지가 미확인인 경우 미판정으로 둡니다.</p>
       <h3>10,777개 구간을 함께 볼 때의 제약</h3>
       <p>두 격자 모두 이웃한 시각이 Tᵢ₊₁ &gt; 2Tᵢ를 만족합니다. 모든 n ≥ 1에 대해 T/2 ≤ s &lt; T이므로 서로 다른 T의 구간 (s, T]는 겹치지 않습니다. 같은 T에서는 n이 커지면 s도 커져 구간이 안쪽으로 포개집니다. 첫 폭발시각 S<sub>*</sub>는 하나이므로 이를 포함하는 구간은 한 시각의 표본 수를 넘을 수 없습니다. 시각 1~399는 각 27개, 시각 400은 4개입니다.</p>
-      <p>이 상한으로 나머지 구간의 정칙성을 결론 낼 수 없습니다. 첫 폭발이 시작점보다 먼저 일어났다면 해가 그 시작점까지 도달하지 못했기 때문입니다.</p>
+      <p>후속 원고에서는 S<sub>*</sub> &lt; 0.467 T<sub>400</sub> 또는 S<sub>*</sub> = ∞를 얻었습니다. 시각 400의 네 구간은 n = 1, 2, 4, 8이고 모두 s ≥ T<sub>400</sub>/2입니다. 첫 번째 경우에는 네 시작점에 모두 도달하지 못합니다. 두 번째 경우에는 네 구간 모두 정칙입니다. 두 경우 모두 (s, T] 안의 첫 폭발은 일어나지 않습니다.</p>
+      <p>첫 폭발을 배제한 것만으로 해가 s에 도달했다고 결론 내릴 수 없으므로 네 표본도 미판정으로 셉니다. <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/decision.md" target="_blank" rel="noopener">후속 연구의 증명과 판정표 ↗</a></p>
+      <p>초기자료에서 출발한 모든 Leray–Hopf 약해는 마지막 네 구간 [s, T]에서 정칙입니다. 이 약해들의 R 상계는 n = 4, 8에서 1보다 작습니다. n = 1, 2에서는 상계가 1을 넘지만 실제 R이 1 이상인지는 알 수 없습니다. 앞선 시각에서 특이점이 있었을 가능성은 남아 있습니다.</p>
       <h3>양쪽의 보조 검사</h3>
       <p>최대 정칙시간 S<sub>*</sub>가 s보다 큰지 먼저 확인합니다. 이 사실과 y(s)의 인증 상계가 있으면 정칙성 충분조건을 검사합니다. 조건을 통과하지 못한 것만으로는 폭발의 증거가 되지 않습니다. 매 구간에서 실제 해의 근거가 없는 항목은 UNKNOWN으로 둡니다.</p>
       <p>폭발을 판정하는 별도 충분조건은 s에 도달하고 y(s) ≥ E₊/(4μh)이며 모든 s ≤ u &lt; min(T,S<sub>*</sub>)에서 −4∫det S<sub>U</sub>(u) dx ≥ 2μZ(u)인 것입니다. 여기서 S<sub>U</sub>는 대칭 변형률이고 Z = ‖ΔU‖₂²입니다. 이 생산항 조건이면 y′ ≥ 2μZ이므로 EZ ≥ y²에서 (yE)′ ≥ 0입니다. 따라서 (E²)′ ≤ −4μy(s)E(s)입니다. 해가 T를 지나 정칙하다면 E(T)² ≤ E(s)(E(s)−E₊) &lt; 0이라는 모순입니다. 마지막 부등식은 y(s) &gt; 0이고 s &gt; 0이므로 E(s) &lt; E₊인 데서 나옵니다.</p>
       <p>첫 폭발 시각을 τ ∈ (s,T]라고 가정하면 엔스트로피의 성장 제약 때문에 0 ≤ r &lt; τ에서 y(r) ≥ c<sub>μ</sub>/√(τ−r)입니다. 이를 0부터 τ까지 에너지 등식에 적분하면 소산 비율은 4μ c<sub>μ</sub>√τ/E₊ 이상입니다. 이 필요조건으로는 폭발을 확정할 수 없습니다.</p>
       <h3>초기 구간의 진전과 후기 관측점</h3>
-      <p>실제 강해의 최대 정칙시간은 0.14665보다 큽니다. 1/20부터 적분한 중간 주파수 초과분은 1/10까지 2<sup>−3700</sup> 미만, 0.14665까지 0.229 미만입니다. 그러나 10,777개 구간은 첫 시작점부터 s &gt; 2<sup>98</sup>입니다. 초기 결과만으로 해당 구간에 도달했다는 결론은 얻지 못합니다.</p>
+      <p>실제 강해의 최대 정칙시간은 0.2035보다 큽니다. 1/20부터 적분한 중간 주파수 초과분은 1/10까지 2<sup>−3700</sup> 미만, 0.14665까지 0.229 미만입니다. 그러나 10,777개 구간은 첫 시작점부터 s &gt; 2<sup>98</sup>입니다. 초기 결과만으로 해당 구간에 도달했다는 결론은 얻지 못합니다.</p>
       <h3>두 문턱이 뜻하는 것</h3>
       <p>h = T·2<sup>−n</sup>, s = T−h, y(s) = ‖∇U(s)‖₂², E(s) = ‖U(s)‖₂², R = √h y(s)/c<sub>μ</sub>입니다. E₊는 초기 에너지의 상계로 두고 b = E₊√h/(μ c<sub>μ</sub> s)입니다. Λ<sub>s</sub>는 변형률의 양의 최대 고윳값의 공간 상한을 s/2부터 s까지 적분한 값입니다.</p>
       <p>강해가 s에 도달한 경우 R ≤ b exp(2Λ<sub>s</sub>−1)이므로 Λ<sub>s</sub> &lt; B⁺이면 R &lt; 1입니다. 기존 문턱 B가 양수인 3,622개에 B⁺만 양수인 2개를 더하면 3,624개입니다. 나머지 7,153개도 다른 방법으로 판정할 가능성은 남아 있습니다.</p>
@@ -574,7 +602,7 @@ input:not([type=range]),select{font-size:16px;margin-top:4px;padding:6px 10px}in
       </div>
     </section>
   </div>
-  <p class="rec post20"><b>1/20 이후의 연구</b>　실제 강해가 0.14665를 지나 연장됩니다. 1/20에서 시작한 중간 주파수 초과분 적분은 1/10까지 2<sup>−3700</sup> 미만, 0.14665까지 0.229 미만입니다. 후기 표본의 도달 여부는 여전히 미판정입니다. <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/post20.md" target="_blank" rel="noopener">후속 증명과 검산 ↗</a></p>
+  <p class="rec post20"><b>1/20 이후의 연구</b>　실제 강해가 0.2035를 지나 연장됩니다. 1/20에서 시작한 중간 주파수 초과분 적분은 1/10까지 2<sup>−3700</sup> 미만, 0.14665까지 0.229 미만입니다. 후기 표본의 도달 여부는 여전히 미판정입니다. <a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/decision_early.md" target="_blank" rel="noopener">초기 구간 연장 ↗</a>　<a href="https://github.com/leegahuyn/MathScopeCompute/blob/main/web/pages/ns-window/post20.md" target="_blank" rel="noopener">중간 주파수 검산 ↗</a></p>
   <details id="sPrecision" hidden>
     <summary>Arb 300·600비트 대조와 표본별 필요조건</summary>
     <div class="summary">
